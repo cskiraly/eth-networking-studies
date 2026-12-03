@@ -26,6 +26,34 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `seacast-u2` | [SEACAST: fast, lean, sampled broadcast for Ethereum, with an executable spec and a formal model](https://ethresear.ch/t/seacast-fast-lean-sampled-broadcast-for-ethereum-with-an-executable-spec-and-a-formal-model/26167), version 2 of its living text, [`seacast/`](seacast/), and its record, [`seacast/updates/u2/`](seacast/updates/u2/), 2026-11-17 |
 | `eip-8288-networking-2` | [EIP-8288: the networking side of recursive aggregation](https://ethresear.ch/t/eip-8288-the-networking-side-of-recursive-aggregation/26263) and its reader page, [EIP-8288 First Questions](https://claude.ai/artifact/18s7FFBBddd3YMFz2kcQHv), version 11, and the record's second version, [`eip-8288/`](eip-8288/), which adds 2,299 runs, 2026-11-18 |
 | `seacast-u3` | [SEACAST: fast, lean, sampled broadcast for Ethereum, with an executable spec and a formal model](https://ethresear.ch/t/seacast-fast-lean-sampled-broadcast-for-ethereum-with-an-executable-spec-and-a-formal-model/26167), version 3 of its living text, [`seacast/`](seacast/), and its record, [`seacast/updates/u3/`](seacast/updates/u3/), 2026-11-26 |
+| `woof-variants` | [WOOF protocol variants: performance and adversarial evaluation](https://notes.ethereum.org/@cskiraly/woof-protocol-variants), its figures, [`woof/figures/`](woof/figures/), 2026-12-03 |
+
+## `woof-variants`
+
+The figures of *WOOF protocol variants: performance and adversarial evaluation*, a note on notes.ethereum.org that
+compares SEACAST's profiles for aggregate proof distribution (SW) with Kamil Salakhiev's WOOF variants (KW) in his
+simulator leansim, with and without withholding and lying peers. [`woof/figures/`](woof/figures/) holds its four
+figures, and the note links them at this tag's commit. The tag pins no new code: the SW-Pull and SW-Pull+2 profiles
+ran local seacast-go branches, and SW-Hybrid (fixed) ran local fixes to seacast-rs, none of them public yet. The
+submodules stay as at `seacast-u3`; the note uses none of them.
+
+**Cite as.** Csaba Kiraly, "WOOF protocol variants: performance and adversarial evaluation", notes.ethereum.org, 3 December 2026, <https://notes.ethereum.org/@cskiraly/woof-protocol-variants>. Figures: <https://github.com/cskiraly/eth-networking-studies>, tag `woof-variants`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026woofvariants,
+  author       = {Kiraly, Csaba},
+  title        = {{WOOF} protocol variants: performance and adversarial evaluation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/woof-protocol-variants},
+  note         = {Figures: \url{https://github.com/cskiraly/eth-networking-studies}, tag woof-variants}
+}
+```
+
+</details>
 
 ## `seacast-u3`
 
