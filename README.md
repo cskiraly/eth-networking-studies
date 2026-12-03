@@ -27,6 +27,33 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `eip-8288-networking-2` | [EIP-8288: the networking side of recursive aggregation](https://ethresear.ch/t/eip-8288-the-networking-side-of-recursive-aggregation/26263) and its reader page, [EIP-8288 First Questions](https://claude.ai/artifact/18s7FFBBddd3YMFz2kcQHv), version 11, and the record's second version, [`eip-8288/`](eip-8288/), which adds 2,299 runs, 2026-11-18 |
 | `seacast-u3` | [SEACAST: fast, lean, sampled broadcast for Ethereum, with an executable spec and a formal model](https://ethresear.ch/t/seacast-fast-lean-sampled-broadcast-for-ethereum-with-an-executable-spec-and-a-formal-model/26167), version 3 of its living text, [`seacast/`](seacast/), and its record, [`seacast/updates/u3/`](seacast/updates/u3/), 2026-11-26 |
 | `woof-variants` | [WOOF protocol variants: performance and adversarial evaluation](https://notes.ethereum.org/@cskiraly/woof-protocol-variants), its figures, [`woof/figures/`](woof/figures/), 2026-12-03 |
+| `eip-8411-schedules` | Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle, its figures, [`eip-8411-schedules/figures/`](eip-8411-schedules/figures/), 2026-12-03 |
+
+## `eip-8411-schedules`
+
+The figures of *Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle*. The post compares two
+proposals for disseminating EIP-8411's execution payload chunks over Waggle: Wildcomb, which carries SEACAST's
+schedule and coding, and the schedule of [ethereum/EIPs#12671](https://github.com/ethereum/EIPs/pull/12671) as
+Lighthouse implements it. Both ran in Kamil Salakhiev's simulator ec-sim, on 512, 928 and 3,713 nodes.
+[`eip-8411-schedules/figures/`](eip-8411-schedules/figures/) holds its four figures, and the post links them at this
+tag's commit. The tag pins no new code: Wildcomb ran local branches of seacast-rs and ec-sim, not public yet. The
+submodules stay as at `seacast-u3`; the post uses none of them.
+
+**Cite as.** Csaba Kiraly, "Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle", 3 December 2026. Figures: <https://github.com/cskiraly/eth-networking-studies>, tag `eip-8411-schedules`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026eip8411schedules,
+  author       = {Kiraly, Csaba},
+  title        = {Wildcomb and \#12671: two schedules for {EIP-8411}'s payload over Waggle},
+  year         = {2026},
+  month        = dec,
+  note         = {Figures: \url{https://github.com/cskiraly/eth-networking-studies}, tag eip-8411-schedules}
+}
+```
+
+</details>
 
 ## `woof-variants`
 
