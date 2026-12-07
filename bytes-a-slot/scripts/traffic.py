@@ -1,0 +1,288 @@
+"""traffic.py: the bytes each actor must receive in one slot, under each consensus variant.
+
+The floor of an actor is one copy of every message on every gossip topic its role subscribes to, in one slot, in
+SSZ bytes (before snappy, gossip framing and duplicates). Overheads are separate multipliers, not modelled here.
+
+Variants:
+  today  mainnet's rules: Fulu (BPO2), BLS; Gloas's changes are not modelled
+  pqg    PQ-Gasper: consensus-specs `pq` at 3105519e7b, specs/_features/pq/
+  pqdc   PQ decoupled consensus: EIP-8453 on the same commit, specs/_features/eip8453/
+
+Each protocol input cites its source in ethereum/consensus-specs at commit 3105519e7b (branch `pq`) by file and
+line: `eip8453-validator.md:555` is line 555 of specs/_features/eip8453/validator.md, `phase0-p2p-interface.md:306`
+of specs/phase0/p2p-interface.md, and `presets/mainnet/eip8453.yaml` is that file of presets/. The other inputs say
+what they are: benchmarks (the proofs' sizes, from leanVM's README), mainnet readings (the validator count, the
+payload) and workload assumptions (bids, aggregates a committee, head-vote aggregates a slot).
+
+Run:   python3 -I traffic.py table [--n N] [--sigma S] ...    Markdown tables, MB (10^6 B) a slot
+       python3 -I traffic.py sizes [...]                       each message's size, bytes
+       python3 -I traffic.py sweep PARAM v1,v2,... [...]       totals for each value of one parameter
+No dependencies beyond the standard library.
+"""
+import argparse
+import math
+
+KIB = 1024
+MB = 1e6
+
+# --- fixed sizes, bytes -------------------------------------------------------------------------------------
+BLS = 96                                 # BLSSignature
+OFF = 4                                  # an SSZ offset, one for each variable-size field or list element
+ATT_DATA_PHASE0 = 8 + 8 + 32 + 40 + 40   # phase0-beacon-chain.md:758; Checkpoint :736 is 8 + 32: 128 B
+PTC_DATA = 32 + 8 + 1 + 1                # gloas-beacon-chain.md:708: 42 B
+HEADVOTE_DATA = 8 + 32 + 1               # eip8453-beacon-chain.md:809; PayloadStatus is Uint8 (gloas-fork-choice.md:79)
+ATT_DATA_DC = (8 + 32) + 1 + (8 + 32)    # eip8453-beacon-chain.md:591; HeightCheckpoint :763, Height Uint64: 81 B
+VRF_PROOF = 32 * (31 + 1)                # pq-beacon-chain.md:274; VRF_TREE_DEPTH 31 (:438): 1,024 B
+CELL = 2048                              # FIELD_ELEMENTS_PER_CELL 64 x 32 B
+KZG = 48                                 # KZGCommitment or KZGProof, a compressed G1 point
+EMPTY_REQUESTS = 12                      # Electra's ExecutionRequests, its three lists empty: three offsets
+EMPTY_REQUESTS_PQ = 10 * OFF             # pq's ExecutionRequests has ten lists (pq-beacon-chain.md:853): 40 B
+
+
+def bits_bytes(n):
+    """A Bitlist or ProgressiveBitList of n bits: the bits and the delimiting bit."""
+    return math.ceil((n + 1) / 8)
+
+
+def distinct(seats, candidates):
+    """Expected distinct validators when `seats` are drawn with replacement from `candidates` of equal balance."""
+    return candidates * (1 - (1 - 1 / candidates) ** seats)
+
+
+# --- parameters -----------------------------------------------------------------------------------------------
+DEFAULTS = dict(
+    n=736_480,          # active validators (mainnet 2026-12-07: 64 committees, 23,015 a slot, beacon API)
+    sigma=2404,         # XMSS signature: pq-beacon-chain.md:430 (XMSS_SIGNATURE_SIZE); leanVM 0.21: 1,556
+    proof_agg=round(204.4 * KIB),   # STARK proof of one aggregate: leanVM README at b813e6792f, 1,300
+                                    # leanXMSS signatures, 204.4 KiB; a model input, the spec bounds it at 1 MiB
+    proof_block=round(247.0 * KIB),  # the block's merged proof: the same README's 2-to-1 recursion over two such
+                                     # leaves, 247.0 KiB; a 16-to-1 merge is assumed to be the same size
+    payload=178 * KIB,  # execution payload, SSZ: mainnet's median transactions 177.0 KiB (2026-09, 60M gas,
+                        # still 60M on 2026-12-07) and about 1 KiB of header fields and withdrawals
+    blobs=21,           # blobs a block (BPO2's maximum; mainnet's mean was 6.1 in 2026-09)
+    cell_proof=KZG,     # bytes that authenticate a cell: a KZG proof, 48; EIP-8479's Merkle path, 224
+    custody=8,          # columns a node samples: max(SAMPLES_PER_SLOT 8, custody groups) (fulu-das-core.md:359)
+    subnets=2,          # long-lived vote subnets a node keeps: SUBNETS_PER_NODE (phase0-p2p-interface.md:306, a
+                        # SHOULD at :1818), kept by pq (pq-p2p-interface.md:230) and by EIP-8453 (its p2p :955-956)
+    agg_per_committee=1,    # aggregates a committee puts on gossip: 1 when the skip rule holds (pq-validator.md,
+                            # should_broadcast_aggregate), up to AGGREGATORS_PER_COMMITTEE 4 (pq-beacon-chain.md:422)
+    committees=0,       # PQ-Gasper's committees a slot; 0: get_committee_count_per_slot (devnet-2 rotates 16..1)
+    bids=1,             # payload bids a node receives a slot (topic execution_payload_bid; one wins)
+    block_atts=0,       # attestations in a block; 0: today 3 (mainnet's median block), PQ 2 (pq-devnet-1: 1-2)
+    dc_aggs="none",     # PQ-DC's FG aggregates on gossip, a TODO in EIP-8453 (p2p :583-597): "none", "global"
+                        # (pq's form: one topic every node follows) or "weave" (merged proofs only)
+    weave_merged=16,    # merged proofs a slot on Weave's global topic (4 to 16)
+    hv_aggs=1,          # head vote aggregates a slot on gossip, a TODO (p2p :574); a block holds up to 8 (MAX_HEAD_VOTES)
+)
+
+
+def committees(v, p):
+    """(committees a slot, votes a committee, votes a slot)."""
+    n = p["n"]
+    if v == "today":   # phase0 get_committee_count_per_slot; MAX_COMMITTEES_PER_SLOT 64, TARGET_COMMITTEE_SIZE 128
+        c = max(1, min(64, n // 32 // 128))
+        votes = n / 32
+    elif v == "pqg":   # the same, capped at MAX_COMMITTEES_PER_SLOT_PQ 16 (pq-beacon-chain.md:481)
+        c = p["committees"] or max(1, min(16, n // 32 // 128))
+        votes = n / 32
+    else:              # EIP-8453: 2,048 committees a round of 8 slots (eip8453.yaml:13, :15); one vote a round
+        c = 2048 // 8
+        votes = n / 8
+    return c, votes / c, votes
+
+
+# --- message sizes ------------------------------------------------------------------------------------------
+def sizes(v, p):
+    s = {}
+    c, csize, votes = committees(v, p)
+    b = p["blobs"]
+    if v == "today":
+        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + BLS                            # electra-beacon-chain.md:449: 240
+        att = OFF + ATT_DATA_PHASE0 + BLS + 8 + bits_bytes(round(csize))     # electra :493, CommitteeBits 64 bits
+        s["aggregate"] = OFF + (8 + OFF + BLS + att) + BLS                   # phase0-validator.md:131, :140
+        s["sync message"] = 8 + 32 + 8 + BLS                                 # altair-validator.md:112: 144
+        s["sync contribution"] = (8 + (8 + 32 + 8 + 16 + BLS) + BLS) + BLS   # altair-validator :122, :133, :142: 360
+        header = (8 + 8 + 32 + 32 + 32) + BLS                                # phase0 :826, :964: 208
+        s["column"] = 8 + 3 * OFF + header + 4 * 32 + b * (CELL + p["cell_proof"] + KZG)   # fulu-das-core.md:181
+        natt = p["block_atts"] or 3
+        att_block = OFF + OFF + ATT_DATA_PHASE0 + BLS + 8 + bits_bytes(round(votes))
+        # SignedBeaconBlock: an offset, the block (slot, proposer, two roots, the body's offset) and a signature;
+        # the body (electra-beacon-chain.md:471): RANDAO reveal, Eth1Data 72, graffiti 32, nine offsets, the sync
+        # aggregate 64 + 96, empty requests, and the payload, commitments and attestations; empty operation lists
+        body = BLS + 72 + 32 + 9 * OFF + 160 + EMPTY_REQUESTS + p["payload"] + b * KZG + natt * att_block
+        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + BLS
+        return s
+    sig = p["sigma"]
+    # pq and EIP-8453 keep Gloas's envelope, bid and columns, signed with XMSS
+    # P is today's payload; Gloas's ExecutionPayload adds a block access list (gloas-beacon-chain.md:964), not in P
+    s["payload envelope"] = OFF + (p["payload"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8 + 32 + 32) + sig  # pq :952, gloas :777
+    s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :941, gloas :749
+    s["column"] = 8 + 2 * OFF + 8 + 32 + b * (CELL + p["cell_proof"])      # gloas-p2p-interface.md:158
+    s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :892: 2,454 at 2,404
+    s["preferences"] = (32 + 8 + 8 + 20 + 8) + sig                         # pq-p2p-interface.md:84, gloas :181
+    natt = p["block_atts"] or 2
+    if v == "pqg":
+        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # pq :963: 2,548 at 2,404
+        att = OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(csize))         # pq :673; CommitteeBits 16 bits (:246)
+        s["aggregate"] = OFF + (8 + 2 * OFF + att + p["proof_agg"]) + sig  # pq-validator.md:106, :120
+        att_block = OFF + OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(votes))
+        body = VRF_PROOF + 32 + 6 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
+        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # pq :919, :688
+        return s
+    s["vote"] = 8 + 8 + ATT_DATA_DC + sig + 8                              # eip8453 :746: 2,509 at 2,404
+    s["head vote"] = 8 + HEADVOTE_DATA + sig + VRF_PROOF                   # eip8453 :831: 3,477 at 2,404
+    # a block's FG attestation covers a slot's 256 committees; AttestationCommitteeBits are 2,048 bits (:245)
+    att_block = OFF + OFF + ATT_DATA_DC + 256 + 8 + 8 + bits_bytes(round(votes))
+    # head votes: an index and a VRF proof for each distinct voter (HeadVoteCredential :801, at most 2 x 512, :299)
+    voters = distinct(512, p["n"])
+    head_votes = p["hv_aggs"] * (OFF + OFF + HEADVOTE_DATA) + voters * (8 + VRF_PROOF)
+    # the proposer's declarations of the previous slot's votes, 41 B each (:556), one support bit each (:333);
+    # one declaration a voter is assumed (the spec's note at :550 sizes 1,024 participants)
+    declarations = voters * (8 + 32 + 1) + bits_bytes(round(voters))
+    body = (VRF_PROOF + 32 + 9 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
+            + head_votes + declarations)
+    s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig                # eip8453 :611
+    # the wire forms below are TODO in EIP-8453 (validator :79, p2p :574-597): pq's form is assumed
+    att = OFF + ATT_DATA_DC + 256 + 8 + 8 + bits_bytes(round(csize))       # Attestation :572
+    s["aggregate"] = OFF + (8 + 2 * OFF + att + p["proof_agg"]) + sig
+    s["merged proof"] = OFF + (8 + 2 * OFF + att + p["proof_block"]) + sig
+    # an aggregate head vote is a HeadVote: the data and a credential for each voter (eip8453-validator.md:585,
+    # get_aggregate_head_vote; beacon-chain :801, :821), assumed here to carry all the slot's voters
+    head_vote = OFF + HEADVOTE_DATA + voters * (8 + VRF_PROOF)
+    s["head vote aggregate"] = OFF + (8 + 2 * OFF + head_vote + p["proof_agg"]) + sig
+    return s
+
+
+# --- floors -------------------------------------------------------------------------------------------------
+def floors(v, p):
+    """{actor: {type: bytes}} for one slot."""
+    s = sizes(v, p)
+    c, csize, votes = committees(v, p)
+    n = p["n"]
+    nsub = 64 if v == "today" else 16    # ATTESTATION_SUBNET_COUNT 64; ATTESTATION_SUBNET_COUNT_PQ 16 (pq p2p :59)
+    full = {"block": s["block"]}
+    if v != "today":
+        full["payload"] = s["payload envelope"]
+        full["bids, preferences"] = p["bids"] * s["bid"] + s["preferences"]
+    col = s["column"] if p["blobs"] > 0 else 0          # no blobs, no column sidecars
+    full["columns"] = p["custody"] * col
+    # the mean over a node's uniformly chosen long-lived subnets
+    full["votes"] = votes * min(p["subnets"], nsub) / nsub * s["vote"]
+    if v == "today":
+        aggs = c * csize / max(1, int(csize) // 16)      # phase0-validator.md:737, TARGET 16 a committee (:105)
+        full["aggregates"] = aggs * s["aggregate"]
+        full["sync contributions"] = 4 * 16 * s["sync contribution"]   # 4 subnets x 16 (altair-validator.md:95)
+    elif v == "pqg":
+        full["aggregates"] = c * p["agg_per_committee"] * s["aggregate"]
+        full["PTC votes"] = distinct(128, round(votes)) * s["PTC vote"]   # 128 seats from the slot's committees
+    else:
+        full["PTC votes"] = distinct(128, n) * s["PTC vote"]            # 128 seats from all validators (E3)
+        full["head votes"] = distinct(512, n) * s["head vote"]          # one message per distinct voter
+        full["head vote aggregates"] = p["hv_aggs"] * s["head vote aggregate"]
+        if p["dc_aggs"] == "global":
+            full["aggregates"] = c * p["agg_per_committee"] * s["aggregate"]
+        elif p["dc_aggs"] == "weave":
+            full["aggregates"] = p["weave_merged"] * s["merged proof"]
+    out = {"node": full}
+    val = dict(full)
+    val["columns"] = 64 * col                            # 2,048 ETH of effective balance: 64 custody groups
+    out["node with 64 validators"] = val
+    sup = dict(full)
+    sup["columns"] = 128 * col
+    out["supernode"] = sup
+    # an aggregator also takes its committee's subnet, unless it keeps that one already; that subnet carries
+    # votes / min(c, nsub) this slot (one committee when c <= nsub, c / nsub committees otherwise)
+    agg = dict(full)
+    agg["votes"] = full["votes"] + votes / min(c, nsub) * s["vote"] * (1 - min(p["subnets"], nsub) / nsub)
+    out["aggregator"] = agg
+    if v == "today":
+        sync = dict(full)
+        sync["sync messages"] = 128 * s["sync message"]   # one subnet of 128 positions
+        out["sync committee member"] = sync
+    return out
+
+
+def total(d):
+    return sum(d.values())
+
+
+def label(actor, p):
+    """The actor's name with the columns it receives under p."""
+    return {"node": f"node, {p['custody']} columns",
+            "node with 64 validators": "node with 64 validators (64 columns)",
+            "supernode": "supernode, 128 columns",
+            "aggregator": f"aggregator ({p['custody']} columns)"}.get(actor, actor)
+
+
+VARIANTS = [("today (Fulu, BLS)", "today", {}),
+            ("PQ-Gasper", "pqg", {}),
+            ("PQ-DC (EIP-8453), no FG aggregates on gossip", "pqdc", {"dc_aggs": "none"}),
+            ("PQ-DC, FG aggregates as in PQ-Gasper", "pqdc", {"dc_aggs": "global"}),
+            ("PQ-DC, Weave's merged proofs", "pqdc", {"dc_aggs": "weave"})]
+
+
+def table(p):
+    lines = []
+    for name, v, over in VARIANTS:
+        q = dict(p, **over)
+        fl = floors(v, q)
+        types = []
+        for a in fl.values():
+            types += [t for t in a if t not in types]
+        lines.append(f"\n**{name}**, MB a slot\n")
+        lines.append("| actor | " + " | ".join(types) + " | total |")
+        lines.append("|---|" + "---:|" * (len(types) + 1))
+        for actor, d in fl.items():
+            row = [f"{d[t] / MB:.3g}" if t in d else "" for t in types]
+            lines.append(f"| {label(actor, q)} | " + " | ".join(row) + f" | **{total(d) / MB:.3g}** |")
+    return "\n".join(lines)
+
+
+def size_table(p):
+    ss = {v: sizes(v, p) for v in ("today", "pqg", "pqdc")}
+    keys = []
+    for s in ss.values():
+        keys += [k for k in s if k not in keys]
+    lines = ["| message | today | PQ-Gasper | PQ-DC |", "|---|---:|---:|---:|"]
+    for k in keys:
+        lines.append(f"| {k} | " + " | ".join(f"{ss[v][k]:,.0f}" if k in ss[v] else "" for v in ss) + " |")
+    return "\n".join(lines)
+
+
+def sweep(p, param, values):
+    cols = "custody" if param == "custody" else p["custody"]     # a custody sweep's rows give the count
+    lines = [f"| {param} | variant | node, {cols} columns | aggregator ({cols} columns) | supernode, 128 columns |",
+             "|---:|---|---:|---:|---:|"]
+    for x in values:
+        for name, v, over in VARIANTS:
+            q = dict(p, **over)
+            q[param] = x
+            fl = floors(v, q)
+            lines.append(f"| {x:,} | {name} | {total(fl['node']) / MB:.3g} | "
+                         f"{total(fl['aggregator']) / MB:.3g} | {total(fl['supernode']) / MB:.3g} |")
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["table", "sizes", "sweep"])
+    ap.add_argument("param", nargs="?")
+    ap.add_argument("values", nargs="?")
+    # dc_aggs is set by each PQ-DC row of VARIANTS, so it is neither an option nor a sweep parameter
+    numeric = [k for k, v in DEFAULTS.items() if not isinstance(v, str)]
+    for k in numeric:
+        ap.add_argument("--" + k.replace("_", "-"), type=type(DEFAULTS[k]), default=DEFAULTS[k])
+    a = ap.parse_args()
+    p = dict(DEFAULTS, **{k: getattr(a, k) for k in numeric})
+    if a.cmd == "table":
+        print(table(p))
+    elif a.cmd == "sizes":
+        print(size_table(p))
+    else:
+        if a.param not in numeric:
+            ap.error(f"sweep takes one of: {', '.join(numeric)}")
+        print(sweep(p, a.param, [type(DEFAULTS[a.param])(x) for x in a.values.split(",")]))
+
+
+if __name__ == "__main__":
+    main()

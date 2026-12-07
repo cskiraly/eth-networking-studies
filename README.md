@@ -29,6 +29,43 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `woof-variants` | [WOOF protocol variants: performance and adversarial evaluation](https://notes.ethereum.org/@cskiraly/woof-protocol-variants), its figures, [`woof/figures/`](woof/figures/), 2026-12-03 |
 | `eip-8411-schedules` | [Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle](https://notes.ethereum.org/@cskiraly/eip-8411-wildcomb), its figures, [`eip-8411-schedules/figures/`](eip-8411-schedules/figures/), 2026-12-03 |
 | `fullslot-pq-slot` | Gossipsub and SEACAST over a full post-quantum slot, a note on notes.ethereum.org, its figures, [`fullslot/figures/`](fullslot/figures/), 2026-12-05 |
+| `bytes-a-slot` | Bytes a slot: what each node must receive, from today's rules to post-quantum consensus, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
+
+## `bytes-a-slot`
+
+The figures and scripts of *Bytes a slot: what each node must receive, from today's rules to post-quantum consensus*,
+a note on notes.ethereum.org. It computes from the consensus specifications the bytes each kind of node must receive
+in one slot under today's rules, under PQ-Gasper and under EIP-8453's decoupled consensus, and how that floor grows
+with the validator count, the blob count and the signature size. [`bytes-a-slot/figures/`](bytes-a-slot/figures/)
+holds the note's two figures, which the note links at this tag's commit.
+[`bytes-a-slot/scripts/`](bytes-a-slot/scripts/) holds the scripts behind its numbers:
+
+- `traffic.py`, the model, in Python 3 with no dependencies. `python3 traffic.py table` prints each actor's floor by
+  traffic type, `python3 traffic.py sizes` each message's size, and `python3 traffic.py sweep sigma 1000,1556,2404,3000`
+  the floors over one parameter's values; `--help` lists the parameters. Each protocol input cites its file and line
+  in ethereum/consensus-specs at `3105519e7b`; benchmark inputs and workload assumptions are named as such.
+- `plot_traffic.py`, the two figures: `uv run --no-project --with matplotlib==3.11.2 python3 plot_traffic.py figures/`.
+- `crosscheck.py`, the floor against the bytes measured in *Gossipsub and SEACAST over a full post-quantum slot*
+  (tag `fullslot-pq-slot`): `python3 crosscheck.py`.
+
+The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
+
+**Cite as.** Csaba Kiraly, "Bytes a slot: what each node must receive, from today's rules to post-quantum consensus", notes.ethereum.org, 7 December 2026. Figures and scripts: <https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026bytesaslot,
+  author       = {Kiraly, Csaba},
+  title        = {Bytes a slot: what each node must receive, from today's rules to post-quantum consensus},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  note         = {Figures and scripts: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot}
+}
+```
+
+</details>
 
 ## `fullslot-pq-slot`
 
