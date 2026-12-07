@@ -4,7 +4,7 @@ fig1_floor_by_type.png  a node's floor (8 columns) by type, one bar per variant,
 fig2_scaling.png        the same floor against the validator count (left) and the signature size (right), the
                         right panel shaded by the packets one PQ-Gasper vote needs on a 1,500-byte path
 
---weave adds a PQ-DC bar with Weave's merged proofs to Figure 1 (the report's Figure 1 has none).
+--weave adds an EIP-8453 bar with Weave's merged proofs to Figure 1 (the report's Figure 1 has none).
 Run: uv run --no-project --with matplotlib==3.11.2 python3 -I plot_traffic.py figures/
 """
 import os
@@ -49,9 +49,9 @@ def grouped(d):
 
 def fig1(outdir, weave):
     bars = [("Today (Fulu, BLS)", "today", {}), ("PQ-Gasper", "pqg", {}),
-            ("PQ-DC, no FG aggregates\non gossip", "pqdc", {"dc_aggs": "none"})]
+            ("EIP-8453, no finality\naggregates on a global topic", "pqdc", {"dc_aggs": "none"})]
     if weave:
-        bars.append(("PQ-DC, Weave's\nmerged proofs", "pqdc", {"dc_aggs": "weave"}))
+        bars.append(("EIP-8453, Weave's\nmerged proofs", "pqdc", {"dc_aggs": "weave"}))
     fig, ax = plt.subplots(figsize=(9, 1.0 + 0.62 * len(bars)), dpi=150)
     fig.patch.set_facecolor(SURFACE)
     style(ax)
@@ -85,7 +85,7 @@ def fig2(outdir):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 3.6), dpi=150)
     fig.patch.set_facecolor(SURFACE)
     ns = list(range(32_768, 2_000_001, 32_768))
-    labels = {"today": "Today", "pqg": "PQ-Gasper", "pqdc": "PQ-DC"}
+    labels = {"today": "Today", "pqg": "PQ-Gasper", "pqdc": "EIP-8453"}
     style(a1)
     for v in ("today", "pqg", "pqdc"):
         ys = [t.total(t.floors(v, dict(t.DEFAULTS, n=n))["node"]) / MB for n in ns]

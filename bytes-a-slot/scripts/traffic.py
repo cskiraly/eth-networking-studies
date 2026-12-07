@@ -1,7 +1,8 @@
 """traffic.py: the bytes each actor must receive in one slot, under each consensus variant.
 
-The floor of an actor is one copy of every message on every gossip topic its role subscribes to, in one slot, in
-SSZ bytes (before snappy, gossip framing and duplicates). Overheads are separate multipliers, not modelled here.
+The floor of an actor is one copy of every message on every pubsub topic its role subscribes to, in one slot, in
+SSZ bytes (before snappy, the pubsub protocol's framing and duplicates). Overheads are separate multipliers, not
+modelled here.
 
 Variants:
   today  mainnet's rules: Fulu (BPO2), BLS; Gloas's changes are not modelled
@@ -64,15 +65,17 @@ DEFAULTS = dict(
     custody=8,          # columns a node samples: max(SAMPLES_PER_SLOT 8, custody groups) (fulu-das-core.md:359)
     subnets=2,          # long-lived vote subnets a node keeps: SUBNETS_PER_NODE (phase0-p2p-interface.md:306, a
                         # SHOULD at :1818), kept by pq (pq-p2p-interface.md:230) and by EIP-8453 (its p2p :955-956)
-    agg_per_committee=1,    # aggregates a committee puts on gossip: 1 when the skip rule holds (pq-validator.md,
-                            # should_broadcast_aggregate), up to AGGREGATORS_PER_COMMITTEE 4 (pq-beacon-chain.md:422)
+    agg_per_committee=1,    # aggregates a committee puts on a global topic: 1 when the skip rule holds
+                            # (pq-validator.md, should_broadcast_aggregate), up to AGGREGATORS_PER_COMMITTEE 4
+                            # (pq-beacon-chain.md:422)
     committees=0,       # PQ-Gasper's committees a slot; 0: get_committee_count_per_slot (devnet-2 rotates 16..1)
     bids=1,             # payload bids a node receives a slot (topic execution_payload_bid; one wins)
     block_atts=0,       # attestations in a block; 0: today 3 (mainnet's median block), PQ 2 (pq-devnet-1: 1-2)
-    dc_aggs="none",     # PQ-DC's FG aggregates on gossip, a TODO in EIP-8453 (p2p :583-597): "none", "global"
+    dc_aggs="none",     # PQ-DC's FG aggregates on a global topic, a TODO in EIP-8453 (p2p :583-597): "none", "global"
                         # (pq's form: one topic every node follows) or "weave" (merged proofs only)
     weave_merged=16,    # merged proofs a slot on Weave's global topic (4 to 16)
-    hv_aggs=1,          # head vote aggregates a slot on gossip, a TODO (p2p :574); a block holds up to 8 (MAX_HEAD_VOTES)
+    hv_aggs=1,          # head vote aggregates a slot on a global topic, a TODO (p2p :574); a block holds up to 8
+                        # (MAX_HEAD_VOTES)
 )
 
 
@@ -216,9 +219,9 @@ def label(actor, p):
 
 VARIANTS = [("today (Fulu, BLS)", "today", {}),
             ("PQ-Gasper", "pqg", {}),
-            ("PQ-DC (EIP-8453), no FG aggregates on gossip", "pqdc", {"dc_aggs": "none"}),
-            ("PQ-DC, FG aggregates as in PQ-Gasper", "pqdc", {"dc_aggs": "global"}),
-            ("PQ-DC, Weave's merged proofs", "pqdc", {"dc_aggs": "weave"})]
+            ("EIP-8453, no finality aggregates on a global topic", "pqdc", {"dc_aggs": "none"}),
+            ("EIP-8453, one finality aggregate a committee on a global topic", "pqdc", {"dc_aggs": "global"}),
+            ("EIP-8453, Weave's merged proofs", "pqdc", {"dc_aggs": "weave"})]
 
 
 def table(p):
@@ -243,7 +246,7 @@ def size_table(p):
     keys = []
     for s in ss.values():
         keys += [k for k in s if k not in keys]
-    lines = ["| message | today | PQ-Gasper | PQ-DC |", "|---|---:|---:|---:|"]
+    lines = ["| message | today | PQ-Gasper | EIP-8453 |", "|---|---:|---:|---:|"]
     for k in keys:
         lines.append(f"| {k} | " + " | ".join(f"{ss[v][k]:,.0f}" if k in ss[v] else "" for v in ss) + " |")
     return "\n".join(lines)

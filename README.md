@@ -29,8 +29,9 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `woof-variants` | [WOOF protocol variants: performance and adversarial evaluation](https://notes.ethereum.org/@cskiraly/woof-protocol-variants), its figures, [`woof/figures/`](woof/figures/), 2026-12-03 |
 | `eip-8411-schedules` | [Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle](https://notes.ethereum.org/@cskiraly/eip-8411-wildcomb), its figures, [`eip-8411-schedules/figures/`](eip-8411-schedules/figures/), 2026-12-03 |
 | `fullslot-pq-slot` | Gossipsub and SEACAST over a full post-quantum slot, a note on notes.ethereum.org, its figures, [`fullslot/figures/`](fullslot/figures/), 2026-12-05 |
-| `bytes-a-slot` | Bytes a slot: what each node must receive, from today's rules to post-quantum consensus, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
+| `bytes-a-slot` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `vote-mtu` | The MTU budget for post-quantum votes, a note on notes.ethereum.org, its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
+| `bytes-a-slot-2` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 
 ## `vote-mtu`
 
@@ -70,12 +71,12 @@ The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses 
 
 </details>
 
-## `bytes-a-slot`
+## `bytes-a-slot-2`
 
-The figures and scripts of *Bytes a slot: what each node must receive, from today's rules to post-quantum consensus*,
-a note on notes.ethereum.org. It computes from the consensus specifications the bytes each kind of node must receive
-in one slot under today's rules, under PQ-Gasper and under EIP-8453's decoupled consensus, and how that floor grows
-with the validator count, the blob count and the signature size. [`bytes-a-slot/figures/`](bytes-a-slot/figures/)
+The figures and scripts of *What a node must receive in a post-quantum slot*, a note on notes.ethereum.org. It
+computes from the consensus specifications the bytes each kind of node must receive in one slot under today's rules,
+under PQ-Gasper and under EIP-8453's decoupled consensus, and how that floor grows with the validator count, the
+blob count and the signature size. [`bytes-a-slot/figures/`](bytes-a-slot/figures/)
 holds the note's two figures, which the note links at this tag's commit.
 [`bytes-a-slot/scripts/`](bytes-a-slot/scripts/) holds the scripts behind its numbers:
 
@@ -87,20 +88,25 @@ holds the note's two figures, which the note links at this tag's commit.
 - `crosscheck.py`, the floor against the bytes measured in *Gossipsub and SEACAST over a full post-quantum slot*
   (tag `fullslot-pq-slot`): `python3 crosscheck.py`.
 
+The first version is `bytes-a-slot` (2026-12-07). It has the same numbers, with labels that the note no longer uses:
+"PQ-DC" for EIP-8453, and "no FG aggregates on gossip" for the scenario with no finality aggregates on a global
+topic. Its README and tag name the note by its working title, *Bytes a slot: what each node must receive, from
+today's rules to post-quantum consensus*.
+
 The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
 
-**Cite as.** Csaba Kiraly, "Bytes a slot: what each node must receive, from today's rules to post-quantum consensus", notes.ethereum.org, 7 December 2026. Figures and scripts: <https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot`.
+**Cite as.** Csaba Kiraly, "What a node must receive in a post-quantum slot", notes.ethereum.org, 7 December 2026. Figures and scripts: <https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot-2`.
 
 <details><summary>BibTeX</summary>
 
 ```bibtex
 @misc{kiraly2026bytesaslot,
   author       = {Kiraly, Csaba},
-  title        = {Bytes a slot: what each node must receive, from today's rules to post-quantum consensus},
+  title        = {What a node must receive in a post-quantum slot},
   howpublished = {notes.ethereum.org},
   year         = {2026},
   month        = dec,
-  note         = {Figures and scripts: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot}
+  note         = {Figures and scripts: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot-2}
 }
 ```
 
