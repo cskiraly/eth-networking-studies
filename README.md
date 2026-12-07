@@ -30,12 +30,13 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `eip-8411-schedules` | [Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle](https://notes.ethereum.org/@cskiraly/eip-8411-wildcomb), its figures, [`eip-8411-schedules/figures/`](eip-8411-schedules/figures/), 2026-12-03 |
 | `fullslot-pq-slot` | Gossipsub and SEACAST over a full post-quantum slot, a note on notes.ethereum.org, its figures, [`fullslot/figures/`](fullslot/figures/), 2026-12-05 |
 | `bytes-a-slot` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
-| `vote-mtu` | The MTU budget for post-quantum votes, a note on notes.ethereum.org, its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
+| `vote-mtu` | [The MTU budget for post-quantum votes](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
 | `bytes-a-slot-2` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 
 ## `vote-mtu`
 
-The model, measurements and list of pinned sources of *The MTU budget for post-quantum votes*, a note on
+The model, measurements and list of pinned sources of
+[*The MTU budget for post-quantum votes*](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), a note on
 notes.ethereum.org. It works out the largest post-quantum signature that lets one vote (PQ-Gasper's attestation, the
 payload timeliness committee's vote, EIP-8453's two votes and the lean consensus line's attestation) travel in one
 packet or in two with a 64-byte margin, counting every layer's bytes: the vote's SSZ fields, snappy, gossipsub's
@@ -54,17 +55,18 @@ framing and IDONTWANT, libp2p, QUIC or TCP, and IP, on 1,500-byte and 1,280-byte
 
 The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
 
-**Cite as.** Csaba Kiraly, "The MTU budget for post-quantum votes", notes.ethereum.org, 7 December 2026. Model and measurements: <https://github.com/cskiraly/eth-networking-studies>, tag `vote-mtu`.
+**Cite as.** Csaba Kiraly, "The MTU budget for post-quantum votes", notes.ethereum.org, 7 December 2026, <https://notes.ethereum.org/@cskiraly/pq-vote-mtu>. Model and measurements: <https://github.com/cskiraly/eth-networking-studies>, tag `vote-mtu`.
 
 <details><summary>BibTeX</summary>
 
 ```bibtex
 @misc{kiraly2026votemtu,
   author       = {Kiraly, Csaba},
-  title        = {The MTU budget for post-quantum votes},
+  title        = {The {MTU} budget for post-quantum votes},
   howpublished = {notes.ethereum.org},
   year         = {2026},
   month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-vote-mtu},
   note         = {Model and measurements: \url{https://github.com/cskiraly/eth-networking-studies}, tag vote-mtu}
 }
 ```
