@@ -1,0 +1,43 @@
+h1 12D3KooWGGt2jtx4RoqMLN2SiV5yKVXcUSr7ApVdjzGgSYTJEbpV [/ip4/127.0.0.1/tcp/36047]
+h2 12D3KooWHkCqHnXPhTAoCJYRdpjW5FLswBNhjS3JtBsgo8uiLA7o [/ip4/127.0.0.1/tcp/38237]
+publish 900 at 1796644977.403128
+received 900
+publish 900 at 1796644978.904077
+received 900
+publish 900 at 1796644980.408717
+received 900
+publish 900 at 1796644981.910051
+received 900
+publish 900 at 1796644983.414847
+received 900
+publish 1220 at 1796644984.917086
+received 1220
+publish 1220 at 1796644986.421466
+received 1220
+publish 1220 at 1796644987.924057
+received 1220
+publish 1220 at 1796644989.424675
+received 1220
+publish 1220 at 1796644990.926061
+received 1220
+publish 1705 at 1796644992.431059
+received 1705
+publish 1705 at 1796644993.933066
+received 1705
+publish 1705 at 1796644995.437055
+received 1705
+publish 1705 at 1796644996.938059
+received 1705
+publish 1705 at 1796644998.442050
+received 1705
+publish 2553 at 1796644999.944056
+received 2553
+publish 2553 at 1796645001.449177
+received 2553
+publish 2553 at 1796645002.951053
+received 2553
+publish 2553 at 1796645004.452202
+received 2553
+publish 2553 at 1796645005.954060
+received 2553
+rc=0

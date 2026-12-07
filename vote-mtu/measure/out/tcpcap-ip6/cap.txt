@@ -1,0 +1,153 @@
+1796645011.021084 IP6 ::1.35551 > ::1.39287: Flags [S], seq 3888497093, win 64800, options [mss 1440,sackOK,TS val 3288713838 ecr 0,nop,wscale 10], length 0
+1796645011.021098 IP6 ::1.39287 > ::1.35551: Flags [S.], seq 555728328, ack 3888497094, win 64260, options [mss 1440,sackOK,TS val 1055617408 ecr 3288713838,nop,wscale 10], length 0
+1796645011.021107 IP6 ::1.35551 > ::1.39287: Flags [.], ack 1, win 64, options [nop,nop,TS val 3288713838 ecr 1055617408], length 0
+1796645011.021333 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1:21, ack 1, win 63, options [nop,nop,TS val 1055617408 ecr 3288713838], length 20
+1796645011.021341 IP6 ::1.35551 > ::1.39287: Flags [.], ack 21, win 64, options [nop,nop,TS val 3288713838 ecr 1055617408], length 0
+1796645011.022219 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1:29, ack 21, win 64, options [nop,nop,TS val 3288713839 ecr 1055617408], length 28
+1796645011.022224 IP6 ::1.39287 > ::1.35551: Flags [.], ack 29, win 63, options [nop,nop,TS val 1055617409 ecr 3288713839], length 0
+1796645011.022249 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 21:29, ack 29, win 63, options [nop,nop,TS val 1055617409 ecr 3288713839], length 8
+1796645011.022573 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 29:63, ack 29, win 64, options [nop,nop,TS val 3288713839 ecr 1055617409], length 34
+1796645011.022963 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 29:247, ack 63, win 63, options [nop,nop,TS val 1055617409 ecr 3288713839], length 218
+1796645011.023505 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 63:249, ack 247, win 64, options [nop,nop,TS val 3288713840 ecr 1055617409], length 186
+1796645011.024517 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 249:279, ack 247, win 64, options [nop,nop,TS val 3288713841 ecr 1055617409], length 30
+1796645011.024632 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 279:309, ack 247, win 64, options [nop,nop,TS val 3288713841 ecr 1055617409], length 30
+1796645011.024635 IP6 ::1.39287 > ::1.35551: Flags [.], ack 279, win 63, options [nop,nop,TS val 1055617411 ecr 3288713840], length 0
+1796645011.024643 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 309:375, ack 247, win 64, options [nop,nop,TS val 3288713841 ecr 1055617411], length 66
+1796645011.024649 IP6 ::1.39287 > ::1.35551: Flags [.], ack 375, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 0
+1796645011.024686 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 247:277, ack 375, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 30
+1796645011.024697 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 277:307, ack 375, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 30
+1796645011.024719 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 307:337, ack 375, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 30
+1796645011.024925 IP6 ::1.35551 > ::1.39287: Flags [.], ack 337, win 64, options [nop,nop,TS val 3288713841 ecr 1055617411], length 0
+1796645011.024944 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 375:405, ack 337, win 64, options [nop,nop,TS val 3288713841 ecr 1055617411], length 30
+1796645011.024978 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 337:367, ack 405, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 30
+1796645011.024993 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 367:433, ack 405, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 66
+1796645011.025001 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 433:483, ack 405, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 50
+1796645011.025009 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 483:529, ack 405, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 46
+1796645011.025015 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 529:561, ack 405, win 63, options [nop,nop,TS val 1055617411 ecr 3288713841], length 32
+1796645011.025024 IP6 ::1.35551 > ::1.39287: Flags [.], ack 529, win 64, options [nop,nop,TS val 3288713841 ecr 1055617411], length 0
+1796645011.025027 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 561:1054, ack 405, win 63, options [nop,nop,TS val 1055617412 ecr 3288713841], length 493
+1796645011.025037 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1054:1084, ack 405, win 63, options [nop,nop,TS val 1055617412 ecr 3288713841], length 30
+1796645011.025057 IP6 ::1.35551 > ::1.39287: Flags [.], ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617411], length 0
+1796645011.025089 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 405:435, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617411], length 30
+1796645011.025098 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 435:485, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617411], length 50
+1796645011.025106 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 485:531, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617411], length 46
+1796645011.025120 IP6 ::1.39287 > ::1.35551: Flags [.], ack 531, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 0
+1796645011.025205 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 531:563, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 32
+1796645011.025217 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 563:1056, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 493
+1796645011.025225 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1056:1086, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 30
+1796645011.025228 IP6 ::1.39287 > ::1.35551: Flags [.], ack 1086, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 0
+1796645011.025358 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1086:1116, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 30
+1796645011.025368 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1116:1146, ack 1084, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 30
+1796645011.025384 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1084:1114, ack 1146, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 30
+1796645011.025459 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1114:1144, ack 1146, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 30
+1796645011.025483 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1146:1269, ack 1144, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 123
+1796645011.025490 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1144:1267, ack 1269, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 123
+1796645011.025545 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1267:1297, ack 1269, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 30
+1796645011.025555 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1297:1347, ack 1269, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 50
+1796645011.025561 IP6 ::1.35551 > ::1.39287: Flags [.], ack 1297, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 0
+1796645011.025561 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1347:1393, ack 1269, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 46
+1796645011.025572 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1269:1299, ack 1393, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 30
+1796645011.025583 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1299:1349, ack 1393, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 50
+1796645011.025589 IP6 ::1.39287 > ::1.35551: Flags [.], ack 1349, win 63, options [nop,nop,TS val 1055617412 ecr 3288713842], length 0
+1796645011.025654 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1349:1395, ack 1393, win 64, options [nop,nop,TS val 3288713842 ecr 1055617412], length 46
+1796645011.066034 IP6 ::1.39287 > ::1.35551: Flags [.], ack 1395, win 63, options [nop,nop,TS val 1055617453 ecr 3288713842], length 0
+1796645011.120619 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1393:1476, ack 1395, win 63, options [nop,nop,TS val 1055617507 ecr 3288713842], length 83
+1796645011.161035 IP6 ::1.35551 > ::1.39287: Flags [.], ack 1476, win 64, options [nop,nop,TS val 3288713978 ecr 1055617507], length 0
+1796645014.077124 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 1476:2462, ack 1395, win 63, options [nop,nop,TS val 1055620464 ecr 3288713978], length 986
+1796645014.077137 IP6 ::1.35551 > ::1.39287: Flags [.], ack 2462, win 64, options [nop,nop,TS val 3288716894 ecr 1055620464], length 0
+1796645015.579204 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 2462:3448, ack 1395, win 63, options [nop,nop,TS val 1055621966 ecr 3288716894], length 986
+1796645015.579216 IP6 ::1.35551 > ::1.39287: Flags [.], ack 3448, win 64, options [nop,nop,TS val 3288718396 ecr 1055621966], length 0
+1796645017.083214 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 3448:4434, ack 1395, win 63, options [nop,nop,TS val 1055623470 ecr 3288718396], length 986
+1796645017.083225 IP6 ::1.35551 > ::1.39287: Flags [.], ack 4434, win 64, options [nop,nop,TS val 3288719900 ecr 1055623470], length 0
+1796645018.585211 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 4434:5420, ack 1395, win 63, options [nop,nop,TS val 1055624972 ecr 3288719900], length 986
+1796645018.585225 IP6 ::1.35551 > ::1.39287: Flags [.], ack 5420, win 64, options [nop,nop,TS val 3288721402 ecr 1055624972], length 0
+1796645020.089210 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 5420:6406, ack 1395, win 63, options [nop,nop,TS val 1055626476 ecr 3288721402], length 986
+1796645020.089228 IP6 ::1.35551 > ::1.39287: Flags [.], ack 6406, win 64, options [nop,nop,TS val 3288722906 ecr 1055626476], length 0
+1796645021.591222 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 6406:6463, ack 1395, win 63, options [nop,nop,TS val 1055627978 ecr 3288722906], length 57
+1796645021.591233 IP6 ::1.35551 > ::1.39287: Flags [.], ack 6463, win 64, options [nop,nop,TS val 3288724408 ecr 1055627978], length 0
+1796645021.591244 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 6463:7769, ack 1395, win 63, options [nop,nop,TS val 1055627978 ecr 3288724408], length 1306
+1796645021.591248 IP6 ::1.35551 > ::1.39287: Flags [.], ack 7769, win 67, options [nop,nop,TS val 3288724408 ecr 1055627978], length 0
+1796645023.095167 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 7769:7826, ack 1395, win 63, options [nop,nop,TS val 1055629482 ecr 3288724408], length 57
+1796645023.095176 IP6 ::1.35551 > ::1.39287: Flags [.], ack 7826, win 67, options [nop,nop,TS val 3288725912 ecr 1055629482], length 0
+1796645023.095186 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 7826:9132, ack 1395, win 63, options [nop,nop,TS val 1055629482 ecr 3288725912], length 1306
+1796645023.095190 IP6 ::1.35551 > ::1.39287: Flags [.], ack 9132, win 70, options [nop,nop,TS val 3288725912 ecr 1055629482], length 0
+1796645024.597204 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 9132:9189, ack 1395, win 63, options [nop,nop,TS val 1055630984 ecr 3288725912], length 57
+1796645024.597222 IP6 ::1.35551 > ::1.39287: Flags [.], ack 9189, win 70, options [nop,nop,TS val 3288727414 ecr 1055630984], length 0
+1796645024.597241 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 9189:10495, ack 1395, win 63, options [nop,nop,TS val 1055630984 ecr 3288727414], length 1306
+1796645024.597246 IP6 ::1.35551 > ::1.39287: Flags [.], ack 10495, win 72, options [nop,nop,TS val 3288727414 ecr 1055630984], length 0
+1796645026.098402 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 10495:10552, ack 1395, win 63, options [nop,nop,TS val 1055632485 ecr 3288727414], length 57
+1796645026.098417 IP6 ::1.35551 > ::1.39287: Flags [.], ack 10552, win 72, options [nop,nop,TS val 3288728915 ecr 1055632485], length 0
+1796645026.098441 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 10552:11858, ack 1395, win 63, options [nop,nop,TS val 1055632485 ecr 3288728915], length 1306
+1796645026.098450 IP6 ::1.35551 > ::1.39287: Flags [.], ack 11858, win 73, options [nop,nop,TS val 3288728915 ecr 1055632485], length 0
+1796645027.600157 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 11858:11915, ack 1395, win 63, options [nop,nop,TS val 1055633987 ecr 3288728915], length 57
+1796645027.600167 IP6 ::1.35551 > ::1.39287: Flags [.], ack 11915, win 73, options [nop,nop,TS val 3288730417 ecr 1055633987], length 0
+1796645027.600177 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 11915:13221, ack 1395, win 63, options [nop,nop,TS val 1055633987 ecr 3288730417], length 1306
+1796645027.600180 IP6 ::1.35551 > ::1.39287: Flags [.], ack 13221, win 73, options [nop,nop,TS val 3288730417 ecr 1055633987], length 0
+1796645029.104310 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 13221:13278, ack 1395, win 63, options [nop,nop,TS val 1055635491 ecr 3288730417], length 57
+1796645029.104321 IP6 ::1.35551 > ::1.39287: Flags [.], ack 13278, win 73, options [nop,nop,TS val 3288731921 ecr 1055635491], length 0
+1796645029.104335 IP6 ::1.39287 > ::1.35551: Flags [.], seq 13278:14706, ack 1395, win 63, options [nop,nop,TS val 1055635491 ecr 3288731921], length 1428
+1796645029.104338 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 14706:15069, ack 1395, win 63, options [nop,nop,TS val 1055635491 ecr 3288731921], length 363
+1796645029.104341 IP6 ::1.35551 > ::1.39287: Flags [.], ack 14706, win 76, options [nop,nop,TS val 3288731921 ecr 1055635491], length 0
+1796645029.104342 IP6 ::1.35551 > ::1.39287: Flags [.], ack 15069, win 76, options [nop,nop,TS val 3288731921 ecr 1055635491], length 0
+1796645030.606164 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 15069:15126, ack 1395, win 63, options [nop,nop,TS val 1055636993 ecr 3288731921], length 57
+1796645030.606174 IP6 ::1.35551 > ::1.39287: Flags [.], ack 15126, win 76, options [nop,nop,TS val 3288733423 ecr 1055636993], length 0
+1796645030.606191 IP6 ::1.39287 > ::1.35551: Flags [.], seq 15126:16554, ack 1395, win 63, options [nop,nop,TS val 1055636993 ecr 3288733423], length 1428
+1796645030.606194 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 16554:16917, ack 1395, win 63, options [nop,nop,TS val 1055636993 ecr 3288733423], length 363
+1796645030.606198 IP6 ::1.35551 > ::1.39287: Flags [.], ack 16554, win 76, options [nop,nop,TS val 3288733423 ecr 1055636993], length 0
+1796645030.606198 IP6 ::1.35551 > ::1.39287: Flags [.], ack 16917, win 76, options [nop,nop,TS val 3288733423 ecr 1055636993], length 0
+1796645032.110221 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 16917:16974, ack 1395, win 63, options [nop,nop,TS val 1055638497 ecr 3288733423], length 57
+1796645032.110234 IP6 ::1.35551 > ::1.39287: Flags [.], ack 16974, win 76, options [nop,nop,TS val 3288734927 ecr 1055638497], length 0
+1796645032.110273 IP6 ::1.39287 > ::1.35551: Flags [.], seq 16974:18402, ack 1395, win 63, options [nop,nop,TS val 1055638497 ecr 3288734927], length 1428
+1796645032.110280 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 18402:18765, ack 1395, win 63, options [nop,nop,TS val 1055638497 ecr 3288734927], length 363
+1796645032.110286 IP6 ::1.35551 > ::1.39287: Flags [.], ack 18402, win 76, options [nop,nop,TS val 3288734927 ecr 1055638497], length 0
+1796645032.110287 IP6 ::1.35551 > ::1.39287: Flags [.], ack 18765, win 76, options [nop,nop,TS val 3288734927 ecr 1055638497], length 0
+1796645033.612346 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 18765:18822, ack 1395, win 63, options [nop,nop,TS val 1055639999 ecr 3288734927], length 57
+1796645033.612360 IP6 ::1.35551 > ::1.39287: Flags [.], ack 18822, win 76, options [nop,nop,TS val 3288736429 ecr 1055639999], length 0
+1796645033.612384 IP6 ::1.39287 > ::1.35551: Flags [.], seq 18822:20250, ack 1395, win 63, options [nop,nop,TS val 1055639999 ecr 3288736429], length 1428
+1796645033.612390 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 20250:20613, ack 1395, win 63, options [nop,nop,TS val 1055639999 ecr 3288736429], length 363
+1796645033.612396 IP6 ::1.35551 > ::1.39287: Flags [.], ack 20250, win 76, options [nop,nop,TS val 3288736429 ecr 1055639999], length 0
+1796645033.612397 IP6 ::1.35551 > ::1.39287: Flags [.], ack 20613, win 76, options [nop,nop,TS val 3288736429 ecr 1055639999], length 0
+1796645035.117165 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 20613:20670, ack 1395, win 63, options [nop,nop,TS val 1055641504 ecr 3288736429], length 57
+1796645035.117173 IP6 ::1.35551 > ::1.39287: Flags [.], ack 20670, win 76, options [nop,nop,TS val 3288737934 ecr 1055641504], length 0
+1796645035.117185 IP6 ::1.39287 > ::1.35551: Flags [.], seq 20670:22098, ack 1395, win 63, options [nop,nop,TS val 1055641504 ecr 3288737934], length 1428
+1796645035.117186 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 22098:22461, ack 1395, win 63, options [nop,nop,TS val 1055641504 ecr 3288737934], length 363
+1796645035.117196 IP6 ::1.35551 > ::1.39287: Flags [.], ack 22461, win 75, options [nop,nop,TS val 3288737934 ecr 1055641504], length 0
+1796645036.619209 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 22461:22518, ack 1395, win 63, options [nop,nop,TS val 1055643006 ecr 3288737934], length 57
+1796645036.619220 IP6 ::1.35551 > ::1.39287: Flags [.], ack 22518, win 76, options [nop,nop,TS val 3288739436 ecr 1055643006], length 0
+1796645036.619238 IP6 ::1.39287 > ::1.35551: Flags [.], seq 22518:23946, ack 1395, win 63, options [nop,nop,TS val 1055643006 ecr 3288739436], length 1428
+1796645036.619242 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 23946:25157, ack 1395, win 63, options [nop,nop,TS val 1055643006 ecr 3288739436], length 1211
+1796645036.619244 IP6 ::1.35551 > ::1.39287: Flags [.], ack 23946, win 76, options [nop,nop,TS val 3288739436 ecr 1055643006], length 0
+1796645036.619245 IP6 ::1.35551 > ::1.39287: Flags [.], ack 25157, win 75, options [nop,nop,TS val 3288739436 ecr 1055643006], length 0
+1796645038.124253 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 25157:25214, ack 1395, win 63, options [nop,nop,TS val 1055644511 ecr 3288739436], length 57
+1796645038.124267 IP6 ::1.35551 > ::1.39287: Flags [.], ack 25214, win 76, options [nop,nop,TS val 3288740941 ecr 1055644511], length 0
+1796645038.124290 IP6 ::1.39287 > ::1.35551: Flags [.], seq 25214:26642, ack 1395, win 63, options [nop,nop,TS val 1055644511 ecr 3288740941], length 1428
+1796645038.124297 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 26642:27853, ack 1395, win 63, options [nop,nop,TS val 1055644511 ecr 3288740941], length 1211
+1796645038.124302 IP6 ::1.35551 > ::1.39287: Flags [.], ack 26642, win 76, options [nop,nop,TS val 3288740941 ecr 1055644511], length 0
+1796645038.124304 IP6 ::1.35551 > ::1.39287: Flags [.], ack 27853, win 75, options [nop,nop,TS val 3288740941 ecr 1055644511], length 0
+1796645039.626181 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 27853:27910, ack 1395, win 63, options [nop,nop,TS val 1055646013 ecr 3288740941], length 57
+1796645039.626191 IP6 ::1.35551 > ::1.39287: Flags [.], ack 27910, win 76, options [nop,nop,TS val 3288742443 ecr 1055646013], length 0
+1796645039.626205 IP6 ::1.39287 > ::1.35551: Flags [.], seq 27910:29338, ack 1395, win 63, options [nop,nop,TS val 1055646013 ecr 3288742443], length 1428
+1796645039.626208 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 29338:30549, ack 1395, win 63, options [nop,nop,TS val 1055646013 ecr 3288742443], length 1211
+1796645039.626211 IP6 ::1.35551 > ::1.39287: Flags [.], ack 29338, win 76, options [nop,nop,TS val 3288742443 ecr 1055646013], length 0
+1796645039.626212 IP6 ::1.35551 > ::1.39287: Flags [.], ack 30549, win 75, options [nop,nop,TS val 3288742443 ecr 1055646013], length 0
+1796645041.025887 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 30549:30579, ack 1395, win 63, options [nop,nop,TS val 1055647412 ecr 3288742443], length 30
+1796645041.025903 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1395:1425, ack 30549, win 76, options [nop,nop,TS val 3288743842 ecr 1055646013], length 30
+1796645041.025915 IP6 ::1.39287 > ::1.35551: Flags [.], ack 1425, win 63, options [nop,nop,TS val 1055647412 ecr 3288743842], length 0
+1796645041.025925 IP6 ::1.35551 > ::1.39287: Flags [.], ack 30579, win 76, options [nop,nop,TS val 3288743842 ecr 1055647412], length 0
+1796645041.025951 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 30579:30609, ack 1425, win 63, options [nop,nop,TS val 1055647412 ecr 3288743842], length 30
+1796645041.025956 IP6 ::1.35551 > ::1.39287: Flags [P.], seq 1425:1455, ack 30579, win 76, options [nop,nop,TS val 3288743842 ecr 1055647412], length 30
+1796645041.066036 IP6 ::1.35551 > ::1.39287: Flags [.], ack 30609, win 76, options [nop,nop,TS val 3288743883 ecr 1055647412], length 0
+1796645041.066042 IP6 ::1.39287 > ::1.35551: Flags [.], ack 1455, win 63, options [nop,nop,TS val 1055647453 ecr 3288743842], length 0
+1796645041.126512 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 30609:30666, ack 1455, win 63, options [nop,nop,TS val 1055647513 ecr 3288743883], length 57
+1796645041.126525 IP6 ::1.35551 > ::1.39287: Flags [.], ack 30666, win 76, options [nop,nop,TS val 3288743943 ecr 1055647513], length 0
+1796645041.126550 IP6 ::1.39287 > ::1.35551: Flags [.], seq 30666:32094, ack 1455, win 63, options [nop,nop,TS val 1055647513 ecr 3288743943], length 1428
+1796645041.126555 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 32094:33305, ack 1455, win 63, options [nop,nop,TS val 1055647513 ecr 3288743943], length 1211
+1796645041.126561 IP6 ::1.35551 > ::1.39287: Flags [.], ack 32094, win 76, options [nop,nop,TS val 3288743943 ecr 1055647513], length 0
+1796645041.126562 IP6 ::1.35551 > ::1.39287: Flags [.], ack 33305, win 75, options [nop,nop,TS val 3288743943 ecr 1055647513], length 0
+1796645042.628767 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 33305:33362, ack 1455, win 63, options [nop,nop,TS val 1055649015 ecr 3288743943], length 57
+1796645042.628777 IP6 ::1.35551 > ::1.39287: Flags [.], ack 33362, win 76, options [nop,nop,TS val 3288745445 ecr 1055649015], length 0
+1796645042.628796 IP6 ::1.39287 > ::1.35551: Flags [.], seq 33362:34790, ack 1455, win 63, options [nop,nop,TS val 1055649015 ecr 3288745445], length 1428
+1796645042.628799 IP6 ::1.39287 > ::1.35551: Flags [P.], seq 34790:36001, ack 1455, win 63, options [nop,nop,TS val 1055649015 ecr 3288745445], length 1211
+1796645042.628803 IP6 ::1.35551 > ::1.39287: Flags [.], ack 34790, win 76, options [nop,nop,TS val 3288745445 ecr 1055649015], length 0
+1796645042.628804 IP6 ::1.35551 > ::1.39287: Flags [.], ack 36001, win 75, options [nop,nop,TS val 3288745445 ecr 1055649015], length 0
+1796645044.129324 IP6 ::1.35551 > ::1.39287: Flags [R.], seq 1455, ack 36001, win 76, options [nop,nop,TS val 3288746946 ecr 1055649015], length 0

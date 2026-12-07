@@ -1,0 +1,43 @@
+h1 12D3KooWJCAdkEVkKtZW37UH9JT9sr2iRhpNVhAaDYKqNW6CXN3v [/ip6/::1/tcp/39287]
+h2 12D3KooWCVswtd4oG5YATfvsimNfv6tGG8qnxsQGMh9BNHJVQcVy [/ip6/::1/tcp/35551]
+publish 900 at 1796645014.076958
+received 900
+publish 900 at 1796645015.579057
+received 900
+publish 900 at 1796645017.083056
+received 900
+publish 900 at 1796645018.585050
+received 900
+publish 900 at 1796645020.089061
+received 900
+publish 1220 at 1796645021.591051
+received 1220
+publish 1220 at 1796645023.095048
+received 1220
+publish 1220 at 1796645024.597049
+received 1220
+publish 1220 at 1796645026.098241
+received 1220
+publish 1220 at 1796645027.600039
+received 1220
+publish 1705 at 1796645029.104171
+received 1705
+publish 1705 at 1796645030.606049
+received 1705
+publish 1705 at 1796645032.110051
+received 1705
+publish 1705 at 1796645033.612185
+received 1705
+publish 1705 at 1796645035.117052
+received 1705
+publish 2553 at 1796645036.619061
+received 2553
+publish 2553 at 1796645038.124084
+received 2553
+publish 2553 at 1796645039.626055
+received 2553
+publish 2553 at 1796645041.126337
+received 2553
+publish 2553 at 1796645042.628622
+received 2553
+rc=0

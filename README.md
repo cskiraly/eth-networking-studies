@@ -30,6 +30,45 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `eip-8411-schedules` | [Wildcomb and #12671: two schedules for EIP-8411's payload over Waggle](https://notes.ethereum.org/@cskiraly/eip-8411-wildcomb), its figures, [`eip-8411-schedules/figures/`](eip-8411-schedules/figures/), 2026-12-03 |
 | `fullslot-pq-slot` | Gossipsub and SEACAST over a full post-quantum slot, a note on notes.ethereum.org, its figures, [`fullslot/figures/`](fullslot/figures/), 2026-12-05 |
 | `bytes-a-slot` | Bytes a slot: what each node must receive, from today's rules to post-quantum consensus, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
+| `vote-mtu` | The MTU budget for post-quantum votes, a note on notes.ethereum.org, its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
+
+## `vote-mtu`
+
+The model, measurements and list of pinned sources of *The MTU budget for post-quantum votes*, a note on
+notes.ethereum.org. It works out the largest post-quantum signature that lets one vote (PQ-Gasper's attestation, the
+payload timeliness committee's vote, EIP-8453's two votes and the lean consensus line's attestation) travel in one
+packet or in two with a 64-byte margin, counting every layer's bytes: the vote's SSZ fields, snappy, gossipsub's
+framing and IDONTWANT, libp2p, QUIC or TCP, and IP, on 1,500-byte and 1,280-byte paths and over Tor.
+[`vote-mtu/`](vote-mtu/) holds:
+
+- `budget.py`, the model, in Python 3 with no dependencies. `python3 budget.py` prints the note's budget tables;
+  section 10 of the note gives the other commands. `measure/out/budget-*.md` are its outputs as the note quotes them.
+- `measure/`, the measurements behind the model's per-layer counts, each with its saved output in `measure/out/`:
+  `encode/` (each vote's SSZ, snappy and gossip framing, in Go), `quic/` with `qlogpkts.py` (a vote's QUIC packets,
+  from quic-go's qlog), `tcp/` (a vote's TCP segments, captured with tcpdump inside a throwaway Docker container),
+  `snappyrepeat/` (snappy's overhead on random bytes with a planted repeat) and `realsig.py` (real leanXMSS
+  signatures from py-lean-pq).
+- `refs/README.md`, the specifications and code the note cites by file name and line, each linked to its origin at
+  the pinned commit, with the sha256 of the bytes the note read.
+
+The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
+
+**Cite as.** Csaba Kiraly, "The MTU budget for post-quantum votes", notes.ethereum.org, 7 December 2026. Model and measurements: <https://github.com/cskiraly/eth-networking-studies>, tag `vote-mtu`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026votemtu,
+  author       = {Kiraly, Csaba},
+  title        = {The MTU budget for post-quantum votes},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  note         = {Model and measurements: \url{https://github.com/cskiraly/eth-networking-studies}, tag vote-mtu}
+}
+```
+
+</details>
 
 ## `bytes-a-slot`
 

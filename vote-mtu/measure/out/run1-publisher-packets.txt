@@ -1,0 +1,37 @@
+0.363286 pn=0 dcil=4 len=95 payload=88 diff=7 dgram=1437862284 new_connection_id new_connection_id new_connection_id
+1.842070 pn=1 dcil=4 len=115 payload=108 diff=7 dgram=None ack([[0, 1]]) handshake_done new_token retire_connection_id
+2.000385 pn=2 dcil=4 len=100 payload=93 diff=7 dgram=None stream(id=0,off=0,len=36,fin=False) stream(id=1,off=0,len=36,fin=False)
+2.120148 pn=3 dcil=4 len=468 payload=461 diff=7 dgram=None stop_sending stream(id=0,off=36,len=439,fin=True)
+2.174670 pn=4 dcil=4 len=35 payload=28 diff=7 dgram=None ack([[2, 3]]) reset_stream
+2.193024 pn=5 dcil=4 len=34 payload=27 diff=7 dgram=None ack([[2, 4]]) max_streams
+2.351830 pn=6 dcil=4 len=69 payload=62 diff=7 dgram=None ack([[5]]) stream(id=5,off=0,len=36,fin=False)
+2.404828 pn=7 dcil=4 len=130 payload=123 diff=7 dgram=None ack([[5, 6]]) stream(id=4,off=0,len=36,fin=False) stream(id=5,off=36,len=57,fin=False)
+2.465341 pn=8 dcil=4 len=31 payload=24 diff=7 dgram=None ack([[6, 8]])
+27.823533 pn=9 dcil=4 len=1366 payload=1359 diff=7 dgram=None ping
+53.227138 pn=10 dcil=4 len=32 payload=25 diff=7 dgram=None ack([[9, 10]])
+53.315343 mtu_updated {'mtu': 1366, 'done': False}
+53.327485 pn=11 dcil=4 len=1409 payload=1402 diff=7 dgram=None ping
+78.691548 pn=12 dcil=4 len=32 payload=25 diff=7 dgram=None ack([[9, 12]])
+78.709191 mtu_updated {'mtu': 1409, 'done': False}
+78.719700 pn=13 dcil=4 len=1430 payload=1423 diff=7 dgram=None ping
+99.342835 pn=14 dcil=4 len=89 payload=82 diff=7 dgram=None ack([[11, 14]]) stream(id=5,off=93,len=53,fin=False)
+99.363894 mtu_updated {'mtu': 1430, 'done': False}
+99.376407 pn=15 dcil=4 len=1441 payload=1434 diff=7 dgram=None ping
+99.466285 mtu_updated {'mtu': 1441, 'done': True}
+99.468879 pn=16 dcil=4 len=31 payload=24 diff=7 dgram=None ack([[15, 17]])
+3056.775621 pn=17 dcil=4 len=308 payload=301 diff=7 dgram=None stream(id=5,off=146,len=281,fin=False)
+4559.081416 pn=18 dcil=4 len=54 payload=47 diff=7 dgram=None stream(id=5,off=427,len=27,fin=False)
+4559.089871 pn=19 dcil=4 len=1441 payload=1434 diff=7 dgram=None stream(id=5,off=454,len=1414,fin=False)
+4559.092476 pn=20 dcil=4 len=355 payload=348 diff=7 dgram=None stream(id=5,off=1868,len=328,fin=False)
+6061.794082 pn=21 dcil=4 len=54 payload=47 diff=7 dgram=None stream(id=5,off=2196,len=27,fin=False)
+6061.802838 pn=22 dcil=4 len=1441 payload=1434 diff=7 dgram=None stream(id=5,off=2223,len=1414,fin=False)
+6061.805863 pn=23 dcil=4 len=1203 payload=1196 diff=7 dgram=None stream(id=5,off=3637,len=1176,fin=False)
+7565.533611 pn=24 dcil=4 len=1410 payload=1403 diff=7 dgram=None stream(id=5,off=4813,len=1383,fin=False)
+9069.756935 pn=25 dcil=4 len=1441 payload=1434 diff=7 dgram=None stream(id=5,off=6196,len=1414,fin=False)
+9069.763226 pn=26 dcil=4 len=56 payload=49 diff=7 dgram=None stream(id=5,off=7610,len=29,fin=False)
+10571.812214 pn=27 dcil=4 len=54 payload=47 diff=7 dgram=None stream(id=5,off=7639,len=27,fin=False)
+10571.819968 pn=28 dcil=4 len=1441 payload=1434 diff=7 dgram=None stream(id=5,off=7666,len=1414,fin=False)
+10571.822233 pn=29 dcil=4 len=49 payload=42 diff=7 dgram=None stream(id=5,off=9080,len=22,fin=False)
+12075.128203 pn=30 dcil=4 len=54 payload=47 diff=7 dgram=None stream(id=5,off=9102,len=27,fin=False)
+12075.138773 pn=31 dcil=4 len=1441 payload=1434 diff=7 dgram=None stream(id=5,off=9129,len=1414,fin=False)
+12075.142349 pn=32 dcil=4 len=69 payload=62 diff=7 dgram=None stream(id=5,off=10543,len=42,fin=False)

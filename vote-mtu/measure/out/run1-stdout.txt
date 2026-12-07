@@ -1,0 +1,2 @@
+Command: QLOGDIR=<dir> quic 225 1686 2534 1300 1360 1380 1400 (default IDONTWANT threshold), 2026-12-07 11:55:46 CET.
+Every publish was received; the packets are in run1-publisher-packets.txt.
