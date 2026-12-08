@@ -6,10 +6,10 @@ modelled here.
 
 Variants:
   today  mainnet's rules: Fulu (BPO2), BLS; Gloas's changes are not modelled
-  pqg    PQ-Gasper: consensus-specs `pq` at 3105519e7b, specs/_features/pq/
+  pqg    PQ-Gasper: consensus-specs `pq` at 780d3d1f6f, specs/_features/pq/
   pqdc   PQ decoupled consensus: EIP-8453 on the same commit, specs/_features/eip8453/
 
-Each protocol input cites its source in ethereum/consensus-specs at commit 3105519e7b (branch `pq`) by file and
+Each protocol input cites its source in ethereum/consensus-specs at commit 780d3d1f6f (branch `pq`) by file and
 line: `eip8453-validator.md:555` is line 555 of specs/_features/eip8453/validator.md, `phase0-p2p-interface.md:306`
 of specs/phase0/p2p-interface.md, and `presets/mainnet/eip8453.yaml` is that file of presets/. The other inputs say
 what they are: benchmarks (the proofs' sizes, from leanVM's README), mainnet readings (the validator count, the
@@ -33,11 +33,12 @@ ATT_DATA_PHASE0 = 8 + 8 + 32 + 40 + 40   # phase0-beacon-chain.md:758; Checkpoin
 PTC_DATA = 32 + 8 + 1 + 1                # gloas-beacon-chain.md:708: 42 B
 HEADVOTE_DATA = 8 + 32 + 1               # eip8453-beacon-chain.md:809; PayloadStatus is Uint8 (gloas-fork-choice.md:79)
 ATT_DATA_DC = (8 + 32) + 1 + (8 + 32)    # eip8453-beacon-chain.md:591; HeightCheckpoint :763, Height Uint64: 81 B
-VRF_PROOF = 32 * (31 + 1)                # pq-beacon-chain.md:274; VRF_TREE_DEPTH 31 (:438): 1,024 B
+VRF_PROOF = 32 * (31 + 1)                # pq-beacon-chain.md:274; VRF_TREE_DEPTH 31 (:439): 1,024 B
 CELL = 2048                              # FIELD_ELEMENTS_PER_CELL 64 x 32 B
 KZG = 48                                 # KZGCommitment or KZGProof, a compressed G1 point
 EMPTY_REQUESTS = 12                      # Electra's ExecutionRequests, its three lists empty: three offsets
-EMPTY_REQUESTS_PQ = 10 * OFF             # pq's ExecutionRequests has ten lists (pq-beacon-chain.md:853): 40 B
+EMPTY_REQUESTS_PQ = 10 * OFF             # pq's ExecutionRequests has ten lists (pq-beacon-chain.md:854): 40 B
+PTC_SIZE_PQ = 32                         # pq-beacon-chain.md:483 (128 before b530f0731a); EIP-8453 uses it too
 
 
 def bits_bytes(n):
@@ -53,7 +54,7 @@ def distinct(seats, candidates):
 # --- parameters -----------------------------------------------------------------------------------------------
 DEFAULTS = dict(
     n=736_480,          # active validators (mainnet 2026-12-07: 64 committees, 23,015 a slot, beacon API)
-    sigma=2404,         # XMSS signature: pq-beacon-chain.md:430 (XMSS_SIGNATURE_SIZE); leanVM 0.21: 1,556
+    sigma=1556,         # XMSS signature: pq-beacon-chain.md:431 (XMSS_SIGNATURE_SIZE; 2,404 before PR #5936)
     proof_agg=round(204.4 * KIB),   # STARK proof of one aggregate: leanVM README at b813e6792f, 1,300
                                     # leanXMSS signatures, 204.4 KiB; a model input, the spec bounds it at 1 MiB
     proof_block=round(247.0 * KIB),  # the block's merged proof: the same README's 2-to-1 recursion over two such
@@ -63,11 +64,12 @@ DEFAULTS = dict(
     blobs=21,           # blobs a block (BPO2's maximum; mainnet's mean was 6.1 in 2026-09)
     cell_proof=KZG,     # bytes that authenticate a cell: a KZG proof, 48; EIP-8479's Merkle path, 224
     custody=8,          # columns a node samples: max(SAMPLES_PER_SLOT 8, custody groups) (fulu-das-core.md:359)
-    subnets=2,          # long-lived vote subnets a node keeps: SUBNETS_PER_NODE (phase0-p2p-interface.md:306, a
-                        # SHOULD at :1818), kept by pq (pq-p2p-interface.md:230) and by EIP-8453 (its p2p :955-956)
+    subnets=-1,         # long-lived vote subnets a node keeps; -1: the spec's, today SUBNETS_PER_NODE 2
+                        # (phase0-p2p-interface.md:306, a SHOULD at :1818), pq SUBNETS_PER_NODE_PQ 1
+                        # (pq-p2p-interface.md:62, compute_subscribed_subnets :254), which EIP-8453 inherits
     agg_per_committee=1,    # aggregates a committee puts on a global topic: 1 when the skip rule holds
                             # (pq-validator.md, should_broadcast_aggregate), up to AGGREGATORS_PER_COMMITTEE 4
-                            # (pq-beacon-chain.md:422)
+                            # (pq-beacon-chain.md:423)
     committees=0,       # PQ-Gasper's committees a slot; 0: get_committee_count_per_slot (devnet-2 rotates 16..1)
     bids=1,             # payload bids a node receives a slot (topic execution_payload_bid; one wins)
     block_atts=0,       # attestations in a block; 0: today 3 (mainnet's median block), PQ 2 (pq-devnet-1: 1-2)
@@ -85,7 +87,7 @@ def committees(v, p):
     if v == "today":   # phase0 get_committee_count_per_slot; MAX_COMMITTEES_PER_SLOT 64, TARGET_COMMITTEE_SIZE 128
         c = max(1, min(64, n // 32 // 128))
         votes = n / 32
-    elif v == "pqg":   # the same, capped at MAX_COMMITTEES_PER_SLOT_PQ 16 (pq-beacon-chain.md:481)
+    elif v == "pqg":   # the same, capped at MAX_COMMITTEES_PER_SLOT_PQ 16 (pq-beacon-chain.md:482)
         c = p["committees"] or max(1, min(16, n // 32 // 128))
         votes = n / 32
     else:              # EIP-8453: 2,048 committees a round of 8 slots (eip8453.yaml:13, :15); one vote a round
@@ -118,22 +120,22 @@ def sizes(v, p):
     sig = p["sigma"]
     # pq and EIP-8453 keep Gloas's envelope, bid and columns, signed with XMSS
     # P is today's payload; Gloas's ExecutionPayload adds a block access list (gloas-beacon-chain.md:964), not in P
-    s["payload envelope"] = OFF + (p["payload"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8 + 32 + 32) + sig  # pq :952, gloas :777
-    s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :941, gloas :749
+    s["payload envelope"] = OFF + (p["payload"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8 + 32 + 32) + sig  # pq :953, gloas :777
+    s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :942, gloas :749
     s["column"] = 8 + 2 * OFF + 8 + 32 + b * (CELL + p["cell_proof"])      # gloas-p2p-interface.md:158
-    s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :892: 2,454 at 2,404
-    s["preferences"] = (32 + 8 + 8 + 20 + 8) + sig                         # pq-p2p-interface.md:84, gloas :181
+    s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :893: 1,606 at 1,556
+    s["preferences"] = (32 + 8 + 8 + 20 + 8) + sig                         # pq-p2p-interface.md:87, gloas :181
     natt = p["block_atts"] or 2
     if v == "pqg":
-        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # pq :963: 2,548 at 2,404
-        att = OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(csize))         # pq :673; CommitteeBits 16 bits (:246)
-        s["aggregate"] = OFF + (8 + 2 * OFF + att + p["proof_agg"]) + sig  # pq-validator.md:106, :120
+        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # pq :964: 1,700 at 1,556
+        att = OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(csize))         # pq :674; CommitteeBits 16 bits (:246)
+        s["aggregate"] = OFF + (8 + 2 * OFF + att + p["proof_agg"]) + sig  # pq-validator.md:107, :121
         att_block = OFF + OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(votes))
         body = VRF_PROOF + 32 + 6 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
-        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # pq :919, :688
+        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # pq :920, :689
         return s
-    s["vote"] = 8 + 8 + ATT_DATA_DC + sig + 8                              # eip8453 :746: 2,509 at 2,404
-    s["head vote"] = 8 + HEADVOTE_DATA + sig + VRF_PROOF                   # eip8453 :831: 3,477 at 2,404
+    s["vote"] = 8 + 8 + ATT_DATA_DC + sig + 8                              # eip8453 :746: 1,661 at 1,556
+    s["head vote"] = 8 + HEADVOTE_DATA + sig + VRF_PROOF                   # eip8453 :831: 2,629 at 1,556
     # a block's FG attestation covers a slot's 256 committees; AttestationCommitteeBits are 2,048 bits (:245)
     att_block = OFF + OFF + ATT_DATA_DC + 256 + 8 + 8 + bits_bytes(round(votes))
     # head votes: an index and a VRF proof for each distinct voter (HeadVoteCredential :801, at most 2 x 512, :299)
@@ -162,7 +164,7 @@ def floors(v, p):
     s = sizes(v, p)
     c, csize, votes = committees(v, p)
     n = p["n"]
-    nsub = 64 if v == "today" else 16    # ATTESTATION_SUBNET_COUNT 64; ATTESTATION_SUBNET_COUNT_PQ 16 (pq p2p :59)
+    nsub = 64 if v == "today" else 16    # ATTESTATION_SUBNET_COUNT 64; ATTESTATION_SUBNET_COUNT_PQ 16 (pq p2p :61)
     full = {"block": s["block"]}
     if v != "today":
         full["payload"] = s["payload envelope"]
@@ -170,16 +172,17 @@ def floors(v, p):
     col = s["column"] if p["blobs"] > 0 else 0          # no blobs, no column sidecars
     full["columns"] = p["custody"] * col
     # the mean over a node's uniformly chosen long-lived subnets
-    full["votes"] = votes * min(p["subnets"], nsub) / nsub * s["vote"]
+    sub = p["subnets"] if p["subnets"] >= 0 else (2 if v == "today" else 1)
+    full["votes"] = votes * min(sub, nsub) / nsub * s["vote"]
     if v == "today":
         aggs = c * csize / max(1, int(csize) // 16)      # phase0-validator.md:737, TARGET 16 a committee (:105)
         full["aggregates"] = aggs * s["aggregate"]
         full["sync contributions"] = 4 * 16 * s["sync contribution"]   # 4 subnets x 16 (altair-validator.md:95)
     elif v == "pqg":
         full["aggregates"] = c * p["agg_per_committee"] * s["aggregate"]
-        full["PTC votes"] = distinct(128, round(votes)) * s["PTC vote"]   # 128 seats from the slot's committees
+        full["PTC votes"] = distinct(PTC_SIZE_PQ, round(votes)) * s["PTC vote"]   # seats from the slot's committees
     else:
-        full["PTC votes"] = distinct(128, n) * s["PTC vote"]            # 128 seats from all validators (E3)
+        full["PTC votes"] = distinct(PTC_SIZE_PQ, n) * s["PTC vote"]    # seats from all validators (E3)
         full["head votes"] = distinct(512, n) * s["head vote"]          # one message per distinct voter
         full["head vote aggregates"] = p["hv_aggs"] * s["head vote aggregate"]
         if p["dc_aggs"] == "global":
@@ -196,7 +199,7 @@ def floors(v, p):
     # an aggregator also takes its committee's subnet, unless it keeps that one already; that subnet carries
     # votes / min(c, nsub) this slot (one committee when c <= nsub, c / nsub committees otherwise)
     agg = dict(full)
-    agg["votes"] = full["votes"] + votes / min(c, nsub) * s["vote"] * (1 - min(p["subnets"], nsub) / nsub)
+    agg["votes"] = full["votes"] + votes / min(c, nsub) * s["vote"] * (1 - min(sub, nsub) / nsub)
     out["aggregator"] = agg
     if v == "today":
         sync = dict(full)

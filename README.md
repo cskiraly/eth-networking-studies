@@ -32,6 +32,23 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `vote-mtu` | [The MTU budget for post-quantum votes](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
 | `bytes-a-slot-2` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
+| `bytes-a-slot-3` | What a node must receive in a post-quantum slot, a note on notes.ethereum.org, its model and figures at the specification's head of 7 December 2026, which the note's update box cites, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-08 |
+
+## `bytes-a-slot-3`
+
+The model and figures of *What a node must receive in a post-quantum slot* at `780d3d1f6f`, the head of
+consensus-specs' `pq` branch at the end of 7 December 2026. The note reads `3105519e7b`, and its update box cites
+this tag. On 7 December the branch set the XMSS signature to 1,556 B instead of 2,404 B (PR #5936), the
+payload-timeliness committee to 32 seats instead of 128, and the long-lived vote subnets a node keeps under PQ to one
+instead of two (`SUBNETS_PER_NODE_PQ`). The model's defaults follow these values. `--subnets` now defaults to -1,
+which takes the specification's count for each variant: 2 today and 1 under PQ. A value of 0 or more sets every
+variant to that count. `python3 traffic.py table` gives a node with 8 columns 1.26 MB a slot today, 6.68 MB under
+PQ-Gasper and 13.1 MB under EIP-8453 with no finality aggregates on a global topic. The figures are redrawn at these
+values. The note itself links the figures at `bytes-a-slot-2`, whose scripts read `3105519e7b`. The commands and
+`crosscheck.py` are as in `bytes-a-slot-2`. Each protocol input of `traffic.py` cites its file and line at
+`780d3d1f6f`.
+
+The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
 
 ## `vote-mtu`
 

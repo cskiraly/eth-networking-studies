@@ -73,7 +73,7 @@ def fig1(outdir, weave):
     ax.set_yticks(range(len(bars)))
     ax.set_yticklabels([b[0] for b in reversed(bars)], fontsize=9.5, color=INK)
     ax.set_xlabel("MB a slot, one copy of each message (SSZ bytes)", fontsize=9, color=INK2)
-    ax.set_xlim(0, max(40, ax.get_xlim()[1]))
+    ax.set_xlim(0, max(20, ax.get_xlim()[1] + 1.5))
     handles = [plt.Rectangle((0, 0), 1, 1, color=SLOTS[k]) for k in range(len(GROUPS))]
     ax.legend(handles, GROUPS, ncol=4, frameon=False, fontsize=8.5, loc="lower center",
               bbox_to_anchor=(0.45, 1.0), labelcolor=INK)
@@ -96,7 +96,7 @@ def fig2(outdir):
         a1.axvline(x / 1e6, color=INK2, linewidth=1, linestyle=(0, (3, 3)))
         a1.text(x / 1e6 + 0.03, a1.get_ylim()[1] * 0.97, name, color=INK2, fontsize=8, va="top")
     a1.set_xlim(0, 2.45)
-    a1.set_xlabel("active validators (millions), σ 2,404 B", fontsize=9, color=INK2)
+    a1.set_xlabel("active validators (millions), σ 1,556 B", fontsize=9, color=INK2)
     a1.set_ylabel("MB a slot, a node with 8 columns", fontsize=9, color=INK2)
     style(a2)
     sig = list(range(800, 3001, 100))
