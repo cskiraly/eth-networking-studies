@@ -70,8 +70,25 @@ DEFAULTS = dict(
                                     # MAX_STARK_PROOF_SIZE 1 MiB (pq-beacon-chain.md:510)
     proof_block=round(247.0 * KIB),  # the block's merged proof: the same README's 2-to-1 recursion over two such
                                      # leaves, 247.0 KiB; a 16-to-1 merge is assumed to be the same size
-    payload=178 * KIB,  # execution payload, SSZ: mainnet's median transactions 177.0 KiB (2026-09, 60M gas,
-                        # still 60M on 2026-12-07) and about 1 KiB of header fields and withdrawals
+    payload=178 * KIB,  # execution payload without its block access list, SSZ: mainnet's median transactions
+                        # 177.0 KiB (2026-09-10..16, 60M gas, still 60M on 2026-12-07) and about 1 KiB of header
+                        # fields and withdrawals
+    bal=round(132.5 * KIB),  # block access list (EIP-7928), carried in the PQ payload as its RLP bytes
+                             # (gloas-beacon-chain.md:469, :1029): the median of EIP-7928's size analysis of 1,000
+                             # consecutive mainnet blocks at 60M gas of October 2026 (blocks 26,095,544-26,096,543;
+                             # assets/eip-7928/bal_size_analysis_60m_2026_10.md at 943f8d14e3), 132.5 KiB raw, 89.4
+                             # KiB with snappy, 15.9-322.2 KiB raw; the December 2025 sample gave 106.0 KiB; today's
+                             # Fulu payload has none
+    tx_count=240,       # transactions a block: mainnet's median, 2026-09-10..16 (the same Xatu sample)
+    tx_mode="ecdsa",    # the transactions' signatures under PQ: "ecdsa" (today's 65 B, the key recovered from it),
+                        # "inline" (each transaction carries tx_sig and tx_key instead) or "eip8288" (EIP-8288: a
+                        # 96 B dependency instead of the signature, and one block-level STARK of tx_proof bytes)
+    tx_sig=65,          # a transaction's signature in the inline mode, bytes
+    tx_key=0,           # the public key a transaction carries in the inline mode, bytes
+    tx_proof=round(247.0 * KIB),  # EIP-8288's dependency proof, a recursive STARK in the payload (EIP-8288 at
+                                  # 7188434ff8: at most MAX_DEPENDENCY_PROOF_BYTES 1 MiB; STARKs "over 128 kB, or as
+                                  # much as 512 kB"); stand-in: leanVM's 2-to-1 recursion benchmark
+    gas_scale=1.0,      # the payload's gas relative to 60M: scales the transactions, their count and the BAL
     blobs=21,           # blobs a block (BPO2's maximum; mainnet's mean was 6.1 in 2026-09)
     cell_proof=KZG,     # bytes that authenticate a cell: a KZG proof, 48; EIP-8479's Merkle path, 224
     custody=8,          # columns a node samples: max(SAMPLES_PER_SLOT 8, custody groups) (fulu-das-core.md:359);
@@ -135,6 +152,25 @@ def committees(v, p):
 
 
 # --- message sizes ------------------------------------------------------------------------------------------
+def tx_extra(p):
+    """Bytes a payload's transactions add, against ECDSA, under the transaction mode of p."""
+    n = p["tx_count"] * p["gas_scale"]
+    if p["tx_mode"] == "ecdsa":
+        return 0
+    if p["tx_mode"] == "inline":                       # the signature and key replace ECDSA's 65 B
+        return n * (p["tx_sig"] + p["tx_key"] - 65)
+    if p["tx_mode"] == "eip8288":                      # a 96 B dependency replaces it; one STARK a block, with
+        return n * (96 - 65) + OFF + (p["tx_proof"] if n > 0 else 0)   # the proof field's offset is always there
+    # both modes hold the rest of a transaction's framing fixed
+    raise ValueError(f"unknown tx_mode {p['tx_mode']}")
+
+
+def payload_bytes(p):
+    """The payload without its block access list: today's transactions scaled by gas, about 1 KiB of other fields,
+    Gloas's slot number (8 B) and the BAL's offset (gloas-beacon-chain.md:1029-1031), and the PQ extra."""
+    return (p["payload"] - KIB) * p["gas_scale"] + KIB + 8 + OFF + tx_extra(p)
+
+
 def sizes(v, p):
     s = {}
     c, csize, votes = committees(v, p)
@@ -152,15 +188,17 @@ def sizes(v, p):
         # SignedBeaconBlock: an offset, the block (slot, proposer, two roots, the body's offset) and a signature;
         # the body (electra-beacon-chain.md:471): RANDAO reveal, Eth1Data 72, graffiti 32, nine offsets, the sync
         # aggregate 64 + 96, empty requests, and the payload, commitments and attestations; empty operation lists
-        body = BLS + 72 + 32 + 9 * OFF + 160 + EMPTY_REQUESTS + p["payload"] + b * KZG + natt * att_block
+        payload = (p["payload"] - KIB) * p["gas_scale"] + KIB       # the transactions scale with gas, ~1 KiB doesn't
+        body = BLS + 72 + 32 + 9 * OFF + 160 + EMPTY_REQUESTS + payload + b * KZG + natt * att_block
         s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + BLS
         return s
     sig = p["sigma"]
     # pq, EIP-8453 and pq-orbit keep Gloas's envelope, bid and columns; the envelope, bid, PTC vote and
     # preferences are signed with XMSS, the column sidecar carries no signature; pq-orbit's containers for these
     # five messages are the same as pq's (its lines: orbit-beacon-chain.md:829, :863, :874, orbit-p2p-interface.md:74)
-    # P is today's payload; Gloas's ExecutionPayload adds a block access list (gloas-beacon-chain.md:1029), not in P
-    s["payload envelope"] = OFF + (p["payload"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8 + 32 + 32) + sig  # pq :960, gloas :842
+    # Gloas's ExecutionPayload carries the block access list too (gloas-beacon-chain.md:1029)
+    s["payload envelope"] = (OFF + (payload_bytes(p) + p["bal"] * p["gas_scale"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8
+                                    + 32 + 32) + sig)                       # pq :960, gloas :842
     s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :949, gloas :814
     s["column"] = 8 + 2 * OFF + 8 + 32 + b * (CELL + p["cell_proof"])      # gloas-p2p-interface.md:141
     s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :900: 1,944 at 1,894
@@ -226,8 +264,9 @@ def floors(v, p):
     # ATTESTATION_SUBNET_COUNT 64; ATTESTATION_SUBNET_COUNT_PQ 16 (pq-p2p-interface.md:59), 1 under pq-orbit
     nsub = {"today": 64, "orbit": 1}.get(v, 16)
     full = {"block": s["block"]}
-    if v != "today":
-        full["payload"] = s["payload envelope"]
+    if v != "today":                                   # the envelope, with its block access list shown apart
+        full["block access list"] = p["bal"] * p["gas_scale"]
+        full["payload"] = s["payload envelope"] - full["block access list"]
         full["bids, preferences"] = p["bids"] * s["bid"] + s["preferences"]
     col = s["column"] if p["blobs"] > 0 else 0          # no blobs, no column sidecars
     full["columns"] = p["custody"] * col
@@ -330,6 +369,30 @@ def size_table(p):
     return "\n".join(lines)
 
 
+TX_SCENARIOS = [("ECDSA, as today", dict(tx_mode="ecdsa")),
+                ("Falcon-512 in each transaction: 666 B signature, 897 B key", dict(tx_mode="inline", tx_sig=666, tx_key=897)),
+                ("hash-based in each transaction: 2,000 B signature, 32 B key", dict(tx_mode="inline", tx_sig=2000, tx_key=32)),
+                ("hash-based in each transaction: 3,000 B signature, 32 B key", dict(tx_mode="inline", tx_sig=3000, tx_key=32)),
+                ("ML-DSA-44 in each transaction: 2,420 B signature, 1,312 B key", dict(tx_mode="inline", tx_sig=2420, tx_key=1312)),
+                ("hash-based in each transaction: 7,740 B signature, 32 B key", dict(tx_mode="inline", tx_sig=7740, tx_key=32)),
+                ("Falcon-512 in each transaction, the key kept in state: 666 B signature", dict(tx_mode="inline", tx_sig=666, tx_key=0)),
+                ("ML-DSA-44 in each transaction, the key kept in state: 2,420 B signature", dict(tx_mode="inline", tx_sig=2420, tx_key=0)),
+                ("EIP-8288: 96 B a transaction and one block STARK", dict(tx_mode="eip8288"))]
+
+
+def tx_table(p):
+    """A node's floor (8 columns) under each design and each way of signing transactions."""
+    designs = [("PQ-Gasper", "pqg", {}), ("EIP-8453", "pqdc", {"dc_aggs": "none"}), ("pq-orbit", "orbit", {})]
+    lines = ["| transactions | payload envelope | " + " | ".join(d[0] for d in designs) + " |",
+             "|---|---:|" + "---:|" * len(designs)]
+    for name, over in TX_SCENARIOS:
+        q = dict(p, **over)
+        env = sizes("pqg", q)["payload envelope"]
+        row = [f"{total(floors(v, dict(q, **o))['node']) / MB:.2f}" for _, v, o in designs]
+        lines.append(f"| {name} | {env / MB:.3f} | " + " | ".join(row) + " |")
+    return "\n".join(lines)
+
+
 def sweep(p, param, values):
     cols = "custody" if param == "custody" else p["custody"]     # a custody sweep's rows give the count
     lines = [f"| {param} | variant | node, {cols} columns | aggregator ({cols} columns) | supernode, 128 columns |",
@@ -347,15 +410,16 @@ def sweep(p, param, values):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["table", "sizes", "sweep"])
+    ap.add_argument("cmd", choices=["table", "sizes", "sweep", "txtable"])
     ap.add_argument("param", nargs="?")
     ap.add_argument("values", nargs="?")
     # dc_aggs is set by each PQ-DC row of VARIANTS, so it is neither an option nor a sweep parameter
     numeric = [k for k, v in DEFAULTS.items() if not isinstance(v, str)]
     for k in numeric:
         ap.add_argument("--" + k.replace("_", "-"), type=type(DEFAULTS[k]), default=DEFAULTS[k])
+    ap.add_argument("--tx-mode", choices=["ecdsa", "inline", "eip8288"], default=DEFAULTS["tx_mode"])
     a = ap.parse_args()
-    p = dict(DEFAULTS, **{k: getattr(a, k) for k in numeric})
+    p = dict(DEFAULTS, **{k: getattr(a, k) for k in numeric}, tx_mode=a.tx_mode)
     points = [p] + ([dict(p, **{a.param: type(DEFAULTS[a.param])(x)}) for x in a.values.split(",")]
                     if a.cmd == "sweep" and a.param in numeric and a.values else [])
     for q in points:                         # refuse inputs the pinned pq-orbit cannot have, at every sweep point
@@ -367,6 +431,8 @@ def main():
         print(table(p))
     elif a.cmd == "sizes":
         print(size_table(p))
+    elif a.cmd == "txtable":
+        print(tx_table(p))
     else:
         if a.param not in numeric:
             ap.error(f"sweep takes one of: {', '.join(numeric)}")

@@ -40,6 +40,42 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot-2` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `bytes-a-slot-3` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its model and figures at the specification's head of 7 December 2026, which the note's update box cites, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-08 |
 | `bytes-a-slot-4` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the revision of 11 December 2026, which adds pq-orbit, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-11 |
+| `bytes-a-slot-5` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts with the block access list in the payload and the transactions' signatures, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-11 |
+
+## `bytes-a-slot-5`
+
+The figures and scripts of
+[*What a node must receive in a post-quantum slot*](https://notes.ethereum.org/@cskiraly/pq-slot-bytes) after its
+section on the block and the payload (11 December 2026), which the note links at this tag. Since `bytes-a-slot-4`,
+`traffic.py` counts the block access list (EIP-7928) in every post-quantum payload, at the median of EIP-7928's
+October 2026 size analysis (132.5 KiB, 1,000 mainnet blocks at 60M gas), Gloas's slot number and the BAL's offset,
+and adds a transaction-signature axis: `--tx-mode` (`ecdsa`, `inline` with `--tx-sig` and `--tx-key`, or
+`eip8288` with `--tx-proof`), `--tx-count` and `--gas-scale`. `python3 traffic.py table` now gives a node with 8
+columns 1.26 MB a slot today, 7.32 MB under PQ-Gasper, 15.6 MB under EIP-8453 with no finality aggregates reaching
+the node, and 1.75 MB under pq-orbit; `python3 traffic.py txtable` gives each design's floor under each way of
+signing transactions. The figures are redrawn at these values. `plot_traffic.py` and `crosscheck.py` run as before.
+
+The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
+
+**Cite as.** Csaba Kiraly, "What a node must receive in a post-quantum slot", notes.ethereum.org, 8 December 2026,
+updated 11 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-bytes>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot-5`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026bytesaslot,
+  author       = {Kiraly, Csaba},
+  title        = {What a node must receive in a post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
+  note         = {Posted 2026-12-08, updated 2026-12-11. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot-5}
+}
+```
+
+</details>
 
 ## `bytes-a-slot-4`
 

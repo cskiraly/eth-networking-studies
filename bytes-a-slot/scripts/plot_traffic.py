@@ -27,7 +27,8 @@ GROUPS = ["block and payload", "columns", "votes", "aggregates", "PTC votes", "h
 # each group's fill: its slot, and pq-orbit's second copy of the vote signatures in the votes' colour, hatched
 FILL = {g: (SLOTS[k], None) for k, g in enumerate(GROUPS[:7])}
 FILL["votes' signatures in the block"] = (SLOTS[2], "////")
-GROUP_OF = {"block": "block and payload", "payload": "block and payload", "columns": "columns", "votes": "votes",
+GROUP_OF = {"block": "block and payload", "payload": "block and payload", "block access list": "block and payload",
+            "columns": "columns", "votes": "votes",
             "aggregates": "aggregates", "PTC votes": "PTC votes", "head votes": "head votes and their aggregate",
             "head vote aggregates": "head votes and their aggregate", "bids, preferences": "other",
             "sync contributions": "other", "vote signatures in the block": "votes' signatures in the block"}
