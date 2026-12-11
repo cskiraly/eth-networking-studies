@@ -34,6 +34,50 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `vote-mtu` | [The MTU budget for post-quantum votes](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
 | `bytes-a-slot-2` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `bytes-a-slot-3` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its model and figures at the specification's head of 7 December 2026, which the note's update box cites, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-08 |
+| `bytes-a-slot-4` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the revision of 11 December 2026, which adds pq-orbit, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-11 |
+
+## `bytes-a-slot-4`
+
+The figures and scripts of the revision of 11 December 2026 of
+[*What a node must receive in a post-quantum slot*](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), which the
+note links at this tag. The revision reads consensus-specs' `pq` branch at `ba67f6b06e` (10 December 2026) for
+PQ-Gasper and EIP-8453, and the `pq-orbit` branch at `6ece4b7bb4` (11 December 2026) for pq-orbit (EIP-8558), a third
+post-quantum design that lets only an attesting set of up to 8,192 validators vote and carries their signatures in
+the block instead of aggregating them. Since `bytes-a-slot-3` the XMSS signature is 1,894 B (`764c4c7aeb`, 144-bit
+leanXMSS) and a VRF proof 1,188 B.
+
+[`bytes-a-slot/scripts/`](bytes-a-slot/scripts/) holds the scripts:
+
+- `traffic.py`, the model, in Python 3 with no dependencies, with a fourth variant, `orbit`, and its parameters
+  `core`, `orbit` and `block_sigs`. `python3 traffic.py table` gives a node with 8 columns 1.26 MB a slot today,
+  7.19 MB under PQ-Gasper, 15.4 MB under EIP-8453 with no finality aggregates reaching the node, and 1.61 MB under
+  pq-orbit. Each protocol input cites its file and line at the two commits; the script refuses an attesting set
+  above 16,384 and a block above 1,024 signatures or 16 attestations.
+- `plot_traffic.py`, the two figures, now with pq-orbit (Figure 1 draws its second copy of the vote signatures
+  hatched): `uv run --no-project --with matplotlib==3.11.2 python3 plot_traffic.py figures/`.
+- `crosscheck.py`, unchanged since `bytes-a-slot-2`.
+
+The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
+
+**Cite as.** Csaba Kiraly, "What a node must receive in a post-quantum slot", notes.ethereum.org, 8 December 2026,
+updated 11 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-bytes>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot-4`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026bytesaslot,
+  author       = {Kiraly, Csaba},
+  title        = {What a node must receive in a post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
+  note         = {Posted 2026-12-08, updated 2026-12-11. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot-4}
+}
+```
+
+</details>
 
 ## `bytes-a-slot-3`
 
