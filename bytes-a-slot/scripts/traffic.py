@@ -282,15 +282,21 @@ def floors(v, p):
     elif v in ("pqg", "orbit"):
         if v == "pqg":
             full["aggregates"] = c * p["agg_per_committee"] * s["aggregate"]
-        # seats from the slot's committees (compute_ptc: pq-beacon-chain.md:1190, orbit-beacon-chain.md:1085), by
-        # balance: an approximation that assumes independent draws among equal balances; pq-orbit's walk through
-        # the candidates can give up to 32 distinct voters
-        full["PTC votes"] = distinct(PTC_SIZE_PQ, round(votes)) * s["PTC vote"]
+        # seats from the slot's committees (compute_ptc: pq-beacon-chain.md:1190, orbit-beacon-chain.md:1085), filled
+        # by a walk through the candidates in order that accepts each with probability balance / maximum balance
+        # (compute_balance_weighted_selection, shuffle_indices False: gloas-beacon-chain.md:1239, orbit :1041); a
+        # validator repeats only after the walk has passed every candidate. At mainnet's count a wrap through
+        # PQ-Gasper's 23,015 candidates is negligible (a pass accepts ~360 at 32 ETH); pq-orbit's 256 wrap when
+        # balances are low (30.2 distinct voters at 32 ETH each), almost never with a core at 2,048 ETH or more
+        # (d0/ptc_walk.py); the model counts 32, a full-seat workload
+        full["PTC votes"] = PTC_SIZE_PQ * s["PTC vote"]
         if v == "orbit":                                 # the block's copy of the votes' signatures, shown apart
             full["block"] = s["block"] - s["block signatures"]
             full["vote signatures in the block"] = s["block signatures"]
     else:
-        full["PTC votes"] = distinct(PTC_SIZE_PQ, n) * s["PTC vote"]    # seats from all validators (E3)
+        # seats from all validators (E3), by the same walk over a fixed permutation of them (shuffle_indices True,
+        # eip8453-beacon-chain.md:987-1004), which at mainnet's count fills 32 seats long before a wrap
+        full["PTC votes"] = PTC_SIZE_PQ * s["PTC vote"]
         # one message per distinct voter, expected from independent equal-weight draws; the seats are drawn by
         # balance-proportional tickets (eip8453-beacon-chain.md:166)
         full["head votes"] = distinct(512, n) * s["head vote"]
@@ -380,16 +386,49 @@ TX_SCENARIOS = [("ECDSA, as today", dict(tx_mode="ecdsa")),
                 ("EIP-8288: 96 B a transaction and one block STARK", dict(tx_mode="eip8288"))]
 
 
+FLOOR_GAS_PER_BYTE = 64    # EIP-7976's calldata floor, TOTAL_COST_FLOOR_PER_TOKEN 16 x 4 (eip-7976 at ethereum/EIPs
+                           # 7620737a0a, lines 35, 41), which EIP-8141 applies to every byte of a frame transaction
+                           # (eip-8141 at 7620737a0a, lines 37, 65); pins under wt/spec-watch/notes/references/
+                           # pq-tx-signature-pricing-2026-12-11/
+TX_BASE_COST = 12_000      # EIP-2780 (eip-2780 at 7620737a0a, line 40)
+LEANSTARK_VERIFICATION_GAS = 30_000   # EIP-8288 at 7188434ff8 (refs/eip-8288-7188434ff8.md:42, :430-436): added to a
+                                      # transaction's intrinsic and floor gas for each dependency triple
+
+
+def floor_gas(p, sig=None, key=0):
+    """An estimate of the least gas the transactions take under the drafts' floor: 64 gas for every byte of the
+    transactions (the floor charges calldata, EIP-7976, and frame bytes, EIP-8141; charging the whole transaction
+    overstates it by the ~110 B of other fields each), plus each one's base cost. Under EIP-8288 at 7188434ff8, the
+    version the note reads, each transaction's one dependency triple adds LEANSTARK_VERIFICATION_GAS. sig/key price the
+    transactions as if they carried that signature and key inline: EIP-8288's open update (PR #12787 at a57434695a,
+    lines 223-225) keeps a stripped leanSPHINCS proof's floor."""
+    n = p["tx_count"] * p["gas_scale"]
+    raw = (p["payload"] - KIB) * p["gas_scale"]
+    if sig is not None:
+        return FLOOR_GAS_PER_BYTE * (raw + n * (sig + key - 65)) + n * TX_BASE_COST
+    if p["tx_mode"] == "inline":
+        return FLOOR_GAS_PER_BYTE * (raw + n * (p["tx_sig"] + p["tx_key"] - 65)) + n * TX_BASE_COST
+    if p["tx_mode"] == "eip8288":
+        return (FLOOR_GAS_PER_BYTE * (raw + n * (96 - 65)) + n * (TX_BASE_COST + LEANSTARK_VERIFICATION_GAS))
+    return FLOOR_GAS_PER_BYTE * raw + n * TX_BASE_COST
+
+
 def tx_table(p):
-    """A node's floor (8 columns) under each design and each way of signing transactions."""
+    """A node's floor (8 columns) under each design and each way of signing transactions, with the gas the
+    transactions take at least by the calldata floor."""
     designs = [("PQ-Gasper", "pqg", {}), ("EIP-8453", "pqdc", {"dc_aggs": "none"}), ("pq-orbit", "orbit", {})]
-    lines = ["| transactions | payload envelope | " + " | ".join(d[0] for d in designs) + " |",
-             "|---|---:|" + "---:|" * len(designs)]
+    lines = ["| transactions | payload envelope | " + " | ".join(d[0] for d in designs) + " | floor gas (M) |",
+             "|---|---:|" + "---:|" * len(designs) + "---:|"]
     for name, over in TX_SCENARIOS:
         q = dict(p, **over)
         env = sizes("pqg", q)["payload envelope"]
         row = [f"{total(floors(v, dict(q, **o))['node']) / MB:.2f}" for _, v, o in designs]
-        lines.append(f"| {name} | {env / MB:.3f} | " + " | ".join(row) + " |")
+        if q["tx_mode"] == "eip8288":
+            gas = (f"{floor_gas(q) / 1e6:.1f} (7188434ff8); {floor_gas(q, 7740, 32) / 1e6:.1f} (PR #12787, 7,740 B "
+                   "leanSPHINCS kept at its floor)")
+        else:
+            gas = f"{floor_gas(q) / 1e6:.1f}"
+        lines.append(f"| {name} | {env / MB:.3f} | " + " | ".join(row) + f" | {gas} |")
     return "\n".join(lines)
 
 

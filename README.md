@@ -53,7 +53,10 @@ and adds a transaction-signature axis: `--tx-mode` (`ecdsa`, `inline` with `--tx
 `eip8288` with `--tx-proof`), `--tx-count` and `--gas-scale`. `python3 traffic.py table` now gives a node with 8
 columns 1.26 MB a slot today, 7.32 MB under PQ-Gasper, 15.6 MB under EIP-8453 with no finality aggregates reaching
 the node, and 1.75 MB under pq-orbit; `python3 traffic.py txtable` gives each design's floor under each way of
-signing transactions. The figures are redrawn at these values. `plot_traffic.py` and `crosscheck.py` run as before.
+signing transactions, with the gas those transactions take at least under the drafts' calldata floor (EIP-7976's 64
+gas a byte, which EIP-8141 applies to signatures). The 32 payload-timeliness seats count as 32 voters under every
+post-quantum design: the specifications fill them by a walk that repeats a validator only after passing every
+candidate. The figures are redrawn at these values. `plot_traffic.py` and `crosscheck.py` run as before.
 
 The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
 
