@@ -32,6 +32,7 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `fullslot-pq-slot-2` | Gossipsub and SEACAST over a full post-quantum slot, its figures after the update of 9 December, [`fullslot/figures/`](fullslot/figures/), 2026-12-09 |
 | `fullslot-pq-slot-3` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the update of 11 December with six arms, [`fullslot/figures/`](fullslot/figures/), 2026-12-11 |
 | `fullslot-pq-slot-4` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the evening update of 11 December, SEACAST at 21 + 21 in §2.7–2.9, [`fullslot/figures/`](fullslot/figures/), 2026-12-11 |
+| `fullslot-pq-slot-5` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the update of 16 December, with five arms and §2.9 at three seeds, [`fullslot/figures/`](fullslot/figures/), 2026-12-16 |
 | `bytes-a-slot` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `vote-mtu` | [The MTU budget for post-quantum votes](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
 | `bytes-a-slot-2` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
@@ -177,6 +178,32 @@ The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses 
   month        = dec,
   url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
   note         = {Figures and scripts: \url{https://github.com/cskiraly/eth-networking-studies}, tags bytes-a-slot-2 and bytes-a-slot-3}
+}
+```
+
+</details>
+
+## `fullslot-pq-slot-5`
+
+The figures of *Gossipsub and SEACAST over a full post-quantum slot* after its update of 16 December 2026, which drops the
+arm "improved gossipsub", runs all 16 committees (§2.9) at three seeds and adds a section on the payload at its
+worst-case sizes. Eight of the nine figures change: every figure but `fig2_speedup.png` is redrawn without the removed
+arm, and `fig_subnets.png` also shows the three seeds. [`fullslot/figures/`](fullslot/figures/) holds all nine, and
+the note links them at this tag's commit. Tag `fullslot-pq-slot-4` keeps the figures of the evening update of 11
+December.
+
+**Cite as.** Csaba Kiraly, "Gossipsub and SEACAST over a full post-quantum slot", notes.ethereum.org, 5 December 2026, updated 16 December 2026. Figures: <https://github.com/cskiraly/eth-networking-studies>, tag `fullslot-pq-slot-5`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026fullslotpq,
+  author       = {Kiraly, Csaba},
+  title        = {Gossipsub and {SEACAST} over a full post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  note         = {Figures: \url{https://github.com/cskiraly/eth-networking-studies}, tag fullslot-pq-slot-5}
 }
 ```
 
