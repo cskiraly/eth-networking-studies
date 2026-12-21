@@ -1,0 +1,196 @@
+1667eea3 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/s2/run/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p80_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_expvotes12000-aggregates12000-ptc12000_seed1024.log
+e717f901 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/s1/run-gx/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p80_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_expvotes12000-aggregates12000-ptc12000_seed2048.log
+738400b2 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/s2/run/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p80_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_expvotes12000-aggregates12000-ptc12000_seed3072.log
+bd423f63 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/noexp/run-1024/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p48_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_seed1024.log
+72aed5a7 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/noexp/run-2048/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p40_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_seed2048.log
+11d47fc5 md5=a4fad3863569d37c361e7ac6fb30787b pqspec/rgx/noexp/run-3072/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p48_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_seed3072.log
+== s41table, each cell the range over the seeds both arms have
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 99.0 to 100 % | 98.0 to 100 % | 98.0 to 99.0 % |
+| payload (by 6 s) | 100/50 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 51.0 to 59.0 % | 9.0 to 17.0 % | 25.0 to 37.0 % |
+| data columns (by 6 s) | 100/50 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 99.9 to 100 % |
+| votes (by 5 s) | 100/50 | gx, 12 s drop | 97.6 to 99.2 % | 96.6 to 97.7 % | 94.7 to 97.7 % | 98.3 to 99.2 % |
+| | | gx, no drop | 98.1 to 98.9 % | 95.5 to 98.8 % | 93.2 to 97.2 % | 92.8 to 96.2 % |
+| votes in the aggregates (by 12 s) | 100/50 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 12 s drop | 98.7 to 99.5 % | 99.6 to 99.8 % | 99.1 to 99.6 % | 99.3 to 99.6 % |
+| | | gx, no drop | 99.3 to 99.9 % | 70.8 to 76.4 % | 27.1 to 32.9 % | 44.3 to 48.5 % |
+| payload-timeliness votes (by 12 s) | 100/50 | gx, 12 s drop | 100 % | 100 % | 100 % | 100 % |
+| | | gx, no drop | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 12 s drop | 99.2 to 99.5 % | 99.4 to 99.6 % | 98.4 to 98.8 % | 98.8 to 99.5 % |
+| | | gx, no drop | 99.3 to 99.9 % | 92.3 to 94.6 % | 76.2 to 80.0 % | 83.8 to 88.7 % |
+gx, 12 s drop: aggregators sent: [[18, 16, 16, 16], [16, 17, 16, 16], [16, 16, 16, 16]]
+gx, no drop: aggregators sent: [[16, 16, 16, 16], [16, 16, 16, 16], [16, 16, 17, 16]]
+== slotshares p99, seed1024: 12 s drop, then no drop
+logs:
+tier pools (votes)                     s1 378ms/375ms | s2 256ms/254ms | s3 226ms/226ms | s4 224ms/233ms
+tier vps (votes)                       s1 863ms/845ms | s2 942ms/997ms | s3 887ms/924ms | s4 887ms/918ms
+tier upper (votes)                     s1 1409ms/1266ms | s2 1136ms/1219ms | s3 1137ms/1157ms | s4 1149ms/1155ms
+tier mid (votes)                       s1 2088ms/2132ms | s2 2481ms/2193ms | s3 2522ms/2361ms | s4 2024ms/2490ms
+tier home (votes)                      s1 not sent/not sent | s2 not sent/not sent | s3 not sent/not sent | s4 not sent/not sent
+kind block, tier pools                 s1 1032ms/1011ms | s2 361ms/385ms | s3 354ms/278ms | s4 360ms/484ms
+kind block, tier vps                   s1 939ms/938ms | s2 392ms/394ms | s3 364ms/301ms | s4 378ms/472ms
+kind block, tier upper                 s1 937ms/959ms | s2 410ms/425ms | s3 358ms/308ms | s4 384ms/473ms
+kind block, tier mid                   s1 908ms/926ms | s2 442ms/483ms | s3 448ms/495ms | s4 456ms/606ms
+kind block, tier home                  s1 965ms/1076ms | s2 1337ms/2687ms | s3 1011ms/2718ms | s4 1009ms/3066ms
+kind payload, tier pools               s1 1456ms/1264ms | s2 770ms/718ms | s3 714ms/563ms | s4 740ms/803ms
+kind payload, tier vps                 s1 1341ms/1301ms | s2 728ms/784ms | s3 722ms/604ms | s4 779ms/773ms
+kind payload, tier upper               s1 1311ms/1455ms | s2 799ms/819ms | s3 838ms/711ms | s4 861ms/828ms
+kind payload, tier mid                 s1 1638ms/1403ms | s2 1169ms/1244ms | s3 1161ms/1163ms | s4 1243ms/1338ms
+kind payload, tier home                s1 2305ms/2368ms | s2 2234ms/6573ms | s3 2309ms/9332ms | s4 2642ms/7608ms
+kind columns, tier pools               s1 534ms/524ms | s2 182ms/180ms | s3 172ms/169ms | s4 221ms/212ms
+kind columns, tier vps                 s1 423ms/419ms | s2 192ms/195ms | s3 183ms/184ms | s4 231ms/224ms
+kind columns, tier upper               s1 424ms/422ms | s2 201ms/198ms | s3 203ms/204ms | s4 247ms/242ms
+kind columns, tier mid                 s1 410ms/428ms | s2 274ms/343ms | s3 274ms/325ms | s4 304ms/310ms
+kind columns, tier home                s1 601ms/585ms | s2 596ms/950ms | s3 569ms/1219ms | s4 560ms/982ms
+kind aggregates, tier pools            s1 censored/554ms | s2 555ms/524ms | s3 541ms/500ms | s4 472ms/486ms
+kind aggregates, votes, tier pools     s1 748ms/550ms | s2 550ms/523ms | s3 534ms/498ms | s4 470ms/483ms
+kind aggregates, tier vps              s1 censored/849ms | s2 570ms/592ms | s3 580ms/550ms | s4 517ms/526ms
+kind aggregates, votes, tier vps       s1 900ms/849ms | s2 570ms/592ms | s3 580ms/550ms | s4 517ms/526ms
+kind aggregates, tier upper            s1 censored/1076ms | s2 988ms/1054ms | s3 1037ms/930ms | s4 994ms/962ms
+kind aggregates, votes, tier upper     s1 1235ms/1076ms | s2 988ms/1054ms | s3 1037ms/930ms | s4 994ms/962ms
+kind aggregates, tier mid              s1 censored/1792ms | s2 1804ms/1873ms | s3 1978ms/1813ms | s4 1788ms/1820ms
+kind aggregates, votes, tier mid       s1 1900ms/1792ms | s2 1804ms/1873ms | s3 1978ms/1813ms | s4 1788ms/1820ms
+kind aggregates, tier home             s1 censored/4238ms | s2 4211ms/censored | s3 4587ms/censored | s4 4450ms/censored
+kind aggregates, votes, tier home      s1 4315ms/4238ms | s2 4211ms/censored | s3 4587ms/censored | s4 4450ms/censored
+kind ptc, tier pools                   s1 319ms/240ms | s2 227ms/218ms | s3 229ms/221ms | s4 225ms/215ms
+kind ptc, tier vps                     s1 381ms/385ms | s2 225ms/229ms | s3 227ms/230ms | s4 221ms/224ms
+kind ptc, tier upper                   s1 564ms/536ms | s2 479ms/507ms | s3 434ms/479ms | s4 418ms/444ms
+kind ptc, tier mid                     s1 1331ms/1383ms | s2 1288ms/1380ms | s3 1310ms/1413ms | s4 1255ms/1338ms
+kind ptc, tier home                    s1 2970ms/2762ms | s2 2904ms/censored | s3 censored/censored | s4 censored/censored
+aggregators sent                       s1 18/16 | s2 16/16 | s3 16/16 | s4 16/16
+== slotshares p99, seed2048: 12 s drop, then no drop
+logs:
+tier pools (votes)                     s1 438ms/467ms | s2 268ms/282ms | s3 234ms/250ms | s4 229ms/245ms
+tier vps (votes)                       s1 838ms/840ms | s2 938ms/967ms | s3 890ms/901ms | s4 873ms/876ms
+tier upper (votes)                     s1 1277ms/1294ms | s2 1368ms/1213ms | s3 1331ms/1224ms | s4 1250ms/1197ms
+tier mid (votes)                       s1 2118ms/2030ms | s2 2289ms/2125ms | s3 2627ms/2376ms | s4 2083ms/2445ms
+tier home (votes)                      s1 not sent/not sent | s2 not sent/not sent | s3 not sent/not sent | s4 not sent/not sent
+kind block, tier pools                 s1 1204ms/1067ms | s2 496ms/417ms | s3 495ms/514ms | s4 345ms/445ms
+kind block, tier vps                   s1 1124ms/1081ms | s2 546ms/445ms | s3 474ms/501ms | s4 354ms/387ms
+kind block, tier upper                 s1 1136ms/1002ms | s2 618ms/435ms | s3 494ms/500ms | s4 386ms/372ms
+kind block, tier mid                   s1 1154ms/1011ms | s2 619ms/556ms | s3 562ms/643ms | s4 465ms/532ms
+kind block, tier home                  s1 1191ms/1078ms | s2 1301ms/2645ms | s3 996ms/3228ms | s4 966ms/3332ms
+kind payload, tier pools               s1 1496ms/1510ms | s2 1095ms/799ms | s3 916ms/946ms | s4 771ms/851ms
+kind payload, tier vps                 s1 1616ms/1703ms | s2 1002ms/814ms | s3 845ms/900ms | s4 706ms/878ms
+kind payload, tier upper               s1 1627ms/1790ms | s2 1120ms/895ms | s3 930ms/1019ms | s4 787ms/956ms
+kind payload, tier mid                 s1 1864ms/1784ms | s2 1471ms/1308ms | s3 1213ms/1360ms | s4 1216ms/1435ms
+kind payload, tier home                s1 2592ms/2608ms | s2 2394ms/6569ms | s3 2293ms/7770ms | s4 2284ms/7912ms
+kind columns, tier pools               s1 711ms/646ms | s2 256ms/265ms | s3 257ms/253ms | s4 188ms/188ms
+kind columns, tier vps                 s1 591ms/545ms | s2 270ms/275ms | s3 258ms/255ms | s4 194ms/194ms
+kind columns, tier upper               s1 605ms/571ms | s2 269ms/284ms | s3 278ms/286ms | s4 209ms/219ms
+kind columns, tier mid                 s1 589ms/534ms | s2 328ms/346ms | s3 340ms/342ms | s4 275ms/294ms
+kind columns, tier home                s1 734ms/724ms | s2 633ms/1051ms | s3 577ms/1346ms | s4 545ms/1144ms
+kind aggregates, tier pools            s1 714ms/720ms | s2 censored/559ms | s3 535ms/509ms | s4 555ms/518ms
+kind aggregates, votes, tier pools     s1 709ms/718ms | s2 565ms/551ms | s3 534ms/509ms | s4 549ms/518ms
+kind aggregates, tier vps              s1 951ms/981ms | s2 censored/580ms | s3 564ms/552ms | s4 549ms/547ms
+kind aggregates, votes, tier vps       s1 951ms/981ms | s2 565ms/580ms | s3 564ms/552ms | s4 549ms/547ms
+kind aggregates, tier upper            s1 1334ms/1329ms | s2 censored/975ms | s3 997ms/950ms | s4 1010ms/994ms
+kind aggregates, votes, tier upper     s1 1334ms/1329ms | s2 959ms/975ms | s3 997ms/950ms | s4 1010ms/994ms
+kind aggregates, tier mid              s1 2198ms/1977ms | s2 censored/1769ms | s3 1820ms/1841ms | s4 1803ms/1973ms
+kind aggregates, votes, tier mid       s1 2198ms/1977ms | s2 1772ms/1769ms | s3 1820ms/1841ms | s4 1803ms/1973ms
+kind aggregates, tier home             s1 censored/4554ms | s2 censored/censored | s3 4448ms/censored | s4 4515ms/censored
+kind aggregates, votes, tier home      s1 censored/4554ms | s2 4296ms/censored | s3 4448ms/censored | s4 4515ms/censored
+kind ptc, tier pools                   s1 288ms/313ms | s2 238ms/227ms | s3 236ms/232ms | s4 233ms/233ms
+kind ptc, tier vps                     s1 397ms/353ms | s2 236ms/226ms | s3 232ms/229ms | s4 231ms/230ms
+kind ptc, tier upper                   s1 564ms/512ms | s2 511ms/445ms | s3 425ms/408ms | s4 434ms/405ms
+kind ptc, tier mid                     s1 1446ms/1369ms | s2 1357ms/1250ms | s3 1353ms/1284ms | s4 1380ms/1303ms
+kind ptc, tier home                    s1 2917ms/2918ms | s2 2852ms/censored | s3 censored/censored | s4 2855ms/censored
+aggregators sent                       s1 16/16 | s2 17/16 | s3 16/16 | s4 16/16
+== slotshares p99, seed3072: 12 s drop, then no drop
+logs:
+tier pools (votes)                     s1 373ms/406ms | s2 242ms/270ms | s3 221ms/254ms | s4 216ms/260ms
+tier vps (votes)                       s1 778ms/779ms | s2 924ms/920ms | s3 860ms/883ms | s4 847ms/821ms
+tier upper (votes)                     s1 1327ms/1153ms | s2 1096ms/978ms | s3 1028ms/1092ms | s4 1074ms/1182ms
+tier mid (votes)                       s1 1991ms/2031ms | s2 2111ms/2105ms | s3 2144ms/2249ms | s4 1957ms/2479ms
+tier home (votes)                      s1 not sent/not sent | s2 not sent/not sent | s3 not sent/not sent | s4 not sent/not sent
+kind block, tier pools                 s1 1053ms/1053ms | s2 472ms/464ms | s3 361ms/491ms | s4 351ms/410ms
+kind block, tier vps                   s1 1017ms/1034ms | s2 523ms/418ms | s3 379ms/454ms | s4 379ms/390ms
+kind block, tier upper                 s1 961ms/879ms | s2 502ms/439ms | s3 406ms/486ms | s4 382ms/421ms
+kind block, tier mid                   s1 1038ms/1014ms | s2 566ms/471ms | s3 494ms/591ms | s4 454ms/504ms
+kind block, tier home                  s1 1042ms/967ms | s2 1264ms/2477ms | s3 1045ms/2864ms | s4 1033ms/2843ms
+kind payload, tier pools               s1 1332ms/1501ms | s2 851ms/1186ms | s3 840ms/926ms | s4 772ms/761ms
+kind payload, tier vps                 s1 1542ms/1562ms | s2 889ms/1121ms | s3 798ms/784ms | s4 785ms/743ms
+kind payload, tier upper               s1 1545ms/1550ms | s2 913ms/1128ms | s3 871ms/887ms | s4 873ms/820ms
+kind payload, tier mid                 s1 1580ms/1564ms | s2 1291ms/1580ms | s3 1174ms/1423ms | s4 1263ms/1419ms
+kind payload, tier home                s1 2599ms/2736ms | s2 2463ms/6961ms | s3 2247ms/7801ms | s4 2841ms/7543ms
+kind columns, tier pools               s1 543ms/565ms | s2 233ms/229ms | s3 190ms/198ms | s4 179ms/177ms
+kind columns, tier vps                 s1 492ms/510ms | s2 242ms/237ms | s3 197ms/204ms | s4 186ms/182ms
+kind columns, tier upper               s1 476ms/508ms | s2 254ms/248ms | s3 214ms/230ms | s4 199ms/192ms
+kind columns, tier mid                 s1 490ms/500ms | s2 307ms/310ms | s3 265ms/306ms | s4 272ms/309ms
+kind columns, tier home                s1 658ms/676ms | s2 592ms/934ms | s3 562ms/1304ms | s4 558ms/1030ms
+kind aggregates, tier pools            s1 647ms/663ms | s2 502ms/542ms | s3 520ms/censored | s4 498ms/540ms
+kind aggregates, votes, tier pools     s1 644ms/662ms | s2 499ms/540ms | s3 519ms/554ms | s4 498ms/538ms
+kind aggregates, tier vps              s1 930ms/858ms | s2 562ms/586ms | s3 537ms/censored | s4 521ms/561ms
+kind aggregates, votes, tier vps       s1 930ms/858ms | s2 562ms/586ms | s3 537ms/574ms | s4 521ms/561ms
+kind aggregates, tier upper            s1 1158ms/1000ms | s2 953ms/935ms | s3 952ms/censored | s4 1053ms/1044ms
+kind aggregates, votes, tier upper     s1 1158ms/1000ms | s2 953ms/935ms | s3 952ms/1007ms | s4 1053ms/1044ms
+kind aggregates, tier mid              s1 1977ms/1691ms | s2 1692ms/1849ms | s3 1761ms/censored | s4 1759ms/1820ms
+kind aggregates, votes, tier mid       s1 1977ms/1691ms | s2 1692ms/1849ms | s3 1761ms/1798ms | s4 1759ms/1820ms
+kind aggregates, tier home             s1 4402ms/4217ms | s2 4211ms/censored | s3 4193ms/censored | s4 4362ms/censored
+kind aggregates, votes, tier home      s1 4402ms/4217ms | s2 4211ms/censored | s3 4193ms/censored | s4 4362ms/censored
+kind ptc, tier pools                   s1 328ms/361ms | s2 231ms/238ms | s3 228ms/240ms | s4 230ms/239ms
+kind ptc, tier vps                     s1 438ms/376ms | s2 229ms/225ms | s3 223ms/230ms | s4 225ms/229ms
+kind ptc, tier upper                   s1 531ms/477ms | s2 493ms/483ms | s3 423ms/401ms | s4 417ms/392ms
+kind ptc, tier mid                     s1 1290ms/1224ms | s2 1195ms/1260ms | s3 1257ms/1318ms | s4 1282ms/1316ms
+kind ptc, tier home                    s1 2874ms/2696ms | s2 2877ms/censored | s3 censored/censored | s4 2933ms/censored
+aggregators sent                       s1 16/16 | s2 16/16 | s3 16/17 | s4 16/16
+== socket bytes a slot, p50/p99 MB
+== 12 s drop seed1024
+home | 1/4: 42.0/50.7 | 2/4: 48.2/57.0 | 3/4: 47.8/55.6 | 4/4: 46.7/53.8
+mid | 1/4: 57.5/94.3 | 2/4: 59.5/102.8 | 3/4: 61.3/103.3 | 4/4: 59.9/100.6
+pools | 1/4: 120.3/162.4 | 2/4: 138.6/178.3 | 3/4: 138.5/170.5 | 4/4: 140.6/171.7
+upper | 1/4: 49.2/83.9 | 2/4: 52.6/93.4 | 3/4: 52.8/92.2 | 4/4: 53.0/94.1
+vps | 1/4: 44.6/109.4 | 2/4: 46.5/123.3 | 3/4: 45.4/115.4 | 4/4: 43.8/111.9
+  expired, slot 1: refused on arrival 0 frames
+  expired, slot 2: refused on arrival 70081 frames
+  expired, slot 3: refused on arrival 59036 frames
+  expired, slot 4: refused on arrival 46583 frames
+== 12 s drop seed2048
+home | 1/4: 41.8/50.1 | 2/4: 48.4/55.6 | 3/4: 47.1/54.0 | 4/4: 47.0/54.2
+mid | 1/4: 56.5/94.8 | 2/4: 60.0/101.8 | 3/4: 59.3/100.8 | 4/4: 58.9/107.2
+pools | 1/4: 125.2/165.8 | 2/4: 140.7/175.5 | 3/4: 141.2/181.8 | 4/4: 140.2/182.1
+upper | 1/4: 50.4/90.6 | 2/4: 51.9/101.0 | 3/4: 51.9/102.8 | 4/4: 52.0/100.7
+vps | 1/4: 44.1/110.0 | 2/4: 46.5/127.0 | 3/4: 45.1/119.2 | 4/4: 44.2/113.1
+  expired, slot 1: refused on arrival 0 frames
+  expired, slot 2: refused on arrival 72553 frames
+  expired, slot 3: refused on arrival 59623 frames
+  expired, slot 4: refused on arrival 52662 frames
+== 12 s drop seed3072
+home | 1/4: 42.0/49.9 | 2/4: 46.7/58.6 | 3/4: 47.8/54.8 | 4/4: 46.8/55.4
+mid | 1/4: 56.1/98.7 | 2/4: 58.2/103.5 | 3/4: 58.4/101.9 | 4/4: 59.2/108.4
+pools | 1/4: 124.3/153.8 | 2/4: 139.9/179.1 | 3/4: 139.4/182.7 | 4/4: 139.1/179.3
+upper | 1/4: 50.8/86.2 | 2/4: 52.9/94.5 | 3/4: 52.5/89.3 | 4/4: 51.8/89.4
+vps | 1/4: 44.3/108.0 | 2/4: 45.7/128.6 | 3/4: 44.9/115.8 | 4/4: 43.6/115.6
+  expired, slot 1: refused on arrival 0 frames
+  expired, slot 2: refused on arrival 68938 frames
+  expired, slot 3: refused on arrival 58384 frames
+  expired, slot 4: refused on arrival 51851 frames
+== no drop seed1024
+home | 1/4: 42.0/51.0 | 2/4: 75.0/75.0 | 3/4: 75.0/75.0 | 4/4: 74.8/75.0
+mid | 1/4: 57.6/96.7 | 2/4: 64.8/114.3 | 3/4: 67.9/111.0 | 4/4: 67.9/112.0
+pools | 1/4: 119.5/162.3 | 2/4: 139.9/183.2 | 3/4: 139.9/186.2 | 4/4: 142.2/187.1
+upper | 1/4: 50.4/90.1 | 2/4: 54.5/98.6 | 3/4: 54.6/100.7 | 4/4: 55.5/99.0
+vps | 1/4: 44.1/111.4 | 2/4: 46.1/127.5 | 3/4: 45.9/119.3 | 4/4: 44.8/116.1
+== no drop seed2048
+home | 1/4: 41.6/49.1 | 2/4: 75.0/75.0 | 3/4: 75.0/75.0 | 4/4: 74.8/75.0
+mid | 1/4: 55.8/89.8 | 2/4: 65.3/109.0 | 3/4: 65.3/107.0 | 4/4: 67.1/110.1
+pools | 1/4: 124.7/153.7 | 2/4: 143.2/176.7 | 3/4: 143.2/183.2 | 4/4: 144.5/187.4
+upper | 1/4: 48.9/98.6 | 2/4: 54.9/96.5 | 3/4: 54.9/94.5 | 4/4: 55.1/98.4
+vps | 1/4: 43.8/110.1 | 2/4: 46.8/126.9 | 3/4: 46.1/118.8 | 4/4: 45.3/116.8
+== no drop seed3072
+home | 1/4: 41.8/52.4 | 2/4: 75.0/75.0 | 3/4: 75.0/75.0 | 4/4: 74.8/75.0
+mid | 1/4: 54.0/100.9 | 2/4: 65.2/115.6 | 3/4: 66.5/111.9 | 4/4: 66.4/110.7
+pools | 1/4: 125.9/162.7 | 2/4: 144.8/175.6 | 3/4: 144.6/174.3 | 4/4: 141.3/175.6
+upper | 1/4: 49.2/91.0 | 2/4: 52.3/93.4 | 3/4: 52.7/97.1 | 4/4: 52.9/94.8
+vps | 1/4: 44.6/105.0 | 2/4: 46.7/125.1 | 3/4: 46.1/117.9 | 4/4: 45.4/117.1

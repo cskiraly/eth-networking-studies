@@ -35,6 +35,7 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `fullslot-pq-slot-5` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the update of 16 December, with five arms and §2.9 at three seeds, [`fullslot/figures/`](fullslot/figures/), 2026-12-16 |
 | `fullslot-pq-slot-6` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the second update of 16 December, with Figures 4 and 5 at five arms, [`fullslot/figures/`](fullslot/figures/), 2026-12-16 |
 | `fullslot-pq-slot-7` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), its figures after the update of 21 December, with Figure 7 at five arms and the pools renamed staking operators, [`fullslot/figures/`](fullslot/figures/), 2026-12-21 |
+| `pq-slot-four-arms` | Efficient networking for a post-quantum slot, a post on ethresear.ch that sums up the full-slot report, its logs, readers and figures, [`fullslot/four-arms/`](fullslot/four-arms/), 2026-12-21 |
 | `bytes-a-slot` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
 | `vote-mtu` | [The MTU budget for post-quantum votes](https://notes.ethereum.org/@cskiraly/pq-vote-mtu), its model, measurements and list of pinned sources, [`vote-mtu/`](vote-mtu/), 2026-12-07 |
 | `bytes-a-slot-2` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts with the note's terms in their labels, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-07 |
@@ -221,6 +222,38 @@ The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses 
   month        = dec,
   url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
   note         = {Figures and scripts: \url{https://github.com/cskiraly/eth-networking-studies}, tags bytes-a-slot-2 and bytes-a-slot-3}
+}
+```
+
+</details>
+
+## `pq-slot-four-arms`
+
+The data of *Efficient networking for a post-quantum slot*, a post on ethresear.ch that sums up the full-slot report at four
+of its arms: gossipsub, paced disciplined gossipsub, EIP-8529 + gossipsub and SEACAST. The post takes most of its
+numbers from the report, whose figures are at tag `fullslot-pq-slot-7`. [`fullslot/four-arms/`](fullslot/four-arms/)
+holds what it adds: 41 cell logs and 5 time-line CSVs (2.0 MB, compressed) behind its sections on the aggregates alone,
+on EIP-8529 beside paced disciplined gossipsub with and without the 12 s drop, on paced disciplined gossipsub without
+the drop and at the worst-case payload sizes, and on PQ-Orbit's slot; the readers, a script that rebuilds every
+reading from the logs and compares it with the committed one (`bash rebuild.sh`); and the post's six figures with the
+script that redraws them from the logs and CSVs (`bash draw.sh`). Its README lists each log and what the post reads
+from it.
+
+The tag pins no new code. The submodules stay as at `fullslot-pq-slot-7`.
+
+**Cite as.** Csaba Kiraly, "Efficient networking for a post-quantum slot", ethresear.ch, December 2026. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `pq-slot-four-arms`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026pqfourarms,
+  author       = {Kiraly, Csaba},
+  title        = {Efficient networking for a post-quantum slot},
+  howpublished = {ethresear.ch},
+  year         = {2026},
+  month        = dec,
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag pq-slot-four-arms}
 }
 ```
 

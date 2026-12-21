@@ -1,0 +1,24 @@
+
+home, aggregates by the cutoff, slots 1-4
+| arm | seed | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| EIP-8529, the report's cell | 2048 | 68.4 % | 86.6 % | 93.5 % | 99.5 % |
+| SEACAST, all 64, without the hold | 1024 | 25.6 % | 0.0 % | 0.0 % | 0.0 % |
+
+home, votes in the aggregates by the cutoff, slots 1-4
+| arm | seed | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| EIP-8529, the report's cell | 2048 | 97.9 % | 99.8 % | 99.9 % | 100.0 % |
+| SEACAST, all 64, without the hold | 1024 | 100.0 % | 0.0 % | 0.0 % | 0.0 % |
+
+mid, aggregates by the cutoff, slots 1-4
+| arm | seed | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| EIP-8529, the report's cell | 2048 | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| SEACAST, all 64, without the hold | 1024 | 88.1 % | 62.3 % | 35.3 % | 9.8 % |
+
+mid, votes in the aggregates by the cutoff, slots 1-4
+| arm | seed | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| EIP-8529, the report's cell | 2048 | 100.0 % | 100.0 % | 100.0 % | 100.0 % |
+| SEACAST, all 64, without the hold | 1024 | 100.0 % | 100.0 % | 74.9 % | 25.5 % |
