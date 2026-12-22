@@ -42,6 +42,46 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot-3` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its model and figures at the specification's head of 7 December 2026, which the note's update box cites, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-08 |
 | `bytes-a-slot-4` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the revision of 11 December 2026, which adds pq-orbit, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-11 |
 | `bytes-a-slot-5` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 22 December 2026: the specifications of 15-18 December, the payload at 200M gas and the transactions' signatures, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-22 |
+| `fullslot-pq-slot-8` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the logs and readers of its update 9, behind Tables 7a, 16, 16a, 17, 17a and 17b, [`fullslot/pq-slot-8/`](fullslot/pq-slot-8/), 2026-12-22 |
+
+## `fullslot-pq-slot-8`
+
+The logs and readers behind update 9 of *Gossipsub and SEACAST over a full post-quantum slot*. The update names paced
+disciplined gossipsub "Gossipsub-Plus" and adds four tables:
+- Table 7a: the arm and EIP-8529 beside it without the 12 s drop;
+- Table 16a: the worst-case payloads without the drop;
+- Table 17a: pq-orbit's steady slot at v7's sizes;
+- Table 17b: pq-orbit's stress slots at Izar's sizes.
+
+It also corrects Table 17's count for a home builder under Gossipsub-Plus to 99 receivers. The tag adds the logs of
+Tables 16 and 17, the worst-case payloads in PQ-Gasper's and pq-orbit's earlier slots, which no earlier tag held.
+
+[`fullslot/pq-slot-8/`](fullslot/pq-slot-8/) holds 133 cell logs (2.3 MB, compressed), the reader that is new here,
+and a script that rebuilds every reading from these logs and the post's in `fullslot/four-arms/` and compares it with
+the committed one (`bash rebuild.sh`). Its README lists each log and the table that reads it. The figures don't change:
+[`fullslot/figures/`](fullslot/figures/) is as at `fullslot-pq-slot-7`.
+
+The tag pins no new code. The submodules stay as at `fullslot-pq-slot-7`.
+
+**Cite as.** Csaba Kiraly, "Gossipsub and SEACAST over a full post-quantum slot", notes.ethereum.org, 5 December 2026,
+updated 22 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `fullslot-pq-slot-8`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026fullslotpq,
+  author       = {Kiraly, Csaba},
+  title        = {Gossipsub and {SEACAST} over a full post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast},
+  note         = {Posted 2026-12-05, updated 2026-12-22. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag fullslot-pq-slot-8}
+}
+```
+
+</details>
 
 ## `bytes-a-slot-5`
 

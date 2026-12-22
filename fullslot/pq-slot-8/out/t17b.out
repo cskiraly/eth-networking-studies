@@ -1,0 +1,1227 @@
+#### pqorbit/runs/stress-izar/1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p40_k40_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed2048.log
+25741c22 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p40_k40_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 584eb3b90a2e6638, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/68/100 sum 69474; 49/68/100 sum 69464; 49/68/100 sum 69464; 49/68/100 sum 70081
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 27/100 | 21/100 | 37/100
+    home   34/100 | 0/100 | 0/100 (end 99) | 1/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 75/100 | 57/100 | 84/100
+    home   76/100 | 0/100 | 0/100 | 20/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  69/100 | 49/100 | 42/100 | 29/100
+    mid    21/100 (end 49) | 2/100 (end 2) | 0/100 (end 1) | 0/100 (end 0)
+    home   0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 98/100 (end 99) | 100/100 | 100/100
+    home   100/100 | 100/100 | 88/100 (end 98) | 92/100 (end 95)
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   125/2704 | 129/4119 | 128/4909 | 131/3050
+    votes    home  750/4565 | 1620/5595 | 2024/6864 | 1234/4239
+    block    home  1659/5036 | 5701/6744 | 6398/7592 | 3761/5646
+    columns  home  415/889 | 760/2041 | 849/6042 | 613/5107
+    ptc      home  235/1263 | 422/1224 | 553/1530 | 269/836
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 789/999 (0.7898); undelivered at the slot's end 151; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 750/999 (0.7508); undelivered at the slot's end 198; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 741/999 (0.7417); undelivered at the slot's end 199; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 728/999 (0.7287); undelivered at the slot's end 200; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p40_k40_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed3072.log
+43ea7c59 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p40_k40_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 94d7f058b1ed2517, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 46/67/100 sum 68838; 46/67/100 sum 68822; 46/67/100 sum 68822; 47/68/100 sum 69502
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 24/100 | 10/100 | 36/100
+    home   50/100 | 0/100 | 0/100 | 3/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 84/100 | 50/100 | 87/100
+    home   87/100 | 0/100 | 0/100 | 23/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  74/100 | 58/100 | 48/100 | 39/100
+    mid    17/100 (end 34) | 1/100 (end 4) | 0/100 (end 0) | 0/100 (end 0)
+    home   0/100 (end 1) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 99/100 | 100/100
+    home   100/100 | 97/100 | 87/100 (end 96) | 94/100 (end 95)
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   117/2690 | 128/3856 | 132/4638 | 129/3042
+    votes    home  599/4821 | 1527/5340 | 1987/6477 | 1226/4778
+    block    home  1150/4494 | 5819/7023 | 6387/8063 | 3479/5624
+    columns  home  416/915 | 707/2576 | 894/7811 | 622/4297
+    ptc      home  221/678 | 439/1418 | 543/1559 | 238/796
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 790/999 (0.7908); undelivered at the slot's end 165; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 758/999 (0.7588); undelivered at the slot's end 196; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 747/999 (0.7477); undelivered at the slot's end 200; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 738/999 (0.7387); undelivered at the slot's end 200; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/2a/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed2048.log
+c78e7315 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/2a/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 1d37657903a8f88f, schedule b7f1293ebfc47b12, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/67/100 sum 69068; 46/67/100 sum 69056; 46/67/100 sum 69056; 46/67/100 sum 69056
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   99/99 | 99/99 | 99/99 | 99/99
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   142/382 | 139/365 | 140/358 | 140/353
+    votes    home  199/471 | 193/485 | 196/466 | 196/465
+    block    home  316/452 | 244/362 | 288/375 | 259/331
+    payload  home  1157/1677 | 1085/1510 | 1071/1579 | 1142/1792
+    columns  home  373/638 | 206/439 | 258/481 | 212/445
+    ptc      home  133/263 | 128/235 | 140/269 | 137/270
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/2a/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed2048.log
+32662417 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/2a/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws da8335aa715acd1f, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/67/100 sum 69253; 48/67/100 sum 69224; 48/67/100 sum 69224; 48/67/100 sum 69224
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   142/385 | 138/372 | 140/361 | 140/353
+    votes    home  205/504 | 195/510 | 198/487 | 199/481
+    block    home  294/435 | 305/445 | 306/425 | 261/355
+    payload  home  969/1387 | 977/1523 | 901/1359 | 797/1281
+    columns  home  341/600 | 343/605 | 294/544 | 211/446
+    ptc      home  136/266 | 131/255 | 140/280 | 146/295
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/2b/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed2048.log
+45a64849 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/2b/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws da8335aa715acd1f, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/67/100 sum 69200; 47/67/100 sum 69160; 47/67/100 sum 69160; 47/67/100 sum 69256
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    92/100 | 94/100 | 93/100 | 86/100
+    home   4/100 | 0/100 | 0/100 | 0/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   90/100 | 5/100 | 0/100 | 0/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    93/100 | 97/100 | 94/100 | 93/100
+    home   7/100 (end 44) | 0/100 (end 1) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 99/100 | 98/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   120/3362 | 117/5862 | 117/6186 | 118/5992
+    votes    home  1199/5210 | 3107/7262 | 3550/7204 | 3677/7259
+    block    home  1024/4372 | 6079/7257 | 5764/6816 | 5411/6359
+    columns  home  433/932 | 704/2746 | 662/2474 | 580/1926
+    ptc      home  285/806 | 401/982 | 383/1027 | 359/1223
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 899/999 (0.8999); undelivered at the slot's end 56; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 896/999 (0.8969); undelivered at the slot's end 99; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 893/999 (0.8939); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 892/999 (0.8929); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/2b/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed3072.log
+ef77b496 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/2b/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 5b2a3e4772bc90dd, schedule b7f1293ebfc47b12, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 47/67/100 sum 69033; 45/67/100 sum 69050; 45/67/100 sum 69050; 45/67/100 sum 69050
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 83/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 83/100 | 100/100
+  payload by 6s:
+    pools  0/100 (end 0) | 0/100 | 0/100 (end 0) | 0/100
+    vps    0/600 (end 0) | 0/600 (end 599) | 0/600 (end 0) | 0/600
+    upper  0/100 (end 0) | 0/100 | 0/100 (end 0) | 0/100
+    mid    0/100 (end 0) | 0/100 (end 94) | 0/100 (end 0) | 0/100 (end 90)
+    home   0/99 (end 0) | 0/99 (end 29) | 0/99 (end 0) | 0/99 (end 26)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   109/532 | 107/462 | 110/1289 | 110/758
+    votes    home  188/816 | 170/682 | 458/1950 | 299/1179
+    block    home  904/2322 | 677/1639 | 2293/3519 | 759/2406
+    columns  home  305/690 | 326/589 | 454/783 | 328/564
+    ptc      home  101/185 | 107/238 | 104/222 | 101/211
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 77; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 83; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/2b/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed3072.log
+a50c9250 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/2b/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws b8a4d141c31e5414, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 45/67/100 sum 68907; 45/67/100 sum 68858; 45/67/100 sum 68858; 45/67/100 sum 68858
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   92/100 | 96/100 | 95/100 | 93/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   112/835 | 109/818 | 109/814 | 109/796
+    votes    home  318/1241 | 311/1231 | 302/1225 | 297/1202
+    block    home  954/2328 | 712/1152 | 705/1739 | 688/1675
+    payload  home  3059/5658 | 2152/5601 | 2052/6023 | 2432/5796
+    columns  home  369/739 | 340/629 | 333/593 | 320/564
+    ptc      home  100/182 | 105/193 | 100/201 | 99/194
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 991/999 (0.9920); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 995/999 (0.9960); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 994/999 (0.9950); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 992/999 (0.9930); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/5b/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed3072.log
+526150ea md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/5b/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 5b2a3e4772bc90dd, schedule b7f1293ebfc47b12, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 45/67/100 sum 68974; 45/67/100 sum 68890; 45/67/100 sum 68890; 45/67/100 sum 68890
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   99/99 | 99/99 | 99/99 | 99/99
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   140/367 | 139/353 | 137/346 | 137/338
+    votes    home  194/457 | 190/469 | 191/456 | 193/449
+    block    home  275/414 | 268/357 | 270/351 | 260/362
+    payload  home  1150/1596 | 1138/1475 | 1097/1411 | 1045/1374
+    columns  home  260/506 | 200/446 | 228/428 | 203/424
+    ptc      home  138/254 | 136/248 | 133/247 | 133/251
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/5b/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed3072.log
+a23fe324 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/5b/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p48_k48_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws b8a4d141c31e5414, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 47/67/100 sum 68941; 47/67/100 sum 68936; 47/67/100 sum 68936; 47/67/100 sum 68936
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   141/379 | 140/354 | 138/346 | 139/343
+    votes    home  197/479 | 193/487 | 192/480 | 192/463
+    block    home  281/423 | 278/383 | 275/353 | 266/338
+    payload  home  982/1188 | 892/1172 | 847/1026 | 801/1084
+    columns  home  328/567 | 250/495 | 226/473 | 209/448
+    ptc      home  129/248 | 132/234 | 130/238 | 129/240
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/5c1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed3072.log
+c327cbb7 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/5c1/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws b8a4d141c31e5414, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 48/68/100 sum 69569; 49/68/100 sum 69494; 49/68/100 sum 69496; 48/68/100 sum 69573
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    96/100 | 93/100 | 95/100 | 94/100
+    home   4/100 | 0/100 | 0/100 | 0/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   86/100 | 7/100 | 0/100 | 0/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    92/100 | 96/100 | 95/100 | 91/100
+    home   9/100 (end 42) | 1/100 (end 3) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 98/100 | 100/100 | 98/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   117/3292 | 114/5756 | 115/5636 | 115/5423
+    votes    home  1104/5751 | 2962/7072 | 3005/7113 | 2989/6834
+    block    home  1017/4212 | 5781/6889 | 5612/7019 | 5439/6680
+    columns  home  464/922 | 664/3619 | 611/1935 | 569/1994
+    ptc      home  233/983 | 358/1239 | 332/1103 | 334/1089
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 900/999 (0.9009); undelivered at the slot's end 58; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 896/999 (0.8969); undelivered at the slot's end 97; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 894/999 (0.8949); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 890/999 (0.8909); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/5c2/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed3072.log
+9834ec48 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/5c2/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 5b2a3e4772bc90dd, schedule b7f1293ebfc47b12, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 46/67/100 sum 68873; 47/67/100 sum 68816; 47/67/100 sum 68816; 47/67/100 sum 68822
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   69/100 | 76/100 | 76/100 | 8/100 (end 99)
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   94/100 | 98/100 | 98/100 | 11/100
+  payload by 6s:
+    pools  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    vps    0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0)
+    upper  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    mid    0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    home   0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 95/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   109/1918 | 107/1562 | 108/1526 | 110/5509
+    votes    home  347/4288 | 352/4059 | 378/3872 | 2055/7164
+    block    home  957/3860 | 853/3126 | 906/3018 | 5998/7054
+    columns  home  415/948 | 420/881 | 427/784 | 683/3148
+    ptc      home  103/227 | 110/240 | 213/857 | 577/1964
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/c/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed2048.log
+2e9e24f6 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/c/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 1d37657903a8f88f, schedule b7f1293ebfc47b12, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 46/68/100 sum 69471; 46/68/100 sum 69438; 46/68/100 sum 69438; 46/68/100 sum 69442
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   46/100 | 69/100 | 67/100 | 4/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   68/100 | 95/100 | 95/100 | 6/100
+  payload by 6s:
+    pools  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    vps    0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0)
+    upper  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    mid    0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    home   0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 97/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   115/2661 | 110/1881 | 111/1741 | 114/4970
+    votes    home  604/4321 | 373/4115 | 391/3987 | 2102/6483
+    block    home  2160/5144 | 874/3795 | 1068/3453 | 5883/7076
+    columns  home  454/884 | 419/902 | 453/849 | 690/3114
+    ptc      home  108/311 | 106/274 | 257/795 | 389/1257
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/c/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed2048.log
+881c582a md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/c/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 1d37657903a8f88f, schedule b7f1293ebfc47b12, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 45/67/100 sum 69149; 45/67/100 sum 69112; 45/67/100 sum 69112; 45/67/100 sum 69112
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 88/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 77/100
+  payload by 6s:
+    pools  0/100 (end 0) | 0/100 (end 0) | 0/100 | 0/100 (end 0)
+    vps    0/600 (end 0) | 0/600 (end 0) | 0/600 | 0/600 (end 0)
+    upper  0/100 (end 0) | 0/100 (end 0) | 0/100 | 0/100 (end 0)
+    mid    0/100 (end 0) | 0/100 (end 1) | 0/100 | 0/100 (end 0)
+    home   0/99 (end 0) | 0/99 (end 0) | 0/99 (end 84) | 0/99 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   112/552 | 112/907 | 112/926 | 112/1179
+    votes    home  204/822 | 341/1350 | 350/1316 | 361/1895
+    block    home  1262/2538 | 691/1915 | 698/2147 | 1759/3848
+    columns  home  481/842 | 352/644 | 406/673 | 419/794
+    ptc      home  99/200 | 98/209 | 120/341 | 109/221
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 998; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 15; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/c/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed2048.log
+3821b85b md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/c/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p24_k24_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws da8335aa715acd1f, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/68/100 sum 69323; 49/68/100 sum 69330; 49/68/100 sum 69330; 49/68/100 sum 69330
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 99/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   94/100 | 91/100 | 94/100 | 93/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   115/864 | 111/861 | 111/820 | 111/851
+    votes    home  314/1311 | 316/1320 | 304/1303 | 305/1322
+    block    home  935/2287 | 782/1741 | 851/1734 | 637/1764
+    payload  home  2517/6047 | 2802/6374 | 2386/5351 | 2190/5499
+    columns  home  415/813 | 412/695 | 396/636 | 309/567
+    ptc      home  99/200 | 101/205 | 107/210 | 112/228
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 993/999 (0.9940); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 990/999 (0.9910); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 993/999 (0.9940); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 992/999 (0.9930); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/nr/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed2048.log
+737d109c md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/nr/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 584eb3b90a2e6638, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 48/67/100 sum 69031; 47/67/100 sum 69004; 47/67/100 sum 69004; 47/67/100 sum 69136
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 34/100 | 3/100 | 14/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 23/100 | 2/100 | 19/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 99/100 | 100/100 | 100/100
+    mid    67/100 | 41/100 | 32/100 (end 94) | 30/100 (end 98)
+    home   1/100 (end 16) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   114/651 | 114/1758 | 120/2326 | 120/2054
+    votes    home  219/1007 | 804/2338 | 1100/3178 | 897/2770
+    block    home  1171/2411 | 3403/4293 | 4196/5816 | 3476/4586
+    columns  home  415/800 | 596/974 | 606/1079 | 480/975
+    ptc      home  144/447 | 195/609 | 225/655 | 179/1253
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 867/999 (0.8679); undelivered at the slot's end 84; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 839/999 (0.8398); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 831/999 (0.8318); undelivered at the slot's end 106; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 829/999 (0.8298); undelivered at the slot's end 102; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/nr/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed3072.log
+8c96b3f6 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/nr/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 94d7f058b1ed2517, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 49/68/100 sum 69218; 49/68/100 sum 69168; 49/68/100 sum 69168; 49/68/100 sum 69265
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 34/100 | 5/100 | 26/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 21/100 | 4/100 | 32/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    52/100 | 30/100 (end 96) | 27/100 (end 96) | 30/100 (end 95)
+    home   6/100 (end 19) | 0/100 (end 1) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   112/629 | 114/1728 | 115/2068 | 117/1903
+    votes    home  230/978 | 757/2330 | 993/2742 | 808/2695
+    block    home  988/2150 | 3435/4374 | 4045/5227 | 3274/4646
+    columns  home  363/762 | 543/930 | 547/1137 | 458/1177
+    ptc      home  133/412 | 170/516 | 193/571 | 156/488
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 857/999 (0.8579); undelivered at the slot's end 81; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 829/999 (0.8298); undelivered at the slot's end 103; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 826/999 (0.8268); undelivered at the slot's end 104; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 829/999 (0.8298); undelivered at the slot's end 105; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/nr/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed2048.log
+686156d0 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/nr/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed2048.log
+  pairing: graph a834081ec0a757e3, tiers e4004c3e3c720726, draws 584eb3b90a2e6638, schedule 8d4a7156a08c0eb5, network 91ea2fa7e54aa02c
+  mesh at slot start (min/median/max): 49/67/100 sum 69181; 49/67/100 sum 69138; 49/67/100 sum 69138; 49/67/100 sum 69138
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   144/419 | 140/450 | 141/410 | 141/377
+    votes    home  218/787 | 219/743 | 216/681 | 209/588
+    block    home  292/447 | 302/391 | 311/374 | 261/338
+    payload  home  1833/2581 | 1844/2958 | 1782/2761 | 1650/2551
+    columns  home  363/595 | 345/620 | 311/543 | 221/470
+    ptc      home  135/280 | 134/280 | 143/290 | 142/270
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/p/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed1024.log
+97b07fcc md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/p/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws dd36975dabfc535a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 46/68/100 sum 69436; 47/68/100 sum 69402; 47/68/100 sum 69402; 48/68/100 sum 69554
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    94/100 | 89/100 | 93/100 | 89/100
+    home   2/100 | 0/100 | 0/100 | 0/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   88/100 | 5/100 | 0/100 | 0/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    93/100 | 95/100 | 95/100 | 90/100
+    home   12/100 (end 43) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   120/3536 | 115/5557 | 117/5930 | 116/5688
+    votes    home  1310/5210 | 2778/7081 | 3325/7509 | 3195/7049
+    block    home  991/4311 | 5857/6875 | 5652/6652 | 5542/6498
+    columns  home  446/965 | 626/2755 | 594/2662 | 619/2296
+    ptc      home  256/857 | 331/1089 | 367/1203 | 317/1151
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 904/999 (0.9049); undelivered at the slot's end 57; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 894/999 (0.8949); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 894/999 (0.8949); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 889/999 (0.8899); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/p/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed1024.log
+5aa4f921 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/p/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws 2c4faaaf78657ec9, schedule b7f1293ebfc47b12, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 43/68/100 sum 69545; 43/68/100 sum 69496; 43/68/100 sum 69496; 43/68/100 sum 69496
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   99/99 | 99/99 | 99/99 | 99/99
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   144/386 | 139/368 | 138/362 | 140/357
+    votes    home  209/507 | 196/528 | 196/494 | 200/489
+    block    home  267/497 | 286/380 | 257/369 | 249/345
+    payload  home  1109/1513 | 1174/1681 | 1069/1470 | 1075/1445
+    columns  home  234/494 | 260/506 | 213/451 | 201/433
+    ptc      home  136/263 | 136/249 | 137/259 | 137/273
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/p/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed1024.log
+5491654e md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/p/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws dd36975dabfc535a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 49/68/100 sum 69882; 49/68/100 sum 69802; 49/68/100 sum 69802; 49/68/100 sum 69802
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   143/387 | 138/370 | 137/356 | 139/352
+    votes    home  202/495 | 192/510 | 191/496 | 195/481
+    block    home  273/406 | 268/377 | 259/342 | 287/383
+    payload  home  915/1183 | 885/1254 | 845/1180 | 873/1219
+    columns  home  278/521 | 231/510 | 212/483 | 279/496
+    ptc      home  133/277 | 134/252 | 138/270 | 134/262
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/q/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed1024.log
+463245e9 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/q/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws 2c4faaaf78657ec9, schedule b7f1293ebfc47b12, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 46/68/100 sum 69604; 47/68/100 sum 69572; 47/68/100 sum 69572; 47/68/100 sum 69572
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 86/100 | 100/100
+    home   67/100 | 73/100 | 2/100 | 4/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 95/100 | 100/100
+    home   90/100 | 98/100 | 4/100 | 9/100
+  payload by 6s:
+    pools  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    vps    0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0) | 0/600 (end 0)
+    upper  0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    mid    0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+    home   0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0) | 0/99 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 91/100 (end 97) | 99/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   113/1886 | 111/1857 | 115/5129 | 113/5206
+    votes    home  391/3909 | 383/4006 | 2025/6813 | 2179/6662
+    block    home  998/3579 | 908/3024 | 5954/7071 | 4958/6734
+    columns  home  390/831 | 458/884 | 741/5245 | 558/2098
+    ptc      home  101/234 | 105/253 | 371/1087 | 579/1614
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/q/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed1024.log
+90aa8e36 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/q/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_paypubhome_vkptc_expvotes12000-ptc12000_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws 2c4faaaf78657ec9, schedule b7f1293ebfc47b12, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 47/68/100 sum 69469; 47/68/100 sum 69430; 47/68/100 sum 69430; 47/68/100 sum 69430
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 87/100 | 82/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 95/100 | 80/100 | 100/100
+  payload by 6s:
+    pools  0/100 (end 14) | 0/100 | 0/100 (end 0) | 0/100 (end 0)
+    vps    0/600 (end 71) | 0/600 | 0/600 (end 0) | 0/600 (end 0)
+    upper  0/100 (end 2) | 0/100 | 0/100 (end 0) | 0/100 (end 0)
+    mid    0/100 (end 4) | 0/100 | 0/100 (end 0) | 0/100 (end 0)
+    home   0/99 (end 0) | 0/99 (end 67) | 0/99 (end 0) | 0/99 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   111/562 | 111/1403 | 111/1309 | 110/865
+    votes    home  201/849 | 542/1985 | 430/2129 | 309/1319
+    block    home  863/2183 | 1867/3497 | 1996/3758 | 715/2359
+    columns  home  303/695 | 479/812 | 434/812 | 325/600
+    ptc      home  99/174 | 109/255 | 109/238 | 105/228
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 908; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 32; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/q/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed1024.log
+71d8b525 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/q/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p72_k72_rel3000_pqov7_pqop1677293_bgpqorbit_vkptc_expvotes12000-ptc12000_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws dd36975dabfc535a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 45/68/100 sum 69302; 46/68/100 sum 69259; 46/68/100 sum 69260; 46/68/100 sum 69260
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   91/100 | 98/100 | 97/100 | 96/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   115/901 | 111/900 | 112/865 | 111/905
+    votes    home  349/1387 | 334/1291 | 323/1275 | 321/1319
+    block    home  842/2437 | 657/1377 | 601/1214 | 714/1700
+    payload  home  2435/5982 | 2108/5083 | 1929/5215 | 2287/5164
+    columns  home  310/694 | 329/596 | 323/600 | 350/609
+    ptc      home  104/217 | 104/192 | 108/216 | 105/216
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 990/999 (0.9910); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 997/999 (0.9980); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 996/999 (0.9970); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 995/999 (0.9960); undelivered at the slot's end 0; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/r/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed1024.log
+abb15b44 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/r/logs/sm_gs_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws d43b005e39c4ed6a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 48/68/100 sum 69467; 46/68/100 sum 69417; 46/68/100 sum 69419; 46/68/100 sum 70069
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 12/100 | 8/100 | 35/100
+    home   1/100 | 0/100 | 0/100 | 3/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 84/100 | 67/100 | 87/100
+    home   86/100 | 0/100 | 0/100 | 21/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  88/100 | 75/100 | 67/100 | 41/100
+    mid    17/100 (end 56) | 0/100 (end 4) | 0/100 (end 0) | 0/100 (end 0)
+    home   0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 98/100 | 99/100 | 100/100
+    home   100/100 | 97/100 (end 99) | 84/100 (end 95) | 95/100 (end 99)
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   133/3304 | 130/4339 | 131/5027 | 130/3335
+    votes    home  1032/4966 | 1762/6118 | 2173/6784 | 1366/4951
+    block    home  1077/4107 | 5690/6579 | 6131/7329 | 3806/5546
+    columns  home  413/862 | 682/2228 | 810/8990 | 643/3894
+    ptc      home  241/871 | 480/1632 | 516/1281 | 263/913
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 804/999 (0.8048); undelivered at the slot's end 144; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 774/999 (0.7748); undelivered at the slot's end 196; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 766/999 (0.7668); undelivered at the slot's end 200; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 740/999 (0.7407); undelivered at the slot's end 200; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/r/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed1024.log
+48d96c10 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/r/logs/sm_gx_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_expvotes12000-ptc12000_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws d43b005e39c4ed6a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 50/68/100 sum 69442; 49/68/100 sum 69366; 49/68/100 sum 69366; 49/68/100 sum 69494
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 36/100 | 11/100 | 18/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 55/100 | 18/100 | 36/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    78/100 | 69/100 (end 99) | 54/100 (end 99) | 34/100 (end 98)
+    home   6/100 (end 35) | 0/100 (end 3) | 0/100 (end 0) | 0/100 (end 0)
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   118/813 | 116/1820 | 117/2145 | 116/1931
+    votes    home  257/1182 | 805/2384 | 971/2802 | 818/2686
+    block    home  799/2040 | 2903/3922 | 3508/4632 | 3185/4470
+    columns  home  315/665 | 514/887 | 511/987 | 493/962
+    ptc      home  135/413 | 165/513 | 172/576 | 160/503
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 883/999 (0.8839); undelivered at the slot's end 65; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 868/999 (0.8689); undelivered at the slot's end 98; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 853/999 (0.8539); undelivered at the slot's end 101; messages at every member by the cutoff 0/1
+    by the cutoff (6s after the slot's start) 833/999 (0.8338); undelivered at the slot's end 102; messages at every member by the cutoff 0/1
+#### pqorbit/runs/stress-izar/s/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed1024.log
+dda04fa2 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/s/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed1024.log
+  pairing: graph 67d543f72b4fc377, tiers e4004c3e3c720726, draws d43b005e39c4ed6a, schedule 8d4a7156a08c0eb5, network 24e1ebca999194a6
+  mesh at slot start (min/median/max): 48/68/100 sum 69276; 48/68/100 sum 69236; 48/68/100 sum 69236; 48/68/100 sum 69236
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   143/431 | 138/438 | 137/409 | 139/389
+    votes    home  215/700 | 207/665 | 207/703 | 210/590
+    block    home  273/436 | 265/356 | 256/371 | 284/382
+    payload  home  1801/2271 | 1726/2748 | 1690/2691 | 1750/2889
+    columns  home  288/555 | 223/487 | 215/462 | 294/494
+    ptc      home  135/260 | 143/269 | 140/277 | 139/279
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+#### pqorbit/runs/stress-izar/s/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed3072.log
+339e8de8 md5=ffce97362e0c2944a49fc3b076603f3c pqorbit/runs/stress-izar/s/logs/sm_sp2_pq_a256_b2408_n1000_sl4_sp0_dl5000_deg100_v32_shnone_kkcolumns21_thpoff_intern_early_stread_chunk_gcl204800_nl_p64_k64_rel3000_pqov7_pqop5584284_bgpqorbit_vkptc_seed3072.log
+  pairing: graph 124c144537d1f4cd, tiers e4004c3e3c720726, draws 94d7f058b1ed2517, schedule 8d4a7156a08c0eb5, network 49d7c56901f6fac8
+  mesh at slot start (min/median/max): 47/67/100 sum 68883; 46/67/100 sum 68878; 46/67/100 sum 68878; 46/67/100 sum 68878
+  votes by 5s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  block by 3s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  payload by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  columns by 6s:
+    pools  99/99 | 99/99 | 99/99 | 99/99
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  ptc by 12s:
+    pools  100/100 | 100/100 | 100/100 | 100/100
+    vps    600/600 | 600/600 | 600/600 | 600/600
+    upper  100/100 | 100/100 | 100/100 | 100/100
+    mid    100/100 | 100/100 | 100/100 | 100/100
+    home   100/100 | 100/100 | 100/100 | 100/100
+  delivered pairs from release, p50/p99 ms, slots 1-4 (pairs undelivered by the slot's end are left out):
+    votes    all   142/423 | 140/406 | 139/391 | 139/378
+    votes    home  226/669 | 207/752 | 205/609 | 204/590
+    block    home  286/396 | 270/393 | 268/368 | 263/351
+    payload  home  1850/2261 | 1751/2679 | 1705/2673 | 1645/2509
+    columns  home  317/582 | 255/512 | 230/476 | 213/445
+    ptc      home  137/262 | 136/240 | 132/252 | 131/248
+  the payload at all members, slots 1-4
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+    by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1

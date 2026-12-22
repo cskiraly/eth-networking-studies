@@ -1,0 +1,222 @@
+#### lane A: gx, 1.68 MB
+cf3b3ccd md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-a/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_seed1024.log
+6ca21422 md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-a/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_seed2048.log
+3974b59d md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-a/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | gx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 1.68 MB | 100 % | 100 % | 94.0 to 96.0 % | 91.0 to 95.0 % |
+| payload (by 6 s) | 100/50 | gx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 1.68 MB | 100 % | 5.0 to 12.0 % | 0 to 1.0 % | 0 to 1.0 % |
+| data columns (by 6 s) | 100/50 | gx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 1.68 MB | 100 % | 100 % | 99.9 to 100 % | 100 % |
+| votes (by 5 s) | 100/50 | gx, 1.68 MB | 94.2 to 97.0 % | 90.7 to 94.5 % | 86.2 to 93.5 % | 89.6 to 96.4 % |
+| votes in the aggregates (by 12 s) | 100/50 | gx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 1.68 MB | 98.4 to 99.5 % | 51.3 to 62.4 % | 14.4 to 14.8 % | 36.1 to 37.3 % |
+| payload-timeliness votes (by 12 s) | 100/50 | gx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, 1.68 MB | 99.3 to 99.5 % | 82.8 to 85.4 % | 63.0 to 66.6 % | 72.5 to 76.7 % |
+gx, 1.68 MB: aggregators sent: [[16, 17, 16, 16], [16, 16, 16, 16], [17, 16, 16, 16]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 911/999 (0.9119); undelivered at the slot's end 1; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 899/999 (0.8999); undelivered at the slot's end 35; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 899/999 (0.8999); undelivered at the slot's end 35; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 904/999 (0.9049); undelivered at the slot's end 5; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 900/999 (0.9009); undelivered at the slot's end 28; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 900/999 (0.9009); undelivered at the slot's end 28; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 906/999 (0.9069); undelivered at the slot's end 1; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 899/999 (0.8999); undelivered at the slot's end 26; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 899/999 (0.8999); undelivered at the slot's end 22; messages at every member by the cutoff 0/1
+  expired
+#### lane B: gx, home publisher, 1.68 MB
+7b86a4fc md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-b/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_paypubhome_seed1024.log
+0b1d8ea1 md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-b/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_paypubhome_seed2048.log
+db3bff3d md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-b/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p72_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay1677293_paypubhome_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | gx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, home publisher, 1.68 MB | 100 % | 100 % | 85.0 to 93.0 % | 93.0 to 96.0 % |
+| payload (by 6 s) | 100/50 | gx, home publisher, 1.68 MB | 0 % | 0 % | 0 % | 0 % |
+| | 50/25 | gx, home publisher, 1.68 MB | 0 % | 0 % | 0 % | 0 % |
+| data columns (by 6 s) | 100/50 | gx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, home publisher, 1.68 MB | 100 % | 100 % | 99.9 to 100 % | 100 % |
+| votes (by 5 s) | 100/50 | gx, home publisher, 1.68 MB | 98.0 to 99.4 % | 89.6 to 89.8 % | 80.5 to 93.3 % | 75.0 to 89.0 % |
+| votes in the aggregates (by 12 s) | 100/50 | gx, home publisher, 1.68 MB | 100 % | 100 % | 99.9 to 100 % | 99.9 to 100 % |
+| | 50/25 | gx, home publisher, 1.68 MB | 99.4 to 99.7 % | 29.1 to 55.4 % | 8.3 to 16.2 % | 21.9 to 36.2 % |
+| payload-timeliness votes (by 12 s) | 100/50 | gx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | gx, home publisher, 1.68 MB | 99.6 % | 73.9 to 81.6 % | 59.7 to 61.5 % | 58.8 to 74.2 % |
+gx, home publisher, 1.68 MB: aggregators sent: [[16, 16, 16, 16], [18, 16, 16, 16], [17, 16, 16, 16]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 2/999 (0.0020); undelivered at the slot's end 98; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 141; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 133; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 136; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 912; messages at every member by the cutoff 0/1
+  expired
+#### lane C: gx, 5.6 MB
+08f43dc4 md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-c/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p40_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay5584284_seed1024.log
+8862c928 md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-c/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p40_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay5584284_seed2048.log
+05d6de7c md5=a4fad3863569d37c361e7ac6fb30787b rgx/noexp/stress/run-c/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p40_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_bgpqspec_pay5584284_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | gx, 5.6 MB | 100 % | 100 % | 99.0 to 100 % | 100 % |
+| | 50/25 | gx, 5.6 MB | 100 % | 63.0 to 74.0 % | 43.0 to 66.0 % | 78.0 to 83.0 % |
+| payload (by 6 s) | 100/50 | gx, 5.6 MB | 67.0 to 73.0 % | 38.0 to 51.0 % | 19.0 to 30.0 % | 8.0 to 11.0 % |
+| | 50/25 | gx, 5.6 MB | 16.0 to 25.0 % | 0 % | 0 % | 0 % |
+| data columns (by 6 s) | 100/50 | gx, 5.6 MB | 100 % | 100 % | 100 % | 99.9 to 100 % |
+| | 50/25 | gx, 5.6 MB | 100 % | 99.5 to 99.6 % | 96.5 to 97.9 % | 99.0 to 99.4 % |
+| votes (by 5 s) | 100/50 | gx, 5.6 MB | 83.9 to 87.8 % | 37.9 to 43.0 % | 29.5 to 38.8 % | 41.7 to 43.4 % |
+| votes in the aggregates (by 12 s) | 100/50 | gx, 5.6 MB | 99.2 to 99.8 % | 90.3 to 91.8 % | 71.6 to 75.8 % | 66.8 to 80.9 % |
+| | 50/25 | gx, 5.6 MB | 72.9 to 73.8 % | 12.6 to 15.6 % | 0.7 to 2.1 % | 27.9 to 33.0 % |
+| payload-timeliness votes (by 12 s) | 100/50 | gx, 5.6 MB | 99.6 to 100 % | 96.9 to 97.4 % | 96.4 to 97.6 % | 96.3 to 98.4 % |
+| | 50/25 | gx, 5.6 MB | 83.6 to 86.4 % | 40.5 to 47.4 % | 29.7 to 35.2 % | 54.7 to 59.3 % |
+gx, 5.6 MB: aggregators sent: [[17, 16, 16, 16], [16, 16, 17, 24], [16, 16, 24, 16]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 894/999 (0.8949); undelivered at the slot's end 66; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 850/999 (0.8509); undelivered at the slot's end 135; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 829/999 (0.8298); undelivered at the slot's end 155; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 801/999 (0.8018); undelivered at the slot's end 174; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 878/999 (0.8789); undelivered at the slot's end 69; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 834/999 (0.8348); undelivered at the slot's end 141; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 815/999 (0.8158); undelivered at the slot's end 163; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 810/999 (0.8108); undelivered at the slot's end 174; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 891/999 (0.8919); undelivered at the slot's end 65; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 838/999 (0.8388); undelivered at the slot's end 139; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 823/999 (0.8238); undelivered at the slot's end 158; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 807/999 (0.8078); undelivered at the slot's end 176; messages at every member by the cutoff 0/1
+  expired
+#### lane D: skgx, 1.68 MB
+5128e8d2 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-d/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p48_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_seed1024.log
+8df294e4 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-d/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p48_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_seed2048.log
+c2c05306 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-d/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p48_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 1.68 MB | 100 % | 100 % | 99.0 to 100 % | 100 % |
+| payload (by 6 s) | 100/50 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 1.68 MB | 100 % | 60.0 to 86.0 % | 51.0 to 79.0 % | 56.0 to 78.0 % |
+| data columns (by 6 s) | 100/50 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| votes (by 5 s) | 100/50 | skgx, 1.68 MB | 92.5 to 97.4 % | 91.0 to 97.5 % | 88.2 to 96.4 % | 93.0 to 95.8 % |
+| votes in the aggregates (by 12 s) | 100/50 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| payload-timeliness votes (by 12 s) | 100/50 | skgx, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 1.68 MB | 93.3 to 99.2 % | 97.5 to 99.2 % | 96.2 to 99.1 % | 95.3 to 98.0 % |
+skgx, 1.68 MB: aggregators sent: [[32, 28, 27, 31], [31, 29, 28, 27], [29, 28, 27, 29]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 959/999 (0.9600); undelivered at the slot's end 1; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 950/999 (0.9510); undelivered at the slot's end 3; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 962/999 (0.9630); undelivered at the slot's end 4; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 975/999 (0.9760); undelivered at the slot's end 2; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 957/999 (0.9580); undelivered at the slot's end 5; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 955/999 (0.9560); undelivered at the slot's end 2; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 999/999 (1.0000); undelivered at the slot's end 0; messages at every member by the cutoff 1/1
+  by the cutoff (6s after the slot's start) 985/999 (0.9860); undelivered at the slot's end 1; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 978/999 (0.9790); undelivered at the slot's end 2; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 977/999 (0.9780); undelivered at the slot's end 2; messages at every member by the cutoff 0/1
+  expired
+#### lane E: skgx, 5.6 MB
+56202662 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-e/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay5584284_seed1024.log
+ec782982 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-e/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay5584284_seed2048.log
+a172dc53 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-e/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay5584284_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | skgx, 5.6 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 5.6 MB | 100 % | 94.0 to 97.0 % | 74.0 to 85.0 % | 90.0 to 92.0 % |
+| payload (by 6 s) | 100/50 | skgx, 5.6 MB | 54.0 to 81.0 % | 48.0 to 75.0 % | 5.0 to 44.0 % | 14.0 to 43.0 % |
+| | 50/25 | skgx, 5.6 MB | 14.0 to 23.0 % | 0 % | 0 % | 0 % |
+| data columns (by 6 s) | 100/50 | skgx, 5.6 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 5.6 MB | 100 % | 100 % | 99.6 to 99.9 % | 99.9 to 100 % |
+| votes (by 5 s) | 100/50 | skgx, 5.6 MB | 82.5 to 92.9 % | 57.5 to 63.9 % | 46.7 to 58.6 % | 50.9 to 53.1 % |
+| votes in the aggregates (by 12 s) | 100/50 | skgx, 5.6 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, 5.6 MB | 100 % | 100 % | 100 % | 100 % |
+| payload-timeliness votes (by 12 s) | 100/50 | skgx, 5.6 MB | 100 % | 100 % | 100 % | 99.9 to 100 % |
+| | 50/25 | skgx, 5.6 MB | 81.8 to 91.3 % | 75.0 to 82.7 % | 44.1 to 64.2 % | 85.5 to 88.0 % |
+skgx, 5.6 MB: aggregators sent: [[26, 25, 21, 27], [29, 25, 24, 25], [29, 22, 25, 28]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 902/999 (0.9029); undelivered at the slot's end 64; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 874/999 (0.8749); undelivered at the slot's end 107; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 841/999 (0.8418); undelivered at the slot's end 118; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 825/999 (0.8258); undelivered at the slot's end 134; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 864/999 (0.8649); undelivered at the slot's end 90; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 845/999 (0.8458); undelivered at the slot's end 123; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 735/999 (0.7357); undelivered at the slot's end 149; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 812/999 (0.8128); undelivered at the slot's end 164; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 891/999 (0.8919); undelivered at the slot's end 77; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 849/999 (0.8498); undelivered at the slot's end 117; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 842/999 (0.8428); undelivered at the slot's end 125; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 842/999 (0.8428); undelivered at the slot's end 133; messages at every member by the cutoff 0/1
+  expired
+#### lane F: skgx, home publisher, 1.68 MB
+99d1c77a md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-f/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_paypubhome_seed1024.log
+4ba5a0f3 md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-f/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_paypubhome_seed2048.log
+417ba94c md5=a0f7b6bf64609dd46f7c71aa003a0c9e rgx/noexp/stress/run-f/logs/sm_gx_pq_a1953_b2548_n1000_sl4_sp0_dl5000_deg100_agtierpools_v32_thpoff_intern_early_stread_chunk_gcl262144_p64_k96_sub2_mpoolsall-vpsboth75-uppereach6-mideach6_rel3000_woofsk4_bgpqspec_pay1677293_paypubhome_seed3072.log
+== s41table, each cell the range over seeds 1024, 2048 and 3072
+| share in time | tier | arm | slot 1 | slot 2 | slot 3 | slot 4 |
+|---|---|---|---|---|---|---|
+| block (by 3 s) | 100/50 | skgx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, home publisher, 1.68 MB | 100 % | 92.0 to 100 % | 98.0 to 100 % | 98.0 to 100 % |
+| payload (by 6 s) | 100/50 | skgx, home publisher, 1.68 MB | 0 to 36.0 % | 0 % | 0 to 1.0 % | 0 % |
+| | 50/25 | skgx, home publisher, 1.68 MB | 0 to 14.1 % | 0 % | 0 % | 0 % |
+| data columns (by 6 s) | 100/50 | skgx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| votes (by 5 s) | 100/50 | skgx, home publisher, 1.68 MB | 96.7 to 99.2 % | 94.3 to 97.9 % | 83.2 to 93.7 % | 80.0 to 97.6 % |
+| votes in the aggregates (by 12 s) | 100/50 | skgx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, home publisher, 1.68 MB | 99.9 to 100 % | 100 % | 100 % | 100 % |
+| payload-timeliness votes (by 12 s) | 100/50 | skgx, home publisher, 1.68 MB | 100 % | 100 % | 100 % | 100 % |
+| | 50/25 | skgx, home publisher, 1.68 MB | 74.3 to 95.0 % | 92.8 to 97.5 % | 86.1 to 93.9 % | 83.7 to 97.8 % |
+skgx, home publisher, 1.68 MB: aggregators sent: [[32, 27, 29, 29], [32, 29, 29, 30], [31, 26, 27, 28]]
+== seed1024: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 703/999 (0.7037); undelivered at the slot's end 24; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 361; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 99; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  expired
+== seed2048: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 210; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 1/999 (0.0010); undelivered at the slot's end 998; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 175; messages at every member by the cutoff 0/1
+  expired
+== seed3072: the payload at all members, slots 1-4
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 71; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 999; messages at every member by the cutoff 0/1
+  by the cutoff (6s after the slot's start) 0/999 (0.0000); undelivered at the slot's end 100; messages at every member by the cutoff 0/1
+  expired
