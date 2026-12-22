@@ -4,3 +4,9 @@
 [submodule "eth-networking-lab"]
 	path = eth-networking-lab
 	url = https://github.com/cskiraly/eth-networking-lab
+[submodule "seacast-go"]
+	path = seacast-go
+	url = https://github.com/cskiraly/seacast-go
+[submodule "go-waggle"]
+	path = go-waggle
+	url = https://github.com/cskiraly/go-waggle

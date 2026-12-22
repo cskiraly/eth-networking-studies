@@ -43,6 +43,99 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot-4` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the revision of 11 December 2026, which adds pq-orbit, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-11 |
 | `bytes-a-slot-5` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 22 December 2026: the specifications of 15-18 December, the payload at 200M gas and the transactions' signatures, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-22 |
 | `fullslot-pq-slot-8` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the logs and readers of its update 9, behind Tables 7a, 16, 16a, 17, 17a and 17b, [`fullslot/pq-slot-8/`](fullslot/pq-slot-8/), 2026-12-22 |
+| `pq-slot-code` | [Efficient networking for a post-quantum slot](https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514) and [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the code of the 17 test binaries whose cells they read, 2026-12-22 |
+
+## `pq-slot-code`
+
+The code behind *Efficient networking for a post-quantum slot* and *Gossipsub and SEACAST over a full post-quantum
+slot*: the source of each of the 17 test binaries whose cell logs the two texts read. Every cell log's first line
+names its binary by md5. The table below gives, for each binary, the Prysm snapshot it was built from, the sibling
+commits beside it, and the Go toolchain. The logs are at the texts' own tags: `pq-slot-four-arms`,
+`fullslot-pq-slot-8` and the figures' `fullslot-pq-slot-7`.
+
+| directory | repository | commit | role |
+| --- | --- | --- | --- |
+| `prysm/` | [cskiraly/prysm](https://github.com/cskiraly/prysm), branch `payload-segmentation-snapshot` | `859b393f2f` | the last of 17 snapshots on `d0027569e7` (`seacast-u3`), one commit per binary |
+| `seacast-go/` | [cskiraly/seacast-go](https://github.com/cskiraly/seacast-go), branch `snapshot-pq-slot` | `2d3bbc2` | new: the seacast-go that most of the binaries with Waggle were built with; the branch is its history since v0.7.1 |
+| `go-waggle/` | [cskiraly/go-waggle](https://github.com/cskiraly/go-waggle), branch `woof-copy` | `49bc0b2` | new: sukunrt's woof package (`sukunrt/go-waggle`, branch `woof`, MIT) copied onto `ae42343` |
+| `eth-networking-lab/` | [cskiraly/eth-networking-lab](https://github.com/cskiraly/eth-networking-lab), branch `main` | `f108f3b` | unchanged; every binary was built with it |
+
+Each snapshot is the research tree the binary was built from, without the research notes, with the `testing/segstudy`
+package of the earlier snapshots, and with code comments that cited the research notes rewritten line for line; the
+code and its string literals are as they ran. Its commit message names the research commit, the binary's md5 and
+what the binary ran.
+
+| md5 | Prysm snapshot | Go | seacast-go | go-waggle | what the texts read |
+| --- | --- | --- | --- | --- | --- |
+| `a4fad386` | `414c0ce49e` | 1.26.5 | – | – | note: Table 4's SEACAST and Gossipsub-Plus, gossipsub at seed 1024, Table 7a's Gossipsub-Plus with and without the 12 s drop, Table 16's gossipsub, SEACAST and Gossipsub-Plus, and Table 16a's lanes A–C; post: Gossipsub-Plus without the 12 s drop and at the worst-case payload sizes, gossipsub with all 64 aggregates sent |
+| `0ad4ada1` | `9c596c9a55` | 1.26.5 | – | – | note: gossipsub at seeds 2048 and 3072 |
+| `5c9329e6` | `814ae16520` | 1.26.5 | – | – | post: Figure 4's time lines of gossipsub, SEACAST and Gossipsub-Plus |
+| `65c218bb` | `a7f5e2f6b1` | 1.26.6 | `bd771ab` | `ae42343` ¹ | post: gossipsub on the aggregates alone |
+| `4665c755` | `64a7372e7c` | 1.26.6 | `2d3bbc2` | `49bc0b2` | note: EIP-8529 in Table 4 and §2.7–2.9, and Table 16's EIP-8529 + gossipsub; post: EIP-8529 on the aggregates alone, and the report's EIP-8529 + gossipsub cell |
+| `e793bf03` | `b2a38eac45` | 1.26.6 | `2d3bbc2` | `49bc0b2` | post: Figure 4's EIP-8529 time line |
+| `215b9eb3` | `a476bea6ca` | 1.26.6 | `2d3bbc2` | `49bc0b2` | post: SEACAST on the aggregates alone |
+| `96ca7868` | `d4ff874a2b` | 1.26.6 | `2d3bbc2` | `49bc0b2` | note: EIP-8529 in §2.7–2.9, with StopFetching in Table 13's footnote |
+| `767a12dc` | `064eedcbbe` | 1.26.5 | – | – | note: §2.7–2.9 at seed 1024 |
+| `f772d08f` | `a0d19e35d1` | 1.26.5 | – | – | note: Figures 4 and 5, whole-message SEACAST's time line |
+| `dbb72eee` | `9b5a0e4131` | 1.26.6 | `2d3bbc2` | `49bc0b2` | note: EIP-8529 in §2.7–2.9, with StopFetching in Table 13's footnote |
+| `d11cfe66` | `4d835eeeab` | 1.26.5 | – | – | note: §2.7–2.9 at seed 1024, and Gossipsub-Plus with all 16 committees |
+| `c52aade4` | `b068bb7516` | 1.26.5 | – | – | note: whole-message SEACAST in Table 4, and §2.7–2.9 |
+| `8e43df0c` | `52c8750103` | 1.26.6 | `2d3bbc2` | `49bc0b2` | note: EIP-8529 with all 16 committees (Table 14's footnote ⁴) |
+| `ffce9736` | `7800e5cea4` | 1.26.6 | v0.7.0 ² | `ae42343` ¹ | note: Table 17's gossipsub and SEACAST at seed 1024, and Tables 17a and 17b; post: PQ-Orbit's slot |
+| `a0f7b6bf` | `bd2090692e` | 1.26.6 | `2d3bbc2` | `49bc0b2` | note: §2.5, EIP-8529 beside Gossipsub-Plus, in Table 7a with and without the 12 s drop, and Table 16a's lanes D–F; post: the same, with and without the 12 s drop, and SEACAST on the aggregates alone without pq-silver's hold |
+| `3e13e926` | `859b393f2f` | 1.26.6 | v0.7.0 ² | `ae42343` ¹ | note: Table 17's Gossipsub-Plus, and its gossipsub and SEACAST at seeds 2048 and 3072 and at the larger payloads |
+
+¹ The binary's `go.mod` takes go-waggle by module version, at `cskiraly/go-waggle` `ae42343`, and doesn't use
+`go-waggle/`.
+² The binary was built with a research commit of seacast-go whose Go code is v0.7.0's (`87746f9`): the two differ only
+in the README, `CITATION.cff` and five test files, which a Prysm build doesn't compile.
+
+To build a row, check out the tag, set the snapshot and the row's seacast-go, and build the harness with the row's
+toolchain:
+
+```sh
+git checkout pq-slot-code && git submodule update --init
+git -C prysm checkout <Prysm snapshot>
+git -C seacast-go checkout <seacast-go>   # rows with a seacast-go only
+cd prysm && GOTOOLCHAIN=go<Go> go test -c -o segmentintegrationtest.test ./beacon-chain/p2p/segmentintegrationtest/
+```
+
+Each snapshot was compiled this way before the tag was made. A rebuild doesn't give the logged md5, because a binary
+holds its source paths and build ids.
+
+**Cite as.** Csaba Kiraly, "Efficient networking for a post-quantum slot", ethresear.ch, 22 December 2026,
+<https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tags `pq-slot-four-arms` and `pq-slot-code`.
+
+**Cite as.** Csaba Kiraly, "Gossipsub and SEACAST over a full post-quantum slot", notes.ethereum.org, 5 December 2026,
+updated 22 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tags `fullslot-pq-slot-8` and `pq-slot-code`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026pqfourarms,
+  author       = {Kiraly, Csaba},
+  title        = {Efficient networking for a post-quantum slot},
+  howpublished = {ethresear.ch},
+  year         = {2026},
+  month        = dec,
+  url          = {https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514},
+  note         = {Posted 2026-12-22. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tags pq-slot-four-arms and pq-slot-code}
+}
+
+@misc{kiraly2026fullslotpq,
+  author       = {Kiraly, Csaba},
+  title        = {Gossipsub and {SEACAST} over a full post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast},
+  note         = {Posted 2026-12-05, updated 2026-12-22. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tags fullslot-pq-slot-8 and pq-slot-code}
+}
+```
+
+</details>
 
 ## `fullslot-pq-slot-8`
 
