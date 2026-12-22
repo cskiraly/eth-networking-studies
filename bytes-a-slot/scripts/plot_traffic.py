@@ -109,7 +109,7 @@ def fig2(outdir):
         a1.axvline(x / 1e6, color=INK2, linewidth=1, linestyle=(0, (3, 3)))
         a1.text(x / 1e6 + 0.03, a1.get_ylim()[1] * 0.97, name, color=INK2, fontsize=8, va="top")
     a1.set_xlim(0, 2.45)
-    a1.set_xlabel("active validators (millions), σ 1,894 B", fontsize=9, color=INK2)
+    a1.set_xlabel("active validators (millions), σ 2,264 B", fontsize=9, color=INK2)
     a1.set_ylabel("MB a slot, a node with 8 columns", fontsize=9, color=INK2)
     style(a2)
     sig = list(range(800, 3001, 100))
@@ -121,13 +121,13 @@ def fig2(outdir):
                              (2499, 3350, "3 packets", 2925)):
         if name != "2 packets a vote":
             a2.axvspan(lo, hi, color=GRID, alpha=0.45, linewidth=0)
-        a2.text(at, 3.4, name, color=INK2, fontsize=7.5, ha="center", va="center")   # between two curves
+        a2.text(at, 6.0, name, color=INK2, fontsize=7.5, ha="center", va="center")   # between two curves
     for v in ("pqg", "pqdc", "orbit"):
         ys = [t.total(t.floors(v, dict(t.DEFAULTS, sigma=s))["node"]) / MB for s in sig]
         a2.plot(sig, ys, color=VARIANT_COLOR[v], linewidth=2)
         a2.text(sig[-1] + 40, ys[-1], labels[v], color=INK, fontsize=9, va="center")
     a2.set_ylim(0, None)
-    for x, name in ((1556, "1,556"), (1894, "1,894 B"), (2404, "2,404")):
+    for x, name in ((1894, "1,894"), (2264, "2,264 B")):
         a2.axvline(x, color=INK2, linewidth=1, linestyle=(0, (3, 3)))
         a2.text(x + 30, a2.get_ylim()[1] * 0.97, name, color=INK2, fontsize=8, va="top")
     a2.set_xlim(800, 3350)

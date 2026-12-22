@@ -6,16 +6,21 @@ modelled here.
 
 Variants:
   today  mainnet's rules: Fulu (BPO2), BLS; Gloas's changes are not modelled
-  pqg    PQ-Gasper: consensus-specs `pq` at ba67f6b06e (10 December 2026), specs/_features/pq/
+  pqg    PQ-Gasper: consensus-specs `pq` at 4aa9b2e5dc (15 December 2026), specs/_features/pq/
   pqdc   PQ decoupled consensus: EIP-8453 on the same commit, specs/_features/eip8453/
-  orbit  pq-orbit: consensus-specs branch `pq-orbit` at 6ece4b7bb4 (11 December 2026), specs/_features/pq/ there;
-         a separate line from `pq`, which attests with a core and an orbit and aggregates nothing
+  orbit  pq-orbit: consensus-specs branch `pq-orbit` at 9954c20cef (18 December 2026), on Izar (specs/izar/) with
+         its own files in specs/_features/pq/; it attests with a core and an orbit and aggregates nothing
+  The payload of the PQ designs is the median block at Gloas's 200M gas limit (master's configs/mainnet.yaml at
+  3231cd0c2c, GAS_LIMIT_SCHEDULE, lines 257-259), scaled from mainnet's at 60M; today's stays at 60M, as measured.
 
 Each protocol input cites its source by file and line. `eip8453-validator.md:555` is line 555 of
-specs/_features/eip8453/validator.md and `pq-beacon-chain.md:442` of specs/_features/pq/beacon-chain.md, both at
-`pq` ba67f6b06e; `phase0-p2p-interface.md:306` is specs/phase0/p2p-interface.md, identical there and at master.
-`orbit-beacon-chain.md:391` is line 391 of specs/_features/pq/beacon-chain.md on `pq-orbit` at 6ece4b7bb4, and
-`orbit-configs.yaml`, `orbit-preset.yaml` are its configs/mainnet.yaml and presets/mainnet/pq.yaml. The other
+specs/_features/eip8453/validator.md and `pq-beacon-chain.md:444` of specs/_features/pq/beacon-chain.md, both at
+`pq` 4aa9b2e5dc (`gloas-*`, `heze-*` and `pq :NNN` are that branch's files too); `phase0-p2p-interface.md:306` is
+specs/phase0/p2p-interface.md, unchanged from master of 6 December to `pq` 4aa9b2e5dc. On `pq-orbit` at 9954c20cef,
+`orbit-beacon-chain.md:168` (and `orbit :NNN`) is specs/_features/pq/beacon-chain.md, `izar-beacon-chain.md:353`
+(and `izar :NNN`) specs/izar/beacon-chain.md, and `orbit-configs.yaml`, `orbit-preset.yaml`, `izar-preset.yaml` its
+configs/mainnet.yaml, presets/mainnet/pq.yaml and presets/mainnet/izar.yaml. Copies of each, with sha256, are in
+refs/ (refs/README.md). The other
 inputs say what they are: benchmarks (the proofs' sizes, from leanVM's README), mainnet readings (the validator
 count, the payload) and workload assumptions (bids, aggregates a committee, head-vote aggregates a slot,
 attestations a block).
@@ -38,16 +43,18 @@ ATT_DATA_PHASE0 = 8 + 8 + 32 + 40 + 40   # phase0-beacon-chain.md:758; Checkpoin
 PTC_DATA = 32 + 8 + 1 + 1                # gloas-beacon-chain.md:773: 42 B
 HEADVOTE_DATA = 8 + 32 + 1               # eip8453-beacon-chain.md:850; PayloadStatus is Uint8 (gloas-fork-choice.md:80)
 ATT_DATA_DC = (8 + 32) + 1 + (8 + 32)    # eip8453-beacon-chain.md:632; HeightCheckpoint :804, Height Uint64: 81 B
-VRF_PROOF = 36 * (32 + 1)                # pq-beacon-chain.md:271, Bytes36 elements; VRF_TREE_DEPTH 32 (:450): 1,188 B
-                                         # (32 x 32 B elements at depth 31 before 764c4c7aeb); pq-orbit the same
-                                         # (orbit-beacon-chain.md:266, :423)
+VRF_TREE_DEPTH = 32                      # pq-beacon-chain.md:452; a VRF proof is VRF_TREE_DEPTH + 1 elements of
+                                         # vrf_elem bytes (pq-beacon-chain.md:273): 1,188 B at the pins (32 x 32 B
+                                         # elements at depth 31 before 764c4c7aeb); pq-orbit the same
+                                         # (izar-beacon-chain.md:217, izar-beacon-chain.md:361)
 CELL = 2048                              # FIELD_ELEMENTS_PER_CELL 64 x 32 B
 KZG = 48                                 # KZGCommitment or KZGProof, a compressed G1 point
 EMPTY_REQUESTS = 12                      # Electra's ExecutionRequests, its three lists empty: three offsets
-EMPTY_REQUESTS_PQ = 10 * OFF             # pq's ExecutionRequests has ten lists (pq-beacon-chain.md:861; pq-orbit
-                                         # orbit-beacon-chain.md:622): 40 B
-PTC_SIZE_PQ = 32                         # pq-beacon-chain.md:494; EIP-8453 uses it too; pq-orbit orbit-preset.yaml:6
-MAX_COMMITTEES_PER_SLOT = 64             # phase0's preset; pq-orbit's CommitteeBits keep it (orbit-validator.md:406)
+EMPTY_REQUESTS_PQ = 10 * OFF             # pq's ExecutionRequests has ten lists (pq-beacon-chain.md:863-864): 40 B
+EMPTY_REQUESTS_IZAR = 11 * OFF           # Izar's has eleven, sweep_thresholds added (izar-beacon-chain.md:823-840 on
+                                         # pq-orbit): 44 B
+PTC_SIZE_PQ = 32                         # pq-beacon-chain.md:496; EIP-8453 uses it too; pq-orbit izar-preset.yaml:6
+MAX_COMMITTEES_PER_SLOT = 64             # phase0's preset; pq-orbit's CommitteeBits keep it (orbit-validator.md:164)
 
 
 def bits_bytes(n):
@@ -63,13 +70,16 @@ def distinct(seats, candidates):
 # --- parameters -----------------------------------------------------------------------------------------------
 DEFAULTS = dict(
     n=736_480,          # active validators (mainnet 2026-12-07: 64 committees, 23,015 a slot, beacon API)
-    sigma=1894,         # XMSS signature: pq-beacon-chain.md:442, orbit-beacon-chain.md:391 (XMSS_SIGNATURE_SIZE;
-                        # 1,556 from PR #5936 to 764c4c7aeb, 2,404 before #5936)
-    proof_agg=round(204.4 * KIB),   # STARK proof of one aggregate: leanVM README at b813e6792f, 1,300
-                                    # leanXMSS signatures, 204.4 KiB; a model input, the spec bounds it at
-                                    # MAX_STARK_PROOF_SIZE 1 MiB (pq-beacon-chain.md:510)
-    proof_block=round(247.0 * KIB),  # the block's merged proof: the same README's 2-to-1 recursion over two such
-                                     # leaves, 247.0 KiB; a 16-to-1 merge is assumed to be the same size
+    sigma=2264,         # XMSS signature: pq-beacon-chain.md:444, izar-beacon-chain.md:353 on pq-orbit
+                        # (XMSS_SIGNATURE_SIZE; leanVM 0.24's 160-bit leanXMSS, on pq from #6006 and on pq-orbit
+                        # from e956b70f8f and #6005, 15 December 2026; 1,894 before, 1,556 from PR #5936 to
+                        # 764c4c7aeb, 2,404 before #5936)
+    vrf_elem=40,        # bytes of a VRF proof element: Bytes40 (pq-beacon-chain.md:273); Bytes36 before 15 December
+    proof_agg=round(252.2 * KIB),   # STARK proof of one aggregate: leanVM README at bindings-v0.26.0 (5693a0f899,
+                                    # line 104), 1,300 leanXMSS signatures, 252.2 KiB; a model input, the spec
+                                    # bounds it at MAX_STARK_PROOF_SIZE 1 MiB
+    proof_block=round(321.4 * KIB),  # the block's merged proof: the same README's 2-to-1 recursion over two such
+                                     # leaves (line 154), 321.4 KiB; a 16-to-1 merge is assumed to be the same size
     payload=178 * KIB,  # execution payload without its block access list, SSZ: mainnet's median transactions
                         # 177.0 KiB (2026-09-10..16, 60M gas, still 60M on 2026-12-07) and about 1 KiB of header
                         # fields and withdrawals
@@ -85,10 +95,16 @@ DEFAULTS = dict(
                         # 96 B dependency instead of the signature, and one block-level STARK of tx_proof bytes)
     tx_sig=65,          # a transaction's signature in the inline mode, bytes
     tx_key=0,           # the public key a transaction carries in the inline mode, bytes
-    tx_proof=round(247.0 * KIB),  # EIP-8288's dependency proof, a recursive STARK in the payload (EIP-8288 at
+    tx_rate=64,         # floor gas a byte of the inline signature: FLOOR_GAS_PER_BYTE, or 48 for the proof of an
+                        # EIP-8141 protocol verifier (PROOF_FLOOR_GAS_PER_BYTE, eip-8141 at 1465ee1f10, :39, :574-579)
+    tx_verify=-1,       # gas to verify the inline signature; -1: not set, counted as ECDSA's
+    tx_proof=round(321.4 * KIB),  # EIP-8288's dependency proof, a recursive STARK in the payload (EIP-8288 at
                                   # 7188434ff8: at most MAX_DEPENDENCY_PROOF_BYTES 1 MiB; STARKs "over 128 kB, or as
-                                  # much as 512 kB"); stand-in: leanVM's 2-to-1 recursion benchmark
-    gas_scale=1.0,      # the payload's gas relative to 60M: scales the transactions, their count and the BAL
+                                  # much as 512 kB"); stand-in: leanVM 0.26.0's 2-to-1 recursion benchmark
+    gas_scale=200 / 60,  # the PQ designs' payload gas relative to today's 60M: Gloas's 200M limit, the median block
+                         # keeping its share of it (EIP-1559 holds the mean at the target, half the limit; mainnet's
+                         # median used 28.9M of 60M). Scales the gas, and with it the transactions and the BAL;
+                         # today's block keeps its measured payload
     blobs=21,           # blobs a block (BPO2's maximum; mainnet's mean was 6.1 in 2026-09)
     cell_proof=KZG,     # bytes that authenticate a cell: a KZG proof, 48; EIP-8479's Merkle path, 224
     custody=8,          # columns a node samples: max(SAMPLES_PER_SLOT 8, custody groups) (fulu-das-core.md:359);
@@ -97,11 +113,11 @@ DEFAULTS = dict(
     subnets=-1,         # long-lived vote subnets a node keeps; -1: the spec's, today SUBNETS_PER_NODE 2
                         # (phase0-p2p-interface.md:306, a SHOULD at :1818), pq SUBNETS_PER_NODE_PQ 1
                         # (pq-p2p-interface.md:60, compute_subscribed_subnets :141), which EIP-8453 inherits;
-                        # pq-orbit has one subnet that every node joins (orbit-p2p-interface.md:61, :765), so it
+                        # pq-orbit has one subnet that every node joins (orbit-p2p-interface.md:49, :52), so it
                         # ignores this parameter
     agg_per_committee=1,    # aggregates a committee puts on a global topic: 1 when the skip rule holds
                             # (pq-validator.md, should_broadcast_aggregate), up to AGGREGATORS_PER_COMMITTEE 4
-                            # (pq-beacon-chain.md:434)
+                            # (pq-beacon-chain.md:436)
     committees=0,       # PQ-Gasper's committees a slot; 0: get_committee_count_per_slot (devnet-2 rotates 16..1)
     bids=1,             # payload bids a node receives a slot (topic execution_payload_bid; one wins)
     block_atts=0,       # attestations in a block; 0: today 3 (mainnet's median block), PQ 2 (pq-devnet-1: 1-2),
@@ -112,16 +128,16 @@ DEFAULTS = dict(
     weave_merged=16,    # merged proofs a slot on Weave's global topic (4 to 16)
     hv_aggs=1,          # head vote aggregates a slot on a global topic, a TODO (p2p :528); a block holds up to 8
                         # (MAX_HEAD_VOTES)
-    core=6144,          # pq-orbit's CORE_SIZE (orbit-configs.yaml:158; orbit-beacon-chain.md:533)
-    orbit=2048,         # pq-orbit's ORBIT_SIZE (orbit-configs.yaml:160; :534); core + orbit at most
-                        # ATTESTING_SET_LIMIT 16,384 (orbit-beacon-chain.md:471)
+    core=7168,          # pq-orbit's CORE_SIZE (orbit-configs.yaml:163)
+    orbit=1024,         # pq-orbit's ORBIT_SIZE (orbit-configs.yaml:165); core + orbit at most
+                        # ATTESTING_SET_LIMIT 16,384 (orbit-beacon-chain.md:168)
     block_sigs=-1,      # signatures in a pq-orbit block; -1: one slot's votes; at most
-                        # MAX_ATTESTATION_SIGNATURES_PER_BLOCK 1,024 (orbit-beacon-chain.md:493), shared with the
+                        # MAX_ATTESTATION_SIGNATURES_PER_BLOCK 1,024 (orbit-beacon-chain.md:179), shared with the
                         # block's attester slashings, after missed slots
 )
-MAX_ATTESTATION_SIGNATURES_PER_BLOCK = 1024   # orbit-beacon-chain.md:493
-MAX_ATTESTATIONS_PQ = 16                      # orbit-beacon-chain.md:492
-ATTESTING_SET_LIMIT = 16384                   # orbit-beacon-chain.md:471: core + orbit at most this
+MAX_ATTESTATION_SIGNATURES_PER_BLOCK = 1024   # orbit-beacon-chain.md:179
+MAX_ATTESTATIONS_PQ = 16                      # orbit-beacon-chain.md:178
+ATTESTING_SET_LIMIT = 16384                   # orbit-beacon-chain.md:168: core + orbit at most this
 
 
 def attesters(p):
@@ -138,11 +154,11 @@ def committees(v, p):
     if v == "today":   # phase0 get_committee_count_per_slot; MAX_COMMITTEES_PER_SLOT 64, TARGET_COMMITTEE_SIZE 128
         c = max(1, min(64, n // 32 // 128))
         votes = n / 32
-    elif v == "pqg":   # the same, capped at MAX_COMMITTEES_PER_SLOT_PQ 16 (pq-beacon-chain.md:493)
+    elif v == "pqg":   # the same, capped at MAX_COMMITTEES_PER_SLOT_PQ 16 (pq-beacon-chain.md:495)
         c = p["committees"] or max(1, min(16, n // 32 // 128))
         votes = n / 32
     elif v == "orbit":  # phase0's count over the attesting set, which get_active_validator_indices returns
-        a = attesters(p)                                       # (orbit-beacon-chain.md:1341): 2 committees a slot
+        a = attesters(p)                                       # (orbit-beacon-chain.md:558): 2 committees a slot
         c = max(1, min(64, a // 32 // 128))
         votes = a / 32
     else:              # EIP-8453: 2,048 committees a round of 8 slots (eip8453.yaml:13, :15); one vote a round
@@ -152,23 +168,56 @@ def committees(v, p):
 
 
 # --- message sizes ------------------------------------------------------------------------------------------
-def tx_extra(p):
-    """Bytes a payload's transactions add, against ECDSA, under the transaction mode of p."""
-    n = p["tx_count"] * p["gas_scale"]
-    if p["tx_mode"] == "ecdsa":
-        return 0
-    if p["tx_mode"] == "inline":                       # the signature and key replace ECDSA's 65 B
-        return n * (p["tx_sig"] + p["tx_key"] - 65)
-    if p["tx_mode"] == "eip8288":                      # a 96 B dependency replaces it; one STARK a block, with
-        return n * (96 - 65) + OFF + (p["tx_proof"] if n > 0 else 0)   # the proof field's offset is always there
-    # both modes hold the rest of a transaction's framing fixed
+def tx_shape(p):
+    """(bytes, gas) of one transaction under p's signing mode. The base is mainnet's median block at 60M: its 177 KiB
+    of transactions and its 28.9M gas over its 240 transactions, 755 B and 120,417 gas each. A post-quantum
+    transaction replaces ECDSA's 65 B and holds the rest fixed; it pays the larger of two sides (EIP-7976; EIP-8141's
+    max_gas): the standard side, today's gas plus 16 gas for each byte it adds and the change in verification gas,
+    and the floor, 64 gas for each byte of the transaction (charging every byte overstates it by the ~110 B of
+    other fields), the signature's bytes at tx_rate, plus FRAME_TX_INTRINSIC_COST."""
+    n0 = p["tx_count"]
+    b0 = (p["payload"] - KIB) / n0
+    g0 = MEDIAN_GAS / n0
+    m = p["tx_mode"]
+    if m == "ecdsa":
+        return b0, g0
+    if m == "inline":
+        sig, key = p["tx_sig"], p["tx_key"]
+        b = b0 - 65 + sig + key
+        verify = p["tx_verify"] - ECDSA_VERIFY_GAS if p["tx_verify"] >= 0 else 0
+        std = g0 + STANDARD_GAS_PER_BYTE * (sig + key - 65) + verify
+        floor = FLOOR_GAS_PER_BYTE * (b - sig) + p["tx_rate"] * sig + FRAME_TX_INTRINSIC_COST
+        return b, max(std, floor)
+    if m in ("eip8288", "eip8288-12787"):
+        # a 96 B dependency replaces the signature; the version read adds LEANSTARK_VERIFICATION_GAS to both sides
+        # (EIP-8288 at 7188434ff8); its open update (#12787 at a57434695a, lines 223-225) has the stripped
+        # leanSPHINCS proof keep the floor it had in the transaction, priced here at EIP-8141's sizes and rate
+        b = b0 - 65 + 96
+        std = g0 + STANDARD_GAS_PER_BYTE * (96 - 65) - ECDSA_VERIFY_GAS + LEANSTARK_VERIFICATION_GAS
+        if m == "eip8288":
+            floor = FLOOR_GAS_PER_BYTE * b + FRAME_TX_INTRINSIC_COST + LEANSTARK_VERIFICATION_GAS
+        else:
+            s = LEANSPHINCS
+            floor = FLOOR_GAS_PER_BYTE * (b0 - 65 + s["key"]) + s["rate"] * s["sig"] + FRAME_TX_INTRINSIC_COST
+        return b, max(std, floor)
     raise ValueError(f"unknown tx_mode {p['tx_mode']}")
 
 
+def tx_block(p):
+    """(transactions a block, their bytes, the gas they use) at the gas the PQ payload uses: the same gas whatever
+    the signatures, since EIP-1559 sets the gas a block uses, not its count of transactions."""
+    b, g = tx_shape(p)
+    gas = MEDIAN_GAS * p["gas_scale"]
+    n = gas / g
+    return n, n * b, gas
+
+
 def payload_bytes(p):
-    """The payload without its block access list: today's transactions scaled by gas, about 1 KiB of other fields,
-    Gloas's slot number (8 B) and the BAL's offset (gloas-beacon-chain.md:1029-1031), and the PQ extra."""
-    return (p["payload"] - KIB) * p["gas_scale"] + KIB + 8 + OFF + tx_extra(p)
+    """The PQ payload without its block access list: its transactions (tx_block), about 1 KiB of other fields,
+    Gloas's slot number (8 B) and the BAL's offset (gloas-beacon-chain.md:1029-1031), and under EIP-8288 the
+    proof's offset and the proof."""
+    extra = OFF + p["tx_proof"] if p["tx_mode"].startswith("eip8288") else 0
+    return tx_block(p)[1] + KIB + 8 + OFF + extra
 
 
 def sizes(v, p):
@@ -188,26 +237,28 @@ def sizes(v, p):
         # SignedBeaconBlock: an offset, the block (slot, proposer, two roots, the body's offset) and a signature;
         # the body (electra-beacon-chain.md:471): RANDAO reveal, Eth1Data 72, graffiti 32, nine offsets, the sync
         # aggregate 64 + 96, empty requests, and the payload, commitments and attestations; empty operation lists
-        payload = (p["payload"] - KIB) * p["gas_scale"] + KIB       # the transactions scale with gas, ~1 KiB doesn't
+        payload = p["payload"]                       # today's measured median payload, at 60M gas
         body = BLS + 72 + 32 + 9 * OFF + 160 + EMPTY_REQUESTS + payload + b * KZG + natt * att_block
         s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + BLS
         return s
     sig = p["sigma"]
+    vrf = p["vrf_elem"] * (VRF_TREE_DEPTH + 1)                            # a VRFProof: 1,188 B at the pins
     # pq, EIP-8453 and pq-orbit keep Gloas's envelope, bid and columns; the envelope, bid, PTC vote and
     # preferences are signed with XMSS, the column sidecar carries no signature; pq-orbit's containers for these
-    # five messages are the same as pq's (its lines: orbit-beacon-chain.md:829, :863, :874, orbit-p2p-interface.md:74)
+    # five messages are the same as pq's (its lines: izar-beacon-chain.md:901, izar-beacon-chain.md:1003, izar-beacon-chain.md:1026, izar-p2p-interface.md:61)
     # Gloas's ExecutionPayload carries the block access list too (gloas-beacon-chain.md:1029)
-    s["payload envelope"] = (OFF + (payload_bytes(p) + p["bal"] * p["gas_scale"] + 2 * OFF + EMPTY_REQUESTS_PQ + 8
-                                    + 32 + 32) + sig)                       # pq :960, gloas :842
-    s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :949, gloas :814
+    req = EMPTY_REQUESTS_IZAR if v == "orbit" else EMPTY_REQUESTS_PQ
+    s["payload envelope"] = (OFF + (payload_bytes(p) + p["bal"] * p["gas_scale"] + 2 * OFF + req + 8
+                                    + 32 + 32) + sig)                       # pq :962, gloas :842
+    s["bid"] = OFF + (32 * 4 + 20 + 8 * 5 + OFF + 32 + b * KZG) + sig       # pq :951, gloas :814
     s["column"] = 8 + 2 * OFF + 8 + 32 + b * (CELL + p["cell_proof"])      # gloas-p2p-interface.md:141
-    s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :900: 1,944 at 1,894
+    s["PTC vote"] = 8 + PTC_DATA + sig                                     # pq :902: 1,944 at 1,894
     s["preferences"] = (32 + 8 + 8 + 20 + 8) + sig                         # pq-p2p-interface.md:69, gloas :164
     if v == "orbit":
-        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # orbit-beacon-chain.md:580: 2,038
-        # the block's attestations carry their attesters' signatures, concatenated (orbit :548, :242;
-        # orbit-validator.md:381): aggregation bits over the slot's committees, the data, the signatures and
-        # CommitteeBits of 64 bits; one attestation for each data, at most MAX_ATTESTATIONS_PQ 16 (orbit :492)
+        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # izar-beacon-chain.md:1049: 2,038
+        # the block's attestations carry their attesters' signatures, as a list (orbit :223, :114;
+        # orbit-validator.md:138): aggregation bits over the slot's committees, the data, the signatures and
+        # CommitteeBits of 64 bits; one attestation for each data, at most MAX_ATTESTATIONS_PQ 16 (orbit :178)
         nsig = votes if p["block_sigs"] < 0 else p["block_sigs"]
         if nsig > MAX_ATTESTATION_SIGNATURES_PER_BLOCK:
             raise ValueError(f"a block holds at most {MAX_ATTESTATION_SIGNATURES_PER_BLOCK} attestation signatures")
@@ -218,30 +269,30 @@ def sizes(v, p):
         att_block = natt * (OFF + OFF + ATT_DATA_PHASE0 + OFF + MAX_COMMITTEES_PER_SLOT // 8
                             + bits_bytes(round(votes))) + nsig * sig
         s["block signatures"] = nsig * sig
-        # the body (orbit :593): the VRF proof, graffiti, five offsets, the attestations, the bid, empty requests
-        body = VRF_PROOF + 32 + 5 * OFF + att_block + s["bid"] + EMPTY_REQUESTS_PQ
-        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # orbit :841
+        # the body (izar :507): the VRF proof, graffiti, five offsets, the attestations, the bid, empty requests
+        body = vrf + 32 + 5 * OFF + att_block + s["bid"] + EMPTY_REQUESTS_IZAR
+        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # izar :957
         return s
     natt = p["block_atts"] or 2
     if v == "pqg":
-        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # pq :971: 2,038 at 1,894
-        att = OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(csize))         # pq :681; CommitteeBits 16 bits (:232)
+        s["vote"] = 8 + 8 + ATT_DATA_PHASE0 + sig                          # pq :973: 2,038 at 1,894
+        att = OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(csize))         # pq :683; CommitteeBits 16 bits (:234)
         s["aggregate"] = OFF + (8 + 2 * OFF + att + p["proof_agg"]) + sig  # pq-validator.md:108, :122
         att_block = OFF + OFF + ATT_DATA_PHASE0 + 2 + bits_bytes(round(votes))
-        body = VRF_PROOF + 32 + 6 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
-        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # pq :927, :696
+        body = vrf + 32 + 6 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
+        s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig            # pq :929, :698
         return s
     s["vote"] = 8 + 8 + ATT_DATA_DC + sig + 8                              # eip8453 :787: 1,999 at 1,894
-    s["head vote"] = 8 + HEADVOTE_DATA + sig + VRF_PROOF                   # eip8453 :872: 3,131 at 1,894
+    s["head vote"] = 8 + HEADVOTE_DATA + sig + vrf                         # eip8453 :872: 3,131 at 1,894
     # a block's FG attestation covers a slot's 256 committees; AttestationCommitteeBits are 2,048 bits (:274)
     att_block = OFF + OFF + ATT_DATA_DC + 256 + 8 + 8 + bits_bytes(round(votes))
     # head votes: an index and a VRF proof for each distinct voter (HeadVoteCredential :842, at most 2 x 512, :330)
     voters = distinct(512, p["n"])
-    head_votes = p["hv_aggs"] * (OFF + OFF + HEADVOTE_DATA) + voters * (8 + VRF_PROOF)
+    head_votes = p["hv_aggs"] * (OFF + OFF + HEADVOTE_DATA) + voters * (8 + vrf)
     # the proposer's declarations of the previous slot's votes, 41 B each (:597), one support bit each (:366);
     # one declaration a voter is assumed (the spec's note at :591 sizes 1,024 participants)
     declarations = voters * (8 + 32 + 1) + bits_bytes(round(voters))
-    body = (VRF_PROOF + 32 + 9 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
+    body = (vrf + 32 + 9 * OFF + natt * att_block + s["bid"] + EMPTY_REQUESTS_PQ + p["proof_block"]
             + head_votes + declarations)
     s["block"] = OFF + (8 + 8 + 32 + 32 + OFF + body) + sig                # eip8453 :652
     # the wire forms below are TODO in EIP-8453 (validator :79, p2p :528-551): pq's form is assumed
@@ -250,7 +301,7 @@ def sizes(v, p):
     s["merged proof"] = OFF + (8 + 2 * OFF + att + p["proof_block"]) + sig
     # an aggregate head vote is a HeadVote: the data and a credential for each voter (eip8453-validator.md:585,
     # get_aggregate_head_vote; beacon-chain :842, :862), assumed here to carry all the slot's voters
-    head_vote = OFF + HEADVOTE_DATA + voters * (8 + VRF_PROOF)
+    head_vote = OFF + HEADVOTE_DATA + voters * (8 + vrf)
     s["head vote aggregate"] = OFF + (8 + 2 * OFF + head_vote + p["proof_agg"]) + sig
     return s
 
@@ -282,9 +333,9 @@ def floors(v, p):
     elif v in ("pqg", "orbit"):
         if v == "pqg":
             full["aggregates"] = c * p["agg_per_committee"] * s["aggregate"]
-        # seats from the slot's committees (compute_ptc: pq-beacon-chain.md:1190, orbit-beacon-chain.md:1085), filled
+        # seats from the slot's committees (compute_ptc: pq-beacon-chain.md:1192, izar-beacon-chain.md:1400), filled
         # by a walk through the candidates in order that accepts each with probability balance / maximum balance
-        # (compute_balance_weighted_selection, shuffle_indices False: gloas-beacon-chain.md:1239, orbit :1041); a
+        # (compute_balance_weighted_selection, shuffle_indices False: gloas-beacon-chain.md:1239, izar :1317); a
         # validator repeats only after the walk has passed every candidate. At mainnet's count a wrap through
         # PQ-Gasper's 23,015 candidates is negligible (a pass accepts ~360 at 32 ETH); pq-orbit's 256 wrap when
         # balances are low (30.2 distinct voters at 32 ETH each), almost never with a core at 2,048 ETH or more
@@ -312,7 +363,7 @@ def floors(v, p):
     sup = dict(full)
     sup["columns"] = 128 * col
     out["supernode"] = sup
-    if v == "orbit":                                     # no aggregators (orbit-validator.md:695), no sync committee
+    if v == "orbit":                                     # no aggregators (izar-validator.md:772), no sync committee
         return out
     # an aggregator also takes its committee's subnet, unless it keeps that one already; that subnet carries
     # votes / min(c, nsub) this slot (one committee when c <= nsub, c / nsub committees otherwise)
@@ -375,60 +426,55 @@ def size_table(p):
     return "\n".join(lines)
 
 
-TX_SCENARIOS = [("ECDSA, as today", dict(tx_mode="ecdsa")),
-                ("Falcon-512 in each transaction: 666 B signature, 897 B key", dict(tx_mode="inline", tx_sig=666, tx_key=897)),
-                ("hash-based in each transaction: 2,000 B signature, 32 B key", dict(tx_mode="inline", tx_sig=2000, tx_key=32)),
-                ("hash-based in each transaction: 3,000 B signature, 32 B key", dict(tx_mode="inline", tx_sig=3000, tx_key=32)),
-                ("ML-DSA-44 in each transaction: 2,420 B signature, 1,312 B key", dict(tx_mode="inline", tx_sig=2420, tx_key=1312)),
-                ("hash-based in each transaction: 7,740 B signature, 32 B key", dict(tx_mode="inline", tx_sig=7740, tx_key=32)),
-                ("Falcon-512 in each transaction, the key kept in state: 666 B signature", dict(tx_mode="inline", tx_sig=666, tx_key=0)),
-                ("ML-DSA-44 in each transaction, the key kept in state: 2,420 B signature", dict(tx_mode="inline", tx_sig=2420, tx_key=0)),
-                ("EIP-8288: 96 B a transaction and one block STARK", dict(tx_mode="eip8288"))]
-
-
-FLOOR_GAS_PER_BYTE = 64    # EIP-7976's calldata floor, TOTAL_COST_FLOOR_PER_TOKEN 16 x 4 (eip-7976 at ethereum/EIPs
-                           # 7620737a0a, lines 35, 41), which EIP-8141 applies to every byte of a frame transaction
-                           # (eip-8141 at 7620737a0a, lines 37, 65); pins under wt/spec-watch/notes/references/
-                           # pq-tx-signature-pricing-2026-12-11/
-TX_BASE_COST = 12_000      # EIP-2780 (eip-2780 at 7620737a0a, line 40)
+FLOOR_GAS_PER_BYTE = 64    # EIP-7976's calldata floor, TOTAL_COST_FLOOR_PER_TOKEN 16 x 4 (eip-7976 at 1465ee1f10,
+                           # lines 35, 41), which EIP-8141 applies to every byte of a frame (eip-8141 at 1465ee1f10,
+                           # lines 71, 574-579); Glamsterdam schedules EIP-7976 (eip-7773 at 1465ee1f10, line 34)
+STANDARD_GAS_PER_BYTE = 16  # the standard side's price of a non-zero byte: 4 tokens of STANDARD_TOKEN_COST 4
+                            # (eip-7976 :35-41; a proof frame's proof is priced as all non-zero, eip-8141 :549-553)
+TX_BASE_COST = 12_000      # EIP-2780 (eip-2780 at 1465ee1f10, line 40), scheduled for Glamsterdam (eip-7773 :24)
+FRAME_TX_INTRINSIC_COST = 9_000   # a frame transaction's base in its floor (eip-8141 at 1465ee1f10, :37, :581); every
+                                  # post-quantum mode here is a frame transaction (EIP-8288 requires EIP-8141)
+MEDIAN_GAS = 28.9e6        # mainnet's median gas used, 2026-09-10..16 at 60M, the sample of payload and tx_count
+                           # (notes/references/mainnet-payload-sizes-2026-09.md, line 20)
+ECDSA_VERIFY_GAS = 3_000   # SECP256K1_VERIFIER's verification gas (eip-8141 :280)
+LEANSPHINCS = dict(sig=6772, key=40, rate=48, verify=23_500)   # EIP-8141's LEANSPHINCS_VERIFIER (:281): a 40 B
+                           # key, a 6,772 B signature, 23,500 gas; its proof's floor is PROOF_FLOOR_GAS_PER_BYTE 48
 LEANSTARK_VERIFICATION_GAS = 30_000   # EIP-8288 at 7188434ff8 (refs/eip-8288-7188434ff8.md:42, :430-436): added to a
                                       # transaction's intrinsic and floor gas for each dependency triple
 
-
-def floor_gas(p, sig=None, key=0):
-    """An estimate of the least gas the transactions take under the drafts' floor: 64 gas for every byte of the
-    transactions (the floor charges calldata, EIP-7976, and frame bytes, EIP-8141; charging the whole transaction
-    overstates it by the ~110 B of other fields each), plus each one's base cost. Under EIP-8288 at 7188434ff8, the
-    version the note reads, each transaction's one dependency triple adds LEANSTARK_VERIFICATION_GAS. sig/key price the
-    transactions as if they carried that signature and key inline: EIP-8288's open update (PR #12787 at a57434695a,
-    lines 223-225) keeps a stripped leanSPHINCS proof's floor."""
-    n = p["tx_count"] * p["gas_scale"]
-    raw = (p["payload"] - KIB) * p["gas_scale"]
-    if sig is not None:
-        return FLOOR_GAS_PER_BYTE * (raw + n * (sig + key - 65)) + n * TX_BASE_COST
-    if p["tx_mode"] == "inline":
-        return FLOOR_GAS_PER_BYTE * (raw + n * (p["tx_sig"] + p["tx_key"] - 65)) + n * TX_BASE_COST
-    if p["tx_mode"] == "eip8288":
-        return (FLOOR_GAS_PER_BYTE * (raw + n * (96 - 65)) + n * (TX_BASE_COST + LEANSTARK_VERIFICATION_GAS))
-    return FLOOR_GAS_PER_BYTE * raw + n * TX_BASE_COST
+TX_SCENARIOS = [
+    ("ECDSA, as today", dict(tx_mode="ecdsa")),
+    ("Falcon-512, the key kept in state: 666 B signature", dict(tx_mode="inline", tx_sig=666, tx_key=0)),
+    ("Falcon-512, 666 B signature and 897 B key", dict(tx_mode="inline", tx_sig=666, tx_key=897)),
+    ("ML-DSA-44, the key kept in state: 2,420 B signature", dict(tx_mode="inline", tx_sig=2420, tx_key=0)),
+    ("ML-DSA-44, 2,420 B signature and 1,312 B key", dict(tx_mode="inline", tx_sig=2420, tx_key=1312)),
+    ("leanSPHINCS as EIP-8141 has it: 6,772 B signature at 48 gas a byte, 40 B key",
+     dict(tx_mode="inline", tx_sig=LEANSPHINCS["sig"], tx_key=LEANSPHINCS["key"], tx_rate=LEANSPHINCS["rate"],
+          tx_verify=LEANSPHINCS["verify"])),
+    ("EIP-8288 as read: 96 B a transaction, one recursive STARK", dict(tx_mode="eip8288")),
+    ("EIP-8288 with its open update: the stripped signature keeps its floor", dict(tx_mode="eip8288-12787")),
+]
 
 
 def tx_table(p):
-    """A node's floor (8 columns) under each design and each way of signing transactions, with the gas the
-    transactions take at least by the calldata floor."""
+    """For each way of signing transactions, at the PQ payload's gas: the gas a transaction pays, the transactions
+    a block holds, the envelope and a node's floor (8 columns) under each design."""
     designs = [("PQ-Gasper", "pqg", {}), ("EIP-8453", "pqdc", {"dc_aggs": "none"}), ("pq-orbit", "orbit", {})]
-    lines = ["| transactions | payload envelope | " + " | ".join(d[0] for d in designs) + " | floor gas (M) |",
-             "|---|---:|" + "---:|" * len(designs) + "---:|"]
+    lines = ["| transactions | gas a transaction (k) | transactions a block | their bytes (MB) | payload envelope | "
+             + " | ".join(d[0] for d in designs) + " |",
+             "|---|---:|---:|---:|---:|" + "---:|" * len(designs)]
     for name, over in TX_SCENARIOS:
         q = dict(p, **over)
+        n, tb, _ = tx_block(q)
+        g = tx_shape(q)[1]
         env = sizes("pqg", q)["payload envelope"]
         row = [f"{total(floors(v, dict(q, **o))['node']) / MB:.2f}" for _, v, o in designs]
-        if q["tx_mode"] == "eip8288":
-            gas = (f"{floor_gas(q) / 1e6:.1f} (7188434ff8); {floor_gas(q, 7740, 32) / 1e6:.1f} (PR #12787, 7,740 B "
-                   "leanSPHINCS kept at its floor)")
-        else:
-            gas = f"{floor_gas(q) / 1e6:.1f}"
-        lines.append(f"| {name} | {env / MB:.3f} | " + " | ".join(row) + f" | {gas} |")
+        lines.append(f"| {name} | {g / 1e3:.0f} | {n:,.0f} | {tb / MB:.2f} | {env / MB:.2f} | " + " | ".join(row) + " |")
+    full = dict(p, gas_scale=200 / MEDIAN_GAS * 1e6)
+    lines.append("")
+    lines.append(f"At the 200M limit itself (gas_scale {full['gas_scale']:.2f}): " + "; ".join(
+        f"{name.split(':')[0]}: {tx_block(dict(full, **over))[0]:,.0f} transactions, "
+        f"{tx_block(dict(full, **over))[1] / MB:.2f} MB" for name, over in TX_SCENARIOS))
     return "\n".join(lines)
 
 
@@ -456,7 +502,7 @@ def main():
     numeric = [k for k, v in DEFAULTS.items() if not isinstance(v, str)]
     for k in numeric:
         ap.add_argument("--" + k.replace("_", "-"), type=type(DEFAULTS[k]), default=DEFAULTS[k])
-    ap.add_argument("--tx-mode", choices=["ecdsa", "inline", "eip8288"], default=DEFAULTS["tx_mode"])
+    ap.add_argument("--tx-mode", choices=["ecdsa", "inline", "eip8288", "eip8288-12787"], default=DEFAULTS["tx_mode"])
     a = ap.parse_args()
     p = dict(DEFAULTS, **{k: getattr(a, k) for k in numeric}, tx_mode=a.tx_mode)
     points = [p] + ([dict(p, **{a.param: type(DEFAULTS[a.param])(x)}) for x in a.values.split(",")]
