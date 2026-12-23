@@ -44,6 +44,49 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot-5` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 22 December 2026: the specifications of 15-18 December, the payload at 200M gas and the transactions' signatures, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-22 |
 | `fullslot-pq-slot-8` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the logs and readers of its update 9, behind Tables 7a, 16, 16a, 17, 17a and 17b, [`fullslot/pq-slot-8/`](fullslot/pq-slot-8/), 2026-12-22 |
 | `pq-slot-code` | [Efficient networking for a post-quantum slot](https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514) and [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the code of the 17 test binaries whose cells they read, 2026-12-22 |
+| `pre-distribution` | Rebuilding Ethereum blocks and payloads from data the network already holds, a note on notes.ethereum.org, and its ethresear.ch post, their mempool queries, data and figures, [`pre-distribution/`](pre-distribution/), 2026-12-23 |
+
+## `pre-distribution`
+
+The mempool measurement and the figures of *Rebuilding Ethereum blocks and payloads from data the network already
+holds*, a note on notes.ethereum.org, and of its post on ethresear.ch. The note asks which parts of a block or payload
+the network already holds before the block is released, and what a producer would gain by sending references to those
+parts instead of the bytes. Its measurement compares three hours of canonical mainnet payloads (3 December 2026 16:00,
+6 December 22:00 and 8 December 10:00 UTC) with the transactions ethPandaOps' Xatu mempool sentries reported before
+each payload's slot. [`pre-distribution/`](pre-distribution/) holds:
+
+- `xatu/`, the ClickHouse queries and `run.sh`, which reruns them for one hour with ethPandaOps' `panda` CLI and read
+  access to Xatu; `xatu/out/<hour>/`, their outputs as JSON (counts, bytes and gas per payload, per transaction type and
+  per collector, with no transaction hashes or contents), which suffice to reproduce every number offline; and the
+  scripts that summarise them (`analyse.py`, `union_by_type.py`, `tails_by_country.py`).
+- `check_numbers.py`, which recomputes the hourly shares and the median savings the texts quote:
+  `python3 -I pre-distribution/check_numbers.py pre-distribution/xatu/out`.
+- `figures/`, the note's three figures in light and dark (Figures 1 and 3 are schematic), and `pd_figs.py` with
+  `render.sh`, which first recomputes the texts' mempool numbers from `xatu/out/` and stops if one differs
+  (`bash pre-distribution/figures/render.sh`; Python 3 and `uv` for matplotlib 3.11.2).
+
+Data: [ethPandaOps Xatu](https://github.com/ethpandaops/xatu).
+
+The tag pins no new code. The submodules stay as at `pq-slot-code`.
+
+**Cite as.** Csaba Kiraly, "Rebuilding Ethereum blocks and payloads from data the network already holds",
+notes.ethereum.org, December 2026. Data and code: <https://github.com/cskiraly/eth-networking-studies>, tag
+`pre-distribution`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026rebuildingblocks,
+  author       = {Kiraly, Csaba},
+  title        = {Rebuilding {Ethereum} blocks and payloads from data the network already holds},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag pre-distribution}
+}
+```
+
+</details>
 
 ## `pq-slot-code`
 

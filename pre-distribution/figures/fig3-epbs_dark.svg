@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="690.807194pt" height="243.28413pt" viewBox="0 0 690.807194 243.28413" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M -0 243.28413 
+L 690.807194 243.28413 
+L 690.807194 0 
+L -0 0 
+z
+" style="fill: #191919"/>
+  </g>
+  <g id="axes_1">
+   <g id="LineCollection_1">
+    <path d="M 128.25029 46.78075 
+L 670.061903 46.78075 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #2e2e2e; stroke-width: 0.8"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 128.25029 89.484534 
+L 670.061903 89.484534 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #2e2e2e; stroke-width: 0.8"/>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 128.25029 132.188318 
+L 670.061903 132.188318 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #2e2e2e; stroke-width: 0.8"/>
+   </g>
+   <g id="LineCollection_4">
+    <path d="M 128.25029 154.663993 
+L 128.25029 27.901183 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #9c9c9c"/>
+   </g>
+   <g id="LineCollection_5">
+    <path d="M 286.278677 154.663993 
+L 286.278677 27.901183 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke-dasharray: 3,2; stroke-dashoffset: 0; stroke: #efefef"/>
+   </g>
+   <g id="LineCollection_6">
+    <path d="M 399.156097 154.663993 
+L 399.156097 27.901183 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #9c9c9c"/>
+   </g>
+   <g id="LineCollection_7">
+    <path d="M 534.609 154.663993 
+L 534.609 27.901183 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #9c9c9c"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 137.280484 54.871993 
+L 283.569619 54.871993 
+L 283.569619 38.689507 
+L 137.280484 38.689507 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 286.278677 54.871993 
+L 299.823968 54.871993 
+L 299.823968 38.689507 
+L 286.278677 38.689507 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #efefef"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 302.533026 54.871993 
+L 331.429645 54.871993 
+L 331.429645 38.689507 
+L 302.533026 38.689507 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #00a888"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 286.278677 97.575777 
+L 347.232484 97.575777 
+L 347.232484 81.393291 
+L 286.278677 81.393291 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #e76624"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 349.941542 97.575777 
+L 387.868355 97.575777 
+L 387.868355 81.393291 
+L 349.941542 81.393291 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #d28e05"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 137.280484 140.279561 
+L 283.569619 140.279561 
+L 283.569619 124.097075 
+L 137.280484 124.097075 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #338ced"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 286.278677 140.279561 
+L 299.823968 140.279561 
+L 299.823968 124.097075 
+L 286.278677 124.097075 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #efefef"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 302.533026 140.279561 
+L 313.369258 140.279561 
+L 313.369258 124.097075 
+L 302.533026 124.097075 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #00a888"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 316.078316 140.279561 
+L 365.292871 140.279561 
+L 365.292871 124.097075 
+L 316.078316 124.097075 
+z
+" clip-path="url(#p595a0510a7)" style="fill: #d28e05"/>
+   </g>
+   <g id="LineCollection_8">
+    <path d="M 128.25029 170.396966 
+L 670.061903 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="LineCollection_9">
+    <path d="M 128.25029 172.644534 
+L 128.25029 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="LineCollection_10">
+    <path d="M 263.703194 172.644534 
+L 263.703194 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="LineCollection_11">
+    <path d="M 399.156097 172.644534 
+L 399.156097 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="LineCollection_12">
+    <path d="M 534.609 172.644534 
+L 534.609 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="LineCollection_13">
+    <path d="M 670.061903 172.644534 
+L 670.061903 170.396966 
+" clip-path="url(#p595a0510a7)" style="fill: none; stroke: #4a4a4a; stroke-width: 0.9"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(7.2 44.058406)">Whole encrypted envelope</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(73.15375 53.659969)">(EIP-8513)</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(52.47375 86.761878)">Plaintext recipe</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(63.635 96.364065)">at the reveal</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(44.19875 129.465662)">Encrypted recipe,</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(69.6125 139.067849)">pre-seeded</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="210.425052" y="48.677324" transform="rotate(-0 210.425052 48.677324)">ciphertext chunks, repaired early</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.3px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #ffffff" x="210.425052" y="134.084892" transform="rotate(-0 210.425052 134.084892)">encrypted recipe + unseen transactions</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(101.806931 13.649561)">block with the</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(105.425095 22.651611)">selected bid</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #efefef" x="286.278677" y="23.402344" transform="rotate(-0 286.278677 23.402344)">builder's reveal</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(349.11762 13.650146)">PTC: envelope seen before</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(360.382855 22.651611)">(PAYLOAD_DUE_BPS)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(492.183023 13.650146)">PTC votes at the latest</text>
+    <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; fill: #efefef" transform="translate(468.993961 22.651611)">(PAYLOAD_ATTESTATION_DUE_BPS)</text>
+   </g>
+   <g id="patch_11">
+    <path d="M 239.61652 154.663993 
+Q 286.277972 154.663993 332.939424 154.663993 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 243.21652 156.463993 
+L 239.61652 154.663993 
+L 243.21652 152.863993 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 329.339424 152.863993 
+L 332.939424 154.663993 
+L 329.339424 156.463993 
+" style="fill: none; stroke: #9c9c9c; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.2px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #9c9c9c" x="232.097516" y="156.534587" transform="rotate(-0 232.097516 156.534587)">the reveal can move</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="128.25029" y="182.761935" transform="rotate(-0 128.25029 182.761935)">0 s</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="263.703194" y="182.761935" transform="rotate(-0 263.703194 182.761935)">3 s</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="399.156097" y="182.761935" transform="rotate(-0 399.156097 182.761935)">6 s</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="534.609" y="182.761935" transform="rotate(-0 534.609 182.761935)">9 s</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="670.061903" y="182.761935" transform="rotate(-0 670.061903 182.761935)">12 s</text>
+   </g>
+  </g>
+  <g id="text_16">
+   <text style="font-size: 7.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #9c9c9c" x="351.831194" y="234.282372" transform="rotate(-0 351.831194 234.282372)">Schematic, in seconds of a 12 s slot. The selected bid commits to the payload in all three forms; the reveal and the bars are not measured times.</text>
+  </g>
+  <g id="legend_1">
+   <g id="patch_12">
+    <path d="M 69.415787 214.276591 
+L 80.055787 214.276591 
+L 80.055787 208.956591 
+L 69.415787 208.956591 
+z
+" style="fill: #338ced; stroke: #338ced; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #efefef" x="86.135787" y="214.276591" transform="rotate(-0 86.135787 214.276591)">ciphertext before the reveal</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 203.263662 214.276591 
+L 213.903662 214.276591 
+L 213.903662 208.956591 
+L 203.263662 208.956591 
+z
+" style="fill: #efefef; stroke: #efefef; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #efefef" x="219.983662" y="214.276591" transform="rotate(-0 219.983662 214.276591)">key</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 243.928412 214.276591 
+L 254.568412 214.276591 
+L 254.568412 208.956591 
+L 243.928412 208.956591 
+z
+" style="fill: #e76624; stroke: #e76624; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #efefef" x="260.648412" y="214.276591" transform="rotate(-0 260.648412 214.276591)">recipe and bytes no pool holds</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 388.0921 214.276591 
+L 398.7321 214.276591 
+L 398.7321 208.956591 
+L 388.0921 208.956591 
+z
+" style="fill: #00a888; stroke: #00a888; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #efefef" x="404.8121" y="214.276591" transform="rotate(-0 404.8121 214.276591)">decrypt and check</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 485.939725 214.276591 
+L 496.579725 214.276591 
+L 496.579725 208.956591 
+L 485.939725 208.956591 
+z
+" style="fill: #d28e05; stroke: #d28e05; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #efefef" x="502.659725" y="214.276591" transform="rotate(-0 502.659725 214.276591)">lookup and repair of missing items</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p595a0510a7">
+   <rect x="123.735194" y="17.562372" width="559.872" height="166.32"/>
+  </clipPath>
+ </defs>
+</svg>
