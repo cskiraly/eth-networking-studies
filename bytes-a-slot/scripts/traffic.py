@@ -27,6 +27,7 @@ attestations a block).
 
 Run:   python3 -I traffic.py table [--n N] [--sigma S] ...    Markdown tables, MB (10^6 B) a slot
        python3 -I traffic.py sizes [...]                       each message's size, bytes
+       python3 -I traffic.py worst                             pq-orbit's largest block and payload
        python3 -I traffic.py sweep PARAM v1,v2,... [...]       totals for each value of one parameter
 No dependencies beyond the standard library.
 """
@@ -478,6 +479,63 @@ def tx_table(p):
     return "\n".join(lines)
 
 
+# --- the largest payload Glamsterdam's gas rules allow (derived here; no EIP states it) -----------------------
+TX_BASE_COST = 12_000            # EIP-2780, inside a transaction's floor too
+TX_MAX_GAS_LIMIT = 1 << 24       # a transaction's execution cap (EIP-8037 at 7620737a0a, :77-78)
+TX_OTHER_BYTES = 110             # a transaction's bytes besides its calldata; an estimate
+COLD_READ_GAS = 2_100 + 25       # a cold storage read (EIP-8038's COLD_STORAGE_ACCESS) and about 25 gas of loop
+COLD_ACCOUNT_GAS = 3_000         # the call to the contract that reads (EIP-8038)
+KEY_BYTES = 33                   # a storage key in the access list: 32 B and its RLP prefix (EIP-7928)
+CPSB, ACCOUNT_STATE_BYTES, MAX_CODE = 1_530, 120, 24_576    # EIP-8037's state gas a byte; its bytes a new account
+
+
+def worst_payload(gas, zeros=False):
+    """{part: bytes} of the largest payload a block of `gas` can hold with ordinary transactions. Every transaction
+    is full of non-zero calldata and pays the floor, 64 gas a byte, of which 16 are its standard cost. The other 48
+    let it run code at no further charge, and it spends them on cold storage reads, whose keys the block access list
+    carries. zeros: calldata of zero bytes, whose standard cost is 4 gas, frees 60 a byte for reads; that payload is
+    larger in SSZ bytes, but its calldata compresses away. EIP-7981 closes the same route through access lists. EIP-8037's separate state budget, as large again, deploys code, which the list carries too."""
+    n = -(-gas // TX_MAX_GAS_LIMIT)
+    calldata = (gas - n * TX_BASE_COST) / FLOOR_GAS_PER_BYTE
+    left = (FLOOR_GAS_PER_BYTE - (4 if zeros else STANDARD_GAS_PER_BYTE)) * calldata - n * COLD_ACCOUNT_GAS
+    code = gas / CPSB
+    code -= ACCOUNT_STATE_BYTES * math.ceil(code / (MAX_CODE + ACCOUNT_STATE_BYTES))
+    return {"transactions": calldata + n * TX_OTHER_BYTES, "storage keys": left // COLD_READ_GAS * KEY_BYTES,
+            "code": code}
+
+
+def worst_params(p, gas=200_000_000):
+    """p with the largest payload of worst_payload(gas) in place of the median block's."""
+    w = worst_payload(gas)
+    s = p["gas_scale"]                       # payload and bal are given at 60M and scaled by gas_scale
+    return dict(p, tx_mode="ecdsa", payload=w["transactions"] / s + KIB, bal=(w["storage keys"] + w["code"]) / s)
+
+
+# (label, the largest payload?, signatures in the block)
+WORST_CASES = [("a usual slot", False, 256), ("the largest block", False, MAX_ATTESTATION_SIGNATURES_PER_BLOCK),
+               ("the largest payload", True, 256), ("both", True, MAX_ATTESTATION_SIGNATURES_PER_BLOCK)]
+
+
+def worst_table(p):
+    lines = ["| pq-orbit, MB | block | payload envelope | node, 8 columns |", "|---|---:|---:|---:|"]
+    for name, big, sigs in WORST_CASES:
+        q = dict(worst_params(p) if big else p, block_sigs=sigs)
+        s = sizes("orbit", q)
+        lines.append(f"| {name} | {s['block'] / MB:.2f} | {s['payload envelope'] / MB:.2f} | "
+                     f"{total(floors('orbit', q)['node']) / MB:.2f} |")
+    lines.append("")
+    for gas in (60_000_000, 200_000_000):
+        w = worst_payload(gas)
+        lines.append(f"The largest payload at {gas // 10**6}M gas: " + ", ".join(
+            f"{k} {v:,.0f} B" for k, v in w.items()) + f"; in all {sum(w.values()):,.0f} B")
+    lines.append(f"With zero bytes as calldata, 200M gas: {sum(worst_payload(200_000_000, True).values()):,.0f} B")
+    q = worst_params(p)
+    lines.append("A node's floor with the largest payload at 200M gas: " + ", ".join(
+        f"{n} {total(floors(v, dict(q, **o))['node']) / MB:.2f} MB" for n, v, o in
+        (("PQ-Gasper", "pqg", {}), ("EIP-8453", "pqdc", {"dc_aggs": "none"}), ("pq-orbit", "orbit", {}))))
+    return "\n".join(lines)
+
+
 def sweep(p, param, values):
     cols = "custody" if param == "custody" else p["custody"]     # a custody sweep's rows give the count
     lines = [f"| {param} | variant | node, {cols} columns | aggregator ({cols} columns) | supernode, 128 columns |",
@@ -495,7 +553,7 @@ def sweep(p, param, values):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["table", "sizes", "sweep", "txtable"])
+    ap.add_argument("cmd", choices=["table", "sizes", "sweep", "txtable", "worst"])
     ap.add_argument("param", nargs="?")
     ap.add_argument("values", nargs="?")
     # dc_aggs is set by each PQ-DC row of VARIANTS, so it is neither an option nor a sweep parameter
@@ -518,6 +576,8 @@ def main():
         print(size_table(p))
     elif a.cmd == "txtable":
         print(tx_table(p))
+    elif a.cmd == "worst":
+        print(worst_table(p))
     else:
         if a.param not in numeric:
             ap.error(f"sweep takes one of: {', '.join(numeric)}")

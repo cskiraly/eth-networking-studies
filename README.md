@@ -45,6 +45,39 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `fullslot-pq-slot-8` | [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the logs and readers of its update 9, behind Tables 7a, 16, 16a, 17, 17a and 17b, [`fullslot/pq-slot-8/`](fullslot/pq-slot-8/), 2026-12-22 |
 | `pq-slot-code` | [Efficient networking for a post-quantum slot](https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514) and [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the code of the 17 test binaries whose cells they read, 2026-12-22 |
 | `pre-distribution` | Rebuilding Ethereum blocks and payloads from data the network already holds, a note on notes.ethereum.org, and its ethresear.ch post, their mempool queries, data and figures, [`pre-distribution/`](pre-distribution/), 2026-12-23 |
+| `bytes-a-slot-6` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 23 December 2026, which adds pq-orbit's largest block and the largest payload, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-23 |
+
+## `bytes-a-slot-6`
+
+The figures and scripts of
+[*What a node must receive in a post-quantum slot*](https://notes.ethereum.org/@cskiraly/pq-slot-bytes) as updated on
+23 December 2026, which the note links at this tag. Since `bytes-a-slot-5`, `python3 traffic.py worst` gives pq-orbit's
+floor with its largest block (1,024 signatures, 2.33 MB), with the largest payload that compression cannot shrink at
+200M gas (about 5.6 MB, derived from the gas rules scheduled for Glamsterdam), and with both (9.0 MB for a node with 8
+columns). `plot_traffic.py` draws the new figure, `fig_worst_case.png`; its right panel copies its counts from Tables 17a
+and 17b of [*Gossipsub and SEACAST over a full post-quantum
+slot*](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast). The other two figures and every earlier number are
+unchanged.
+
+**Cite as.** Csaba Kiraly, "What a node must receive in a post-quantum slot", notes.ethereum.org, 8 December 2026,
+updated 23 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-bytes>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot-6`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026bytesaslot,
+  author       = {Kiraly, Csaba},
+  title        = {What a node must receive in a post-quantum slot},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
+  note         = {Posted 2026-12-08, updated 2026-12-23. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot-6}
+}
+```
+
+</details>
 
 ## `pre-distribution`
 
@@ -238,26 +271,6 @@ payload-timeliness seats count as 32 voters under every post-quantum design. The
 `plot_traffic.py` and `crosscheck.py` run as before.
 
 The tag pins no new code. The submodules stay as at `seacast-u3`; the note uses none of them.
-
-**Cite as.** Csaba Kiraly, "What a node must receive in a post-quantum slot", notes.ethereum.org, 8 December 2026,
-updated 22 December 2026, <https://notes.ethereum.org/@cskiraly/pq-slot-bytes>. Data and code:
-<https://github.com/cskiraly/eth-networking-studies>, tag `bytes-a-slot-5`.
-
-<details><summary>BibTeX</summary>
-
-```bibtex
-@misc{kiraly2026bytesaslot,
-  author       = {Kiraly, Csaba},
-  title        = {What a node must receive in a post-quantum slot},
-  howpublished = {notes.ethereum.org},
-  year         = {2026},
-  month        = dec,
-  url          = {https://notes.ethereum.org/@cskiraly/pq-slot-bytes},
-  note         = {Posted 2026-12-08, updated 2026-12-22. Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag bytes-a-slot-5}
-}
-```
-
-</details>
 
 ## `bytes-a-slot-4`
 

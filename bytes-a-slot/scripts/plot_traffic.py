@@ -1,8 +1,10 @@
-"""plot_traffic.py OUTDIR [--weave]: the report's two figures, from traffic.py's equations.
+"""plot_traffic.py OUTDIR [--weave]: the report's three figures, from traffic.py's equations.
 
 fig1_floor_by_type.png  a node's floor (8 columns) by type, one bar per variant, at mainnet scale
 fig2_scaling.png        the same floor against the validator count (left) and the signature size (right), the
                         right panel shaded by the packets one PQ-Gasper vote needs on a 1,500-byte path
+fig_worst_case.png      pq-orbit's floor with its largest block and the largest payload (left), and the share of home
+                        nodes that got messages of growing size in time in published simulations (right; DELIVERED)
 
 --weave adds an EIP-8453 bar with Weave's merged proofs to Figure 1 (the report's Figure 1 has none). EIP-8453's
 curves are the scenario with no finality aggregates on a global topic; the report's caption says so.
@@ -136,11 +138,81 @@ def fig2(outdir):
     fig.savefig(os.path.join(outdir, "fig2_scaling.png"), facecolor=SURFACE)
 
 
+# Home nodes (50/25 Mbps, 100 of 1,000 nodes) that had the message by its cutoff: the lowest and highest count over
+# slots 2 to 4 and three seeds, in PQ-Orbit's slot with a 587,029 B block and a staking operator publishing. Copied
+# from Tables 17a (first two columns) and 17b (the rest) of "Gossipsub and SEACAST over a full post-quantum slot",
+# notes.ethereum.org/@cskiraly/pq-slot-over-seacast, as updated on 23 December 2026. Gossipsub-Plus is with the 12 s
+# drop. SEACAST delivered every node.
+ARMS = [("gossipsub", INK2, "s"), ("Gossipsub-Plus", SLOTS[3], "D"), ("SEACAST", SLOTS[5], "o")]
+DELIVERED = [("block\n0.59 MB\nby 3 s", [(7, 26), (100, 100), (100, 100)]),
+             ("payload\n1.05 MB\nby 6 s", [(0, 5), (100, 100), (100, 100)]),
+             ("payload\n1.68 MB\nby 6 s", [(0, 1), (91, 98), (100, 100)]),
+             ("payload\n5.58 MB\nby 6 s", [(0, 0), (0, 0), (100, 100)])]
+
+
+def fig_worst(outdir):
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 4.1), dpi=150, gridspec_kw={"width_ratios": [1.25, 1]})
+    fig.patch.set_facecolor(SURFACE)
+    style(a1)
+    a1.grid(axis="y", visible=False)
+    segs = [("transactions", SLOTS[0], None), ("block access list", SLOTS[0], "////"),
+            ("votes' signatures in the block", SLOTS[2], "////"), ("votes", SLOTS[2], None),
+            ("columns", SLOTS[1], None), ("other", SLOTS[6], None)]
+    names = {"a usual slot": "Usual slot", "the largest block": "Largest block\n(after missed slots)",
+             "the largest payload": "Largest payload\n(200M gas)", "both": "Both"}
+    for i, (name, big, sigs) in enumerate(t.WORST_CASES):
+        f = t.floors("orbit", dict(t.worst_params(t.DEFAULTS) if big else t.DEFAULTS, block_sigs=sigs))["node"]
+        parts = {"transactions": f["payload"], "block access list": f["block access list"],
+                 "votes' signatures in the block": f["vote signatures in the block"], "votes": f["votes"],
+                 "columns": f["columns"]}
+        parts["other"] = t.total(f) - sum(parts.values())
+        left, y = 0.0, len(t.WORST_CASES) - 1 - i
+        for seg, color, hatch in segs:
+            w = parts[seg] / MB
+            a1.barh(y, w, left=left, height=0.55, color=color, edgecolor=SURFACE, linewidth=1.5)
+            if hatch:
+                a1.barh(y, w, left=left, height=0.55, color="none", edgecolor=SURFACE, linewidth=0, hatch=hatch)
+            left += w
+        a1.text(left + 0.12, y, f"{left:.1f} MB", va="center", fontsize=9.5, color=INK, weight="bold", zorder=4,
+                bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.5))
+    ref = t.total(t.floors("pqg", t.DEFAULTS)["node"]) / MB
+    a1.axvline(ref, color=INK2, linewidth=1, linestyle=(0, (3, 3)))
+    a1.text(ref - 0.1, 3.42, f"PQ-Gasper's usual slot, {ref:.1f} MB", color=INK2, fontsize=8, ha="right", va="center")
+    a1.set_yticks(range(len(t.WORST_CASES)))
+    a1.set_yticklabels([names[c[0]] for c in reversed(t.WORST_CASES)], fontsize=9, color=INK)
+    a1.set_ylim(-0.5, 3.6)
+    a1.set_xlim(0, 10.3)
+    a1.set_xlabel("MB a slot, one copy of each message, a node with 8 columns", fontsize=9, color=INK2)
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=c, edgecolor=SURFACE, hatch=h) for _, c, h in segs]
+    a1.legend(handles, [s[0] for s in segs], ncol=3, frameon=False, fontsize=8, loc="lower center",
+              bbox_to_anchor=(0.42, 1.0), labelcolor=INK)
+    style(a2)
+    a2.grid(axis="x", visible=False)
+    for k, (arm, color, marker) in enumerate(ARMS):
+        for x, (_, got) in enumerate(DELIVERED):
+            lo, hi = got[k]
+            at = x + (k - 1) * 0.22
+            a2.plot([at, at], [lo, hi], color=color, linewidth=3, solid_capstyle="butt", clip_on=False)
+            a2.plot([at, at], [lo, hi], color=color, linestyle="none", marker=marker, markersize=7,
+                    markeredgecolor=SURFACE, markeredgewidth=1, clip_on=False, zorder=3)
+        a2.plot([], [], color=color, linestyle="none", marker=marker, markersize=7, label=arm)
+    a2.set_xticks(range(len(DELIVERED)))
+    a2.set_xticklabels([d[0] for d in DELIVERED], fontsize=8.5, color=INK)
+    a2.set_xlim(-0.5, len(DELIVERED) - 0.5)
+    a2.set_ylim(0, 100)
+    a2.set_ylabel("50/25 Mbps home nodes in time, of 100", fontsize=9, color=INK2)
+    a2.legend(ncol=3, frameon=False, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.48, 1.02), labelcolor=INK,
+              handletextpad=0.2)
+    fig.tight_layout()
+    fig.savefig(os.path.join(outdir, "fig_worst_case.png"), facecolor=SURFACE)
+
+
 def main():
     outdir = sys.argv[1]
     os.makedirs(outdir, exist_ok=True)
     fig1(outdir, "--weave" in sys.argv)
     fig2(outdir)
+    fig_worst(outdir)
 
 
 if __name__ == "__main__":
