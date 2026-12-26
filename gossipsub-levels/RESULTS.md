@@ -1,0 +1,890 @@
+# Gossipsub-Plus and Gossipsub-PushPull in simulation: setup and all results
+
+This document holds the setup, every table and the limits of the simulations behind two proposals to ethereum/network-specs. The note [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull) tells what follows from them, with figures. Read the note first, and come here to check a number or to look up a setting. [`tables.py`](tables.py) computes the tables from the logs in this folder.
+
+## Evidence for Gossipsub-Plus
+
+| What the specification or the note says | Where to check |
+|---|---|
+| What each variant does, the nodes, the situations and the measures | [The slot and the network](#the-slot-and-the-network) |
+| Less traffic and shorter times at home nodes in the post-quantum slot | [Gossipsub-Plus against plain gossipsub](#gossipsub-plus-against-plain-gossipsub) |
+| How many copies of a message a node receives | [Copies of a message](#copies-of-a-message) |
+| Nodes that nobody pushes to wait longer, silent peers, the large block after missed slots | [What it costs](#what-it-costs) |
+| The window `W`: 200 ms, 800 ms or measured | [The request window](#the-request-window), [with silent peers at today's sizes](#the-request-window-with-silent-peers-at-todays-sizes), [the measured window in the two other loads](#the-measured-window-in-the-two-other-loads) |
+| The publisher waits before it announces its own message | [Without the publisher's wait](#without-the-publishers-wait) |
+| One router can follow the rules alone | [When only some nodes follow Gossipsub-Plus](#when-only-some-nodes-follow-gossipsub-plus) |
+| Many large votes, and today's message sizes | [Other loads](#other-loads) |
+| Where the simulated router differs from the specification | [Limits](#limits) |
+
+## Evidence for Gossipsub-PushPull
+
+| What the specification or the note says | Where to check |
+|---|---|
+| Less traffic at home nodes, by kind of message | [Gossipsub-PushPull against Gossipsub-Plus](#gossipsub-pushpull-against-gossipsub-plus), [Copies of a message](#copies-of-a-message) |
+| Push-pull for every message or for the two large ones only, and what the faster nodes lose | [Which messages to pull](#which-messages-to-pull), [When half of the nodes have a message](#when-half-of-the-nodes-have-a-message), [Who requests, and how often](#who-requests-and-how-often) |
+| More votes for an older block when a home node proposes | [When a home node proposes](#when-a-home-node-proposes) |
+| The limit on announcements | [The announcement limit](#the-announcement-limit) |
+| Push to one, two or four peers (`R`) | [How many peers to push to](#how-many-peers-to-push-to) |
+| Which peer to ask next | [Whom to ask next](#whom-to-ask-next) |
+| Many large votes, today's message sizes, and `IDONTWANT` for small messages | [Other loads](#other-loads), [Push-pull for every message in these loads](#push-pull-for-every-message-in-these-loads) |
+| Silent peers | [What it costs](#what-it-costs), [Which messages to pull](#which-messages-to-pull) |
+| Peer scores: no run has them | [Limits](#limits) |
+
+## Summary
+
+<!-- table summary -->
+| Home nodes | Nobody cut off: received, MB | Nobody cut off: block p99, s | Nobody cut off: payload p99, s | Typical: received, MB | Typical: block p99, s | Typical: payload p99, s |
+|---|---|---|---|---|---|---|
+| Plain gossipsub | 74.7 | 6.57 | 10.46 | 74.6 | 6.55 | 10.51 |
+| Gossipsub-Plus | 26.1 | 2.79 | 3.66 | 25.0 | 2.73 | 3.65 |
+| PushPull for every message | 4.7 | 2.34 | 2.55 | 4.8 | 2.42 | 2.71 |
+<!-- end summary -->
+
+Two specifications, both proposed to ethereum/network-specs, change how gossipsub routers forward messages: Gossipsub-Plus in [pull request 345](https://github.com/ethereum/network-specs/pull/345) and Gossipsub-PushPull in [pull request 346](https://github.com/ethereum/network-specs/pull/346). We simulated them on one slot of a post-quantum Ethereum with 1,000 nodes, and all nodes of a network follow the same rules. The table shows the home nodes, with 50 Mbps down and 25 Mbps up, when a node with 10 Gbps proposes the block. In the typical network, one node in ten is cut off from pushes, and the table leaves those out. *Received* is what the median node receives in a slot. *Block p99* is the time by which 99 % of the nodes have the block, from the start of the slot. *Payload p99* counts from the payload's release. Each figure is the mean of six runs.
+
+- **Gossipsub-Plus** changes how a router requests messages and when it sends its gossip. A router can adopt it alone. In the typical network, a home node receives a third of the bytes that it receives with plain gossipsub. The block's p99 falls by 3.8 s and the payload's by 6.9 s.
+- **Gossipsub-PushPull** builds on it. A router that forwards a message usually pushes it to two mesh peers, to fewer when it knows that others have it, and announces it to the rest. If a peer may ignore the announcement, it pushes instead. A network switches it on for all its nodes. For every message of this slot, it brings the bytes down to about a sixteenth of plain gossipsub's, and both p99 times of the home nodes fall again.
+- **The price** of push-pull is time at the faster nodes. With push-pull for every message, 99 % of the VPS nodes (500 Mbps) that receive pushes have the block at 2.04 s in place of 0.70 s, and the payload at 2.26 s in place of 1.04 s. Both levels also cost time at nodes that receive neither pushes nor immediate announcements. For those with 500 Mbps links, the block's p99 is 2.3 to 2.6 s in place of 1.1 s. When a home node proposes, more voters don't have the block in time and vote for an older one. Of the slot's 256 votes, home nodes then have 93.7 % for its block by 5 s with push-pull for every message, and 98.6 % with Gossipsub-Plus. With plain gossipsub it is 1.1 %, on other seeds: 41 % of the votes are for that block, but most of them reach home nodes later, because plain gossipsub fills their downlinks.
+- **At today's message sizes,** with a home node as the proposer, Gossipsub-Plus saves a fifth of the bytes that the median home node receives. Nodes of all kinds that receive pushes have the messages about as soon as before. Push-pull for every message halves the rest, but the block's p99 over these nodes is then 0.25 s and the payload's 0.51 s later than with Gossipsub-Plus.
+
+To cite these results, cite the note: its "Cite as" line names the tag of the data and the code.
+
+## The slot and the network
+
+We simulate one slot of a post-quantum Ethereum, as the PQ-Orbit proposal ([EIP-8558](https://eips.ethereum.org/EIPS/eip-8558)) describes it. Few validators vote in each slot, and their signatures are large.
+
+| Message | Count per slot | Size | Sent |
+|---|---|---|---|
+| Block, with the signatures of 256 votes | 1 | 587,029 B | at 0 s |
+| Payload | 1 | 1,048,576 B | at 1 s |
+| Data columns, one per topic | 128 | 44,072 B | at 1 s |
+| Votes | 256 | 2,408 B | when the voter has the block, at 3 s at the latest |
+| Payload votes | 32 | 2,314 B | at 9 s |
+
+A node holds a vote back until it has the block that the vote is for, as the proposal asks. A voter that doesn't have the slot's block at 3 s votes for an older one. Home nodes subscribe to eight of the columns.
+
+**Nodes.** The network has 1,000 nodes, and each is connected to 100 others:
+
+| Nodes | Download / upload |
+|---|---|
+| 100 operators | 10 / 10 Gbps |
+| 600 VPS nodes | 500 / 500 Mbps |
+| 100 | 200 / 100 Mbps |
+| 100 | 100 / 50 Mbps |
+| 100 home nodes | 50 / 25 Mbps |
+
+One-way latency is 55 ms on average. A slot lasts 12 s, so a home node can download at most 75 MB in one.
+
+**Who sends.** The proposal has 224 of the 256 votes come from the largest validators. We assume that operators run those, and spread the other 32 evenly over all other nodes. We draw the
+host of each vote independently, so the number varies a little from slot to slot. An operator proposes the block and sends the payload and the columns, unless we say otherwise.
+
+**Cut-off nodes.** In most situations one node in ten of each class is *cut off*: its mesh peers send it neither messages nor immediate announcements. It hears of a message only through the
+heartbeat's gossip from its other peers. This is harder than what a real node meets. It shows how well gossip and requests alone repair a gap.
+
+**Situations.**
+
+| Situation | What differs |
+|---|---|
+| Typical | one node in ten is cut off |
+| Nobody cut off | the same without such nodes |
+| Silent peers | typical, and one node in ten announces messages but never answers a request |
+| Longer latencies | typical, with every latency times 2.65, so 146 ms one way on average |
+| Home proposer | typical, but a home node proposes the block; an operator sends the payload and the columns once it has that block, at 1 s at the earliest |
+| Missed slots | typical, but after a first slot three slots have no block, and the block of the fifth carries 1,024 signatures (2,326,324 B) |
+
+**Protocols.** All nodes of a network run the same one, unless we say otherwise.
+
+- *Plain gossipsub* is go-libp2p-pubsub with the rules of both specifications off. It pushes to every mesh peer, eight for the median node, and requests a message from every peer that announces it.
+- *Gossipsub-Plus* stores the announcements and asks one peer at a time. It may ask the next one when the *request window* is over. The window is 800 ms unless we say otherwise. With the *measured window*, a router
+  uses the 80th percentile of its peers' response times, at least 200 ms and at most 3 s.
+- *PushPull* adds the rules of Gossipsub-PushPull, for the block and the payload or for every message. A router that forwards a message pushes it to two mesh peers, less those that it knows to have it, and announces it to
+  the others. When a peer may ignore the announcement because of its limit, the router pushes the message to that peer too. A publisher still pushes to its whole mesh. Unless we give another limit, a node accepts 10 announcement messages from a peer in a heartbeat, and 512 with push-pull for every message.
+
+**Figures.** Each variant runs with the same six seeds. A seed fixes the graph, the latencies, the voters and the proposers. A run has four slots. The first starts with cold connections, so we
+read slots 2 to 4. With missed slots a run has five slots, and we read the fifth. Unless we say otherwise, figures are for home nodes that aren't cut off:
+
+- *Bytes* are what the median node's link receives in a slot, duplicates and control messages included. Bytes by kind of message are means over the nodes. They count whole messages, duplicates included, and leave
+  control messages and the transport's overhead out.
+- *Block p99* and *payload p99* are the times by which 99 % of these nodes have the message, over the nodes of all slots that we read in a run. The block's time counts from the start of the slot,
+  the payload's from its release. A node that never gets the message counts with the end of the slot, and the table then says "at least" and how many such cases there were.
+- *Sooner* and *later*, with a number, give the difference between two p99 times, unless we name another measure.
+- *Delivery* is a share of what these nodes should receive: the block by 3 s, the payload by 6 s, the columns that a node subscribes to by 6 s, the slot's 256 votes by 5 s, and the payload votes by the
+  end of the slot. A vote for an older block counts as not delivered.
+- A table shows the mean of the six runs.
+- In the runs with twelve slots, we compute each p99 over all 1,000 nodes, the cut-off ones included, in each slot separately, and take the mean over the slots that we name. The comparison of whom to ask next uses twelve seeds, and the comparison of windows six.
+- Brackets give the 95 % interval of the difference between two variants, paired by seed.
+
+## Gossipsub-Plus against plain gossipsub
+
+**A home node receives a third of the bytes and has the messages seconds sooner.** Plain gossipsub fills a home node's downlink: 74.6 MB of the 75 MB that it can take in a slot. With Gossipsub-Plus the node receives 25.0 MB. 99 % of the home nodes have the block at 2.73 s in place of 6.55 s, and the payload 3.65 s after its release in place of 10.51 s. The gain is about the same where nobody is cut off.
+
+<!-- table plus -->
+| Situation | Home nodes | Plain gossipsub | Gossipsub-Plus | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 74.7 | 26.1 | −48.6 [−49.2, −48.0] |
+| Nobody cut off | Block p99, s | 6.57 | 2.79 | −3.77 [−3.99, −3.55] |
+| Nobody cut off | Payload p99, s | 10.46 | 3.66 | −6.80 [−6.92, −6.67] |
+| Typical | Received, MB | 74.6 | 25.0 | −49.6 [−50.0, −49.2] |
+| Typical | Block p99, s | 6.55 | 2.73 | −3.82 [−3.94, −3.70] |
+| Typical | Payload p99, s | 10.51 | 3.65 | −6.86 [−7.11, −6.61] |
+<!-- end plus -->
+
+The next table shows how much arrives by the time limits given above, in the typical situation. It fits the times: with plain gossipsub, most home nodes have neither the block nor the payload when the limit comes. With the other three protocols nearly all of them do.
+
+<!-- table delivery -->
+| Arrived in time, % | home: votes | home: block | home: payload | home: columns | home: payload votes | cut off: votes | cut off: block | cut off: payload | cut off: columns | cut off: payload votes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Plain gossipsub | 48.8 | 9.3 | 0.1 | 100.0 | 100.0 | 97.2 | 94.7 | 90.1 | 99.5 | 100.0 |
+| Gossipsub-Plus | 100.0 | 99.7 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.8 | 100.0 |
+| PushPull for block and payload | 99.9 | 98.3 | 99.9 | 100.0 | 100.0 | 99.9 | 99.9 | 100.0 | 99.9 | 100.0 |
+| PushPull for every message | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.8 | 100.0 |
+<!-- end delivery -->
+
+### What it costs
+
+- **A node that nobody pushes to waits longer.** The cut-off VPS nodes have the block at 1.08 s with plain gossipsub and at 2.27 s with Gossipsub-Plus. Plain gossipsub requests a message from every peer that announces it, so one of the answers comes soon. It pays with bytes: the median of all 100 cut-off nodes receives 13.3 MB in place of 4.0 MB.
+- **Silent peers delay the same nodes further.** With Gossipsub-Plus, the cut-off VPS nodes then have the block 0.49 s later [0.15, 0.83] and the payload 0.69 s later [0.37, 1.01]. At home nodes, no delay shows with Gossipsub-Plus. With push-pull for every message, home nodes have the block 0.36 s later [0.09, 0.63] and the payload 0.35 s later [0.04, 0.67].
+- **A home proposer delays the block.** Its uplink is slow, so home nodes have the block 1.61 s later [1.34, 1.87] with Gossipsub-Plus, and 1.36 s later [1.05, 1.68] with push-pull for every message. The cut-off VPS nodes then have the payload 0.64 s later [0.52, 0.75] with push-pull for every message than with Gossipsub-Plus. On the twelve other seeds of "When a home node proposes", they have the payload 0.36 s later [0.13, 0.58] and the block 0.36 s later [0.09, 0.64].
+- **With a home proposer, push-pull costs votes.** More voters don't have the block at 3 s and vote for an older one: 6.3 % with push-pull for every message, and 1.4 % with Gossipsub-Plus, on twelve other seeds (see "When a home node proposes").
+- **The large block after missed slots takes long with Gossipsub-Plus.** Home nodes have it at 8.71 s and receive 51.8 MB in that slot. With push-pull for every message they have it at 3.84 s and receive 9.0 MB. With plain gossipsub, 493 of 540 home nodes don't get it within the slot.
+
+<!-- table prices -->
+| Situation | Protocol | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Nobody cut off | Plain gossipsub | 74.7 | 6.57 | 10.46 | – | – |
+| Nobody cut off | Gossipsub-Plus | 26.1 | 2.79 | 3.66 | – | – |
+| Nobody cut off | PushPull for block and payload | 11.2 | 3.19 | 3.75 | – | – |
+| Nobody cut off | PushPull for every message | 4.7 | 2.34 | 2.55 | – | – |
+| Typical | Plain gossipsub | 74.6 | 6.55 | 10.51 | 1.08 | 1.27 |
+| Typical | Gossipsub-Plus | 25.0 | 2.73 | 3.65 | 2.27 | 2.38 |
+| Typical | PushPull for block and payload | 10.5 | 3.24 | 3.84 | 2.52 | 2.51 |
+| Typical | PushPull for every message | 4.8 | 2.42 | 2.71 | 2.57 | 2.73 |
+| Silent peers | Gossipsub-Plus | 24.4 | 2.71 | 3.54 | 2.76 | 3.06 |
+| Silent peers | PushPull for block and payload | 10.4 | 3.47 | 4.22 | 2.97 | 3.45 |
+| Silent peers | PushPull for every message | 4.6 | 2.78 | 3.06 | 2.96 | 3.14 |
+| Home proposer | Plain gossipsub | 74.1 | at least 11.86 (133 never) | at least 9.72 (1329 never) | 7.21 | 1.30 |
+| Home proposer | Gossipsub-Plus | 26.7 | 4.34 | 4.15 | 3.52 | 2.29 |
+| Home proposer | PushPull for block and payload | 11.0 | 4.70 | 3.60 | 3.79 | 2.64 |
+| Home proposer | PushPull for every message | 4.8 | 3.78 | 2.77 | 3.86 | 2.92 |
+| Missed slots | Plain gossipsub | 70.3 | at least 12.00 (493 never) | at least 11.00 (50 never) | 1.55 | 1.25 |
+| Missed slots | Gossipsub-Plus | 51.8 | 8.71 | 4.88 | 3.19 | 2.51 |
+| Missed slots | PushPull for block and payload | 17.5 | 5.42 | 3.63 | 3.30 | 2.34 |
+| Missed slots | PushPull for every message | 9.0 | 3.84 | 2.63 | 3.40 | 2.79 |
+<!-- end prices -->
+
+With a home proposer, the payload's times count from a release that depends on the protocol. On average it is at 4.01 s with plain gossipsub, 1.77 s with Gossipsub-Plus, 2.16 s with push-pull for the block and the payload and 2.52 s with push-pull for every message.
+
+### The request window
+
+**At home nodes, 800 ms is far better than 200 ms.** They receive 13.0 MB less [12.0, 13.9] and have the payload 2.05 s sooner [1.64, 2.46]. With 200 ms, many requests expire while the answer is still on its way, and the node asks a second peer. The payload alone then takes 21.6 MB, against 10.9 MB with 800 ms.
+
+**Cut-off nodes pay for the longer window.** With 800 ms, the cut-off VPS nodes have the block 0.45 s later than with 200 ms [0.30, 0.60]. With silent peers it is 0.95 s [0.71, 1.19], and with longer latencies 0.80 s [0.42, 1.18].
+
+**A measured window comes close to 800 ms at home nodes.** In the typical situation and with silent peers, 800 ms is no worse there than the measured window, with margins of 1 MB and 0.25 s. At the cut-off VPS nodes, the p99 times in these two situations are 0.26 to 0.50 s shorter on average with the measured window. For three of the four times this gain shows, and for none of them do six seeds settle whether it is larger than 0.25 s. So the specification starts with a constant, 800 ms for a load like this one. At today's sizes 200 ms does better (see "The request window with silent peers at today's sizes").
+
+<!-- table window -->
+| Situation | Window | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 200 ms | 38.0 | 3.28 | 5.70 | 1.81 | 2.06 |
+| Typical | 800 ms | 25.0 | 2.73 | 3.65 | 2.27 | 2.38 |
+| Typical | measured | 25.6 | 2.66 | 3.84 | 1.88 | 2.12 |
+| Silent peers | 200 ms | 35.7 | 3.13 | 5.56 | 1.80 | 2.10 |
+| Silent peers | 800 ms | 24.4 | 2.71 | 3.54 | 2.76 | 3.06 |
+| Silent peers | measured | 25.3 | 2.70 | 3.77 | 2.46 | 2.57 |
+| Longer latencies | 200 ms | 35.8 | 3.34 | 5.47 | 2.95 | 3.21 |
+| Longer latencies | 800 ms | 24.9 | 2.95 | 3.77 | 3.75 | 4.23 |
+| Longer latencies | measured | 25.2 | 3.02 | 3.89 | 3.51 | 4.15 |
+<!-- end window -->
+
+**With push-pull for every message, the measured window costs more bytes.** A home node then receives 7.0 MB in place of the 4.8 MB with 800 ms, so 2.3 MB more [2.2, 2.4]. It is the same with silent peers. The p99 times in the two situations, at home nodes and at cut-off VPS nodes, are 0.28 to 0.72 s shorter on average with the measured window. For five of these eight times the gain shows, and for none of them do six seeds settle whether it is larger than 0.25 s.
+
+**Is that only the start?** A router has no measurements at first, and the figures above are from slots 2 to 4. We ran twelve slots with every peer answering. With Gossipsub-Plus the extra traffic falls from 5.0 MB in slot 1 to 0.7 MB per slot in slots 9 to 12, about 3 % more than with 800 ms. Six seeds don't settle whether it is below 1 MB. With push-pull for every message, the traffic stays about 40 % above that with 800 ms, and the times stay shorter.
+
+<!-- table windowslots -->
+| Measured less 800 ms | Slot 1, MB | Slot 2 | Slot 3 | Slot 4 | Slots 5 to 8 | Slots 9 to 12, MB | Block p99, all nodes, slots 9 to 12, s | Payload p99, the same, s |
+|---|---|---|---|---|---|---|---|---|
+| Gossipsub-Plus | +5.0 | +0.7 | +0.9 | +1.0 | +0.8 | +0.7 [+0.3, +1.2] | −0.04 [−0.15, +0.08] | +0.06 [−0.02, +0.15] |
+| PushPull for every message | +3.2 | +2.4 | +2.4 | +2.2 | +2.0 | +1.9 [+1.8, +2.1] | −0.37 [−0.51, −0.24] | −0.44 [−0.53, −0.35] |
+<!-- end windowslots -->
+
+With push-pull for every message, nearly all requests are for votes. The router measures answers of all sizes together, for each peer once it has enough samples. In slot 12, two thirds of all home nodes' payload requests still use the shortest window, 200 ms. We also tried one window per topic over all peers, starting at 800 ms in place of 200 ms. The extra traffic is then gone, but with Gossipsub-Plus 86 % of the home nodes' payload requests in slot 12 have a window between 1.2 and 3 s. We didn't test what that costs when peers fail.
+
+**At another load it was worse with push-pull.** The figures above are for PQ-Orbit's slot. On the simulator in which we first built these runs, we compared the two windows with many large votes and push-pull for the block and the payload. The router chose the next peer at random and used a parking timer of 30 s. There, 99 % of the nodes that aren't cut off had the payload 1.25 s later with the measured window [1.01, 1.49], in the slowest slot. We didn't repeat that comparison on Wavetank. There we ran the measured window with many large votes for Gossipsub-Plus and for push-pull for every message: see "The measured window in the two other loads".
+
+### Without the publisher's wait
+
+With Gossipsub-Plus, a router leaves a message that it publishes itself out of its gossip until its pushes are written, a peer has shown the message, or ten heartbeats have passed. We ran the slot without this wait, on the same six networks.
+
+<!-- table ownwait -->
+| Proposer | Figure | Without the wait | With it | Difference |
+|---|---|---|---|---|
+| 50/25 Mbps | Block p99, s | 8.00 | 3.82 | −4.18 [−5.12, −3.23] |
+| 50/25 Mbps | Payload p99 from the slot's start, s | 9.30 | 5.44 | −3.86 [−4.71, −3.00] |
+| 50/25 Mbps | Votes cast for the block, % | 5.2 | 98.4 | +93.2 (65.0 to 99.2 over the six networks) |
+| 50/25 Mbps | Votes by 5 s at home nodes, % | 5.2 | 98.4 | +93.2 (65.0 to 99.2 over the six networks) |
+| 50/25 Mbps | The proposer's answers, MB | 17.4 | 0.2 | −17.2 [−18.5, −15.9] |
+| 10 Gbps | Block p99, s | 2.23 | 2.16 | −0.07 [−0.23, +0.09] |
+| 10 Gbps | Payload p99 from its release at 1 s, s | 3.08 | 3.06 | −0.02 [−0.22, +0.19] |
+| 10 Gbps | The proposer's answers, MB | 16.2 | 3.7 | −12.4 [−15.2, −9.7] |
+<!-- end ownwait -->
+
+**A home proposer needs the wait.** Without it, the proposer announces the block while it is still pushing it, and answers the requests over the same 25 Mbps uplink. The block then comes after the voters' limit, and nearly all votes are for an older one. With the wait, the payload also comes sooner in the slot, because the operator that sends it waits for the block: it is released at 1.77 s with the wait and at 5.85 s without it, on average.
+
+With plain gossipsub, 41 % of the votes are cast for the block. So without the wait, Gossipsub-Plus is worse than plain gossipsub for a home proposer.
+
+The wait also helps on its own. We added only this rule to plain gossipsub. The table gives the mean over the six networks, with the lowest and the highest in brackets.
+
+<!-- table plainwait -->
+| Plain gossipsub, home proposer | Without the wait | With it | Difference |
+|---|---|---|---|
+| Votes cast for the block, % | 41.4 (0 to 66) | 70.8 (59 to 96) | +29 [+4, +54] |
+| Votes by 5 s at home nodes, % | 1.1 (0 to 3) | 5.4 (1 to 9) | +4 [+1, +7] |
+<!-- end plainwait -->
+
+With the wait, 71 % of the votes are cast for a home proposer's block, in place of 41 %, but the six networks differ widely. Home nodes receive as much traffic as before, and only 5 % of the slot's votes for its block reach them by 5 s.
+
+**With a 10 Gbps proposer, the wait saves answers and no difference in time shows.** Six networks don't settle it for the home nodes alone, nor for the payload at the cut-off VPS nodes. The times in the table are over all nodes that receive pushes.
+
+### When only some nodes follow Gossipsub-Plus
+
+A router can follow Gossipsub-Plus alone, because it needs nothing from its peers. We ran networks where one node in ten of each class follows it, with the window of 200 ms, and the others run plain gossipsub. The first table compares the home nodes of the two groups in the same network. It doesn't show what one certain router gains when it switches, because the followers are other nodes with other peers. We didn't run such networks with a window of 800 ms.
+
+**In these networks, the home nodes that follow Gossipsub-Plus receive less than the others.** Counted in whole messages, duplicates included, it is 43 % less in the PQ-Orbit slot, and 41 % with silent peers. At today's sizes it is 21 % less, and 14 % with silent peers. These are medians over nine followers and 81 others, without the cut-off nodes. For no kind of message do the followers get a smaller share in time.
+
+**No longer wait shows for them.** In the PQ-Orbit slot, where the others' links are full, the followers have the block 2.2 to 3.2 s sooner on average, and the payload about 5 s sooner. In the typical situation, one seed had four cases where one of the others never got the payload, and none among the followers. We leave that seed out of the payload's delay. At today's sizes the followers have the payload 0.07 to 0.09 s sooner, and for the block no difference shows.
+
+**Followers that nobody pushes to wait a little longer at today's sizes:** 0.03 to 0.05 s for the block and 0.10 to 0.12 s for the payload, on average over all classes. In the PQ-Orbit slot they have the payload 0.5 to 0.6 s sooner than the others that nobody pushes to.
+
+<!-- table adoption -->
+| Slot | Situation | Whole messages received, others, MB | Followers less others, MB | % | Block, mean delay, ms | Payload, mean delay, ms | Without pushes: block, ms | Without pushes: payload, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PQ-Orbit | Typical | 71.5 | −30.5 [−34.8, −26.3] | −43 | −3224 [−3555, −2894] | −5531 [−6089, −4973] (5 seeds) | −118 [−166, −70] | −615 [−672, −558] |
+| PQ-Orbit | Silent peers | 69.2 | −28.3 [−31.7, −24.8] | −41 | −2228 [−2399, −2057] | −4941 [−5369, −4513] | −19 [−68, +31] | −504 [−586, −422] |
+| Today's sizes | Typical | 12.7 | −2.7 [−3.0, −2.4] | −21 | −1 [−10, +8] | −91 [−124, −58] | +25 [+9, +42] | +102 [+63, +140] |
+| Today's sizes | Silent peers | 12.2 | −1.7 [−2.3, −1.1] | −14 | +2 [−6, +10] | −67 [−88, −47] | +47 [+15, +78] | +124 [+55, +193] |
+<!-- end adoption -->
+
+The nodes with 100/50 Mbps save as well in the PQ-Orbit slot, but not at today's sizes. In the faster classes little changes. The VPS nodes receive 0.3 MB less in one case and 0.2 MB more in another, about 2 % each. No other difference in bytes shows in these classes. A run has 54 followers among the VPS nodes and nine in each other class, not counting the cut-off ones.
+
+<!-- table classes -->
+| Followers less others, MB | PQ-Orbit, typical | PQ-Orbit, silent peers | Today's sizes, typical | Today's sizes, silent peers |
+| --- | --- | --- | --- | --- |
+| 50/25 Mbps, home nodes | −30.5 [−34.8, −26.3] | −28.3 [−31.7, −24.8] | −2.7 [−3.0, −2.4] | −1.7 [−2.3, −1.1] |
+| 100/50 Mbps | −14.8 [−16.1, −13.6] | −13.5 [−17.5, −9.5] | +0.2 [−0.2, +0.5] | −0.1 [−0.2, +0.1] |
+| 200/100 Mbps | −0.8 [−2.7, +1.1] | −0.3 [−1.0, +0.4] | +0.1 [−0.2, +0.3] | +0.2 [−0.2, +0.6] |
+| 500/500 Mbps | −0.1 [−0.6, +0.3] | −0.3 [−0.4, −0.2] | +0.2 [+0.0, +0.4] | +0.1 [−0.0, +0.3] |
+| 10/10 Gbps | −0.5 [−2.8, +1.7] | −0.6 [−3.3, +2.2] | −1.2 [−3.3, +0.9] | −0.5 [−2.3, +1.3] |
+<!-- end classes -->
+
+## Gossipsub-PushPull against Gossipsub-Plus
+
+**Push-pull for the block and the payload saves more than half of the remaining bytes, and no gain in time shows.** A home node receives 10.5 MB in place of 25.0 MB. The block arrives about half a second later: +0.51 s [+0.18, +0.85]. For the payload, six seeds don't settle the difference: +0.19 s [−0.19, +0.56]. We had expected the payload to arrive sooner.
+
+<!-- table pushpull -->
+| Situation | Home nodes | Gossipsub-Plus | PushPull for block and payload | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 26.1 | 11.2 | −14.9 [−15.5, −14.4] |
+| Nobody cut off | Block p99, s | 2.79 | 3.19 | +0.40 [+0.15, +0.64] |
+| Nobody cut off | Payload p99, s | 3.66 | 3.75 | +0.08 [−0.18, +0.35] |
+| Typical | Received, MB | 25.0 | 10.5 | −14.5 [−14.8, −14.2] |
+| Typical | Block p99, s | 2.73 | 3.24 | +0.51 [+0.18, +0.85] |
+| Typical | Payload p99, s | 3.65 | 3.84 | +0.19 [−0.19, +0.56] |
+<!-- end pushpull -->
+
+The bytes show why more can be saved. With Gossipsub-Plus, a home node receives the payload about ten times and the block about nine times. Push-pull brings both down to about two copies. After that, the votes and the columns are the largest part: 5.9 MB, against 3.7 MB for the other three kinds together.
+
+<!-- table kinds -->
+| Typical, MB a home node receives in a slot | Plain gossipsub | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+|---|---|---|---|---|
+| Votes | 13.2 | 4.0 | 3.1 | 0.7 |
+| Block | 23.4 | 5.1 | 1.2 | 0.9 |
+| Payload | 30.5 | 10.9 | 1.9 | 1.7 |
+| Columns | 3.2 | 2.9 | 2.8 | 0.5 |
+| Payload votes | 0.7 | 0.6 | 0.6 | 0.1 |
+| Whole link, median node | 74.6 | 25.0 | 10.5 | 4.8 |
+<!-- end kinds -->
+
+### Copies of a message
+
+This table divides the bytes of the block and of the payload that a home node receives by the size of one message. It holds the mean over the nodes, in the typical situation. The nodes that are cut off get no pushes, so each of their copies is the answer to a request.
+
+<!-- table copies -->
+| Typical, copies received per message | Plain gossipsub | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+|---|---|---|---|---|
+| Block, home nodes that receive pushes | 39.8 | 8.7 | 2.0 | 1.5 |
+| Payload, home nodes that receive pushes | 29.1 | 10.4 | 1.9 | 1.6 |
+| Block, home nodes that are cut off | 31.7 | 1.2 | 1.2 | 1.2 |
+| Payload, home nodes that are cut off | 27.1 | 1.3 | 1.2 | 1.4 |
+<!-- end copies -->
+
+**With plain gossipsub, requests alone bring about thirty copies.** A cut-off home node receives the block 31.7 times, because it asks every peer that announces the block. With the other three protocols, which ask one peer at a time, it receives the block 1.2 times.
+
+### When half of the nodes have a message
+
+The p99 times say when the last nodes have a message. This table adds the times by which half and 90 % of the nodes have it, for the home nodes and for the operators.
+
+<!-- table quantiles -->
+| Typical, nodes that receive pushes | Plain gossipsub | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+|---|---|---|---|---|
+| Block, half of the home nodes have it after, s | 4.99 | 1.10 | 1.40 | 0.95 |
+| Block, 90 % of the home nodes have it after, s | 5.97 | 2.16 | 2.43 | 1.78 |
+| Block, 99 % of the home nodes have it after, s | 6.55 | 2.73 | 3.24 | 2.42 |
+| Block, half of the operators have it after, s | 0.38 | 0.41 | 0.66 | 0.82 |
+| Block, 90 % of the operators have it after, s | 0.55 | 0.56 | 1.16 | 1.45 |
+| Block, 99 % of the operators have it after, s | 0.64 | 0.71 | 2.06 | 1.98 |
+| Payload, half of the home nodes have it after, s | 9.19 | 2.35 | 1.43 | 1.20 |
+| Payload, 90 % of the home nodes have it after, s | 9.88 | 3.06 | 2.41 | 1.97 |
+| Payload, 99 % of the home nodes have it after, s | 10.51 | 3.65 | 3.84 | 2.71 |
+| Payload, half of the operators have it after, s | 0.59 | 0.64 | 0.81 | 0.94 |
+| Payload, 90 % of the operators have it after, s | 0.75 | 0.89 | 1.30 | 1.63 |
+| Payload, 99 % of the operators have it after, s | 0.88 | 1.02 | 1.99 | 2.29 |
+<!-- end quantiles -->
+
+**Push-pull for the block and the payload brings the payload sooner to most home nodes, but not to the last ones.** Half of the home nodes have the payload after 1.43 s in place of 2.35 s. For the p99 six seeds don't settle the difference, as said above.
+
+**Operators wait longer throughout, not only at the end.** Half of them have the block after 0.82 s with push-pull for every message, and after 0.41 s with Gossipsub-Plus.
+
+### Who requests, and how often
+
+With push-pull a router pushes a message to few peers and announces it to the others, so most nodes request it. The table counts the requests for the block and the payload, per 100 nodes. A router repeats a request when the message hasn't arrived within the window of 800 ms, at another peer that announced it. Operators and home nodes are those that receive pushes, unless the row says otherwise.
+
+<!-- table requests -->
+| Typical | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+|---|---|---|---|
+| Operators: request the block, of 100 | 10 | 93 | 93 |
+| Operators: repeated requests for the block, per 100 | 0 | 8 | 9 |
+| Operators: request the payload, of 100 | 14 | 93 | 93 |
+| Operators: repeated requests for the payload, per 100 | 0 | 4 | 12 |
+| Home nodes: request the block, of 100 | 87 | 98 | 97 |
+| Home nodes: repeated requests for the block, per 100 | 46 | 71 | 26 |
+| Home nodes: request the payload, of 100 | 100 | 100 | 99 |
+| Home nodes: repeated requests for the payload, per 100 | 134 | 58 | 30 |
+| Cut-off home nodes: request the block, of 100 | 100 | 100 | 100 |
+| Cut-off home nodes: repeated requests for the block, per 100 | 22 | 23 | 19 |
+| Cut-off home nodes: request the payload, of 100 | 100 | 100 | 100 |
+| Cut-off home nodes: repeated requests for the payload, per 100 | 33 | 24 | 39 |
+| Sent by the median operator in a slot, MB | 50.6 | 43.5 | 9.8 |
+<!-- end requests -->
+
+**Nearly every operator now requests the block.** Of the operators that receive pushes, 93 % request it with push-pull for every message, and 10 % with Gossipsub-Plus. Some of them are pushed a copy as well. A request takes a round trip more than a push. If the answer doesn't come within the window, the node waits those 800 ms too. We think that these two waits explain much of the delay at operators, but no run separates them.
+
+**Repeated requests bring second copies.** A cut-off node receives only answers, so it gets a second copy only when it repeats a request. That is why these home nodes receive 1.2 copies of the block and 1.4 of the payload with push-pull for every message, though nobody pushes to them. For every hundred of the other home nodes there are 26 repeated requests for the block, and about 52 copies beyond the first.
+
+**Few bytes are left to save.** With push-pull for every message, a home node receives 3.9 MB of whole messages, and one copy of each is 2.7 MB. So all duplicates together are 1.2 MB in a slot. We didn't run a network in which nobody pushes. The cut-off nodes don't stand for one, because they learn of a message only from the periodic gossip. With one push in place of two, a home node saves 0.6 MB (see [How many peers to push to](#how-many-peers-to-push-to)).
+
+**The operators' links stay nearly empty.** A 10 Gbps link can carry 15,000 MB in a slot. The median of all operators, the cut-off ones included, sends 9.8 MB with push-pull for every message, and 50.6 MB with Gossipsub-Plus.
+
+### Which messages to pull
+
+**At home nodes, push-pull for every message is better in bytes and in time.** Compared with push-pull for the block and the payload only, a home node receives 4.8 MB in place of 10.5 MB. It has the block 0.83 s sooner [0.37, 1.28] and the payload 1.13 s sooner [0.66, 1.60]. The gains are about the same with silent peers. So we recommend push-pull for every message.
+
+It needs a higher limit on announcements than usual, 512 in these runs (see the next section). That limit alone changes nothing that shows: with it, push-pull for the block and the payload receives 10.6 MB.
+
+<!-- table coverage -->
+| Situation | Home nodes | PushPull for block and payload | PushPull for every message | Difference |
+|---|---|---|---|---|
+| Typical | Received, MB | 10.5 | 4.8 | −5.7 [−5.8, −5.6] |
+| Typical | Block p99, s | 3.24 | 2.42 | −0.83 [−1.28, −0.37] |
+| Typical | Payload p99, s | 3.84 | 2.71 | −1.13 [−1.60, −0.66] |
+| Typical | Votes by 5 s, % | 99.9 | 100.0 | +0.1 [−0.1, +0.3] |
+| Typical | Votes by 5 s at cut-off nodes, % | 99.9 | 100.0 | +0.1 [−0.1, +0.3] |
+| Silent peers | Received, MB | 10.4 | 4.6 | −5.8 [−6.0, −5.5] |
+| Silent peers | Block p99, s | 3.47 | 2.78 | −0.69 [−0.93, −0.46] |
+| Silent peers | Payload p99, s | 4.22 | 3.06 | −1.15 [−1.63, −0.68] |
+| Silent peers | Votes by 5 s, % | 99.5 | 99.7 | +0.2 [−0.2, +0.7] |
+| Silent peers | Votes by 5 s at cut-off nodes, % | 99.5 | 99.7 | +0.2 [−0.2, +0.7] |
+<!-- end coverage -->
+
+Against Gossipsub-Plus, push-pull for every message takes a fifth of the bytes. In the typical situation and where nobody is cut off, both the block and the payload arrive sooner. With silent peers the payload does, by 0.48 s [0.27, 0.69]. For the block, six seeds don't settle the difference there: +0.07 s [−0.32, +0.45]. One copy of everything that a home node needs in a slot is about 2.7 MB, so the 4.8 MB are less than two copies.
+
+**Faster nodes wait longer.** Only the home nodes have the messages sooner than with Gossipsub-Plus. For all other nodes that receive pushes, both p99 times are 1.0 to 1.3 s longer. In two sets of runs, 99.9 to 100 % of all nodes that receive pushes have the block by 3 s after the slot's start, and all have the payload by 6 s.
+
+<!-- table fasternodes -->
+| Typical, nodes that receive pushes, p99, s | Gossipsub-Plus | PushPull for block and payload | PushPull for every message | PushPull for every message less Gossipsub-Plus |
+|---|---|---|---|---|
+| Block, operators (10 Gbps) | 0.71 | 2.06 | 1.98 | +1.27 [+1.13, +1.42] |
+| Block, VPS nodes (500 Mbps) | 0.70 | 2.02 | 2.04 | +1.34 [+1.15, +1.53] |
+| Block, 200/100 Mbps nodes | 0.79 | 2.32 | 2.13 | +1.34 [+1.02, +1.67] |
+| Block, 100/50 Mbps nodes | 1.18 | 2.56 | 2.18 | +1.00 [+0.66, +1.33] |
+| Block, home nodes (50/25 Mbps) | 2.73 | 3.24 | 2.42 | −0.31 [−0.53, −0.10] |
+| Payload, operators (10 Gbps) | 1.02 | 1.99 | 2.29 | +1.28 [+0.88, +1.68] |
+| Payload, VPS nodes (500 Mbps) | 1.04 | 2.01 | 2.26 | +1.22 [+0.91, +1.53] |
+| Payload, 200/100 Mbps nodes | 1.12 | 2.35 | 2.35 | +1.23 [+0.84, +1.62] |
+| Payload, 100/50 Mbps nodes | 1.48 | 2.98 | 2.44 | +0.95 [+0.60, +1.31] |
+| Payload, home nodes (50/25 Mbps) | 3.65 | 3.84 | 2.71 | −0.94 [−1.46, −0.43] |
+<!-- end fasternodes -->
+
+The next table has the home nodes, in the typical situation and where nobody is cut off.
+
+<!-- table recommended -->
+| Situation | Home nodes | Gossipsub-Plus | PushPull for every message | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 26.1 | 4.7 | −21.4 [−21.8, −20.9] |
+| Nobody cut off | Block p99, s | 2.79 | 2.34 | −0.45 [−0.68, −0.22] |
+| Nobody cut off | Payload p99, s | 3.66 | 2.55 | −1.11 [−1.45, −0.78] |
+| Typical | Received, MB | 25.0 | 4.8 | −20.3 [−20.5, −20.0] |
+| Typical | Block p99, s | 2.73 | 2.42 | −0.31 [−0.53, −0.10] |
+| Typical | Payload p99, s | 3.65 | 2.71 | −0.94 [−1.46, −0.43] |
+<!-- end recommended -->
+
+### When a home node proposes
+
+We ran this situation again on twelve new seeds, because the first six left a question open: does push-pull cost votes there?
+
+**It does.** Of the slot's 256 votes, home nodes have 98.6 % for its block by 5 s with Gossipsub-Plus. With push-pull for every message it is 93.7 %, 4.9 points less [2.1, 7.7]. No vote is lost in these runs, and next to none comes after 5 s. The other 6.3 % are votes for an older block, because the voter didn't have the slot's block at 3 s. With push-pull for the block and the payload it is much the same: 94.9 %. We didn't run plain gossipsub on these seeds. On the six seeds of the other tables, home nodes had 1.1 % of the votes by 5 s with it, 98.4 % with Gossipsub-Plus, 94.6 % with push-pull for the block and the payload and 90.3 % with push-pull for every message. With plain gossipsub, 41 % of the votes were for the block, but most of them reached the home nodes after 5 s.
+
+**The block comes later to the voters.** Operators cast 87.5 % of the votes. Of the operators that receive pushes, half have the block at 2.10 s with push-pull for every message and at 1.66 s with Gossipsub-Plus, and 99 % at 3.26 s and at 2.10 s. The voters' limit is 3 s. We estimate that about three quarters of the additional votes for an older block come from nodes that receive pushes. The others come from cut-off nodes: at 3 s, 76 % of these have the block, and 89 % with Gossipsub-Plus.
+
+**More home nodes have the block in time, and fewer votes are for it.** The next table shows both. The first two rows are over the nodes that receive pushes, and the last one over all votes of the slot.
+
+<!-- table homeby3s -->
+| Home proposer | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+| --- | --- | --- | --- |
+| Block by 3 s at home nodes that receive pushes, % | 46.5 | 63.8 | 87.6 |
+| Block by 3 s at operators that receive pushes, % | 100.0 | 97.4 | 95.6 |
+| Votes for an older block, % of the slot's 256 votes | 1.4 | 4.9 | 6.3 |
+<!-- end homeby3s -->
+
+**Home nodes gain in the same runs.** With push-pull for every message they receive 4.8 MB in place of 26.6 MB. They have the block 0.72 s sooner and the payload 0.90 s sooner than with Gossipsub-Plus, both from the start of the slot. The payload's release isn't fixed here: its operator waits for the block, and releases it at 1.72 s with Gossipsub-Plus and at 2.07 s with push-pull for every message, on average.
+
+Between the two kinds of push-pull, no difference in the votes shows: −1.2 points [−4.8, +2.3]. Push-pull for every message receives 6.3 MB less than push-pull for the block and the payload, and home nodes have the block 0.86 s and the payload 1.04 s sooner, the payload counted from its release. The cut-off VPS nodes pay for it: they have the payload 0.16 s later [0.04, 0.29], also from its release. We still recommend push-pull for every message for this slot.
+
+The table's first row is over the home nodes that aren't cut off. A vote for an older block counts as missing there. The second row is over all 100 cut-off nodes, in the three slots of each run: the time by which 90 % of them have the block, its p90.
+
+<!-- table homecost -->
+| Home proposer | Gossipsub-Plus | PushPull for block and payload | PushPull for every message | PushPull for block and payload less Gossipsub-Plus | PushPull for every message less Gossipsub-Plus |
+| --- | --- | --- | --- | --- | --- |
+| Of the slot's 256 votes, those for its block that home nodes have by 5 s, % | 98.6 | 94.9 | 93.7 | −3.7 [−5.4, −2.0] | −4.9 [−7.7, −2.1] |
+| Block p90 over all cut-off nodes, s | 2.96 | 3.21 | 3.26 | +0.25 [+0.02, +0.48] | +0.30 [+0.11, +0.49] |
+| Received, MB | 26.6 | 11.1 | 4.8 | −15.5 [−15.8, −15.1] | −21.8 [−22.2, −21.4] |
+| Block p99, s | 4.31 | 4.45 | 3.59 | +0.14 [−0.06, +0.35] | −0.72 [−0.94, −0.50] |
+| Payload p99, s | 4.16 | 3.68 | 2.64 | −0.48 [−0.64, −0.33] | −1.53 [−1.67, −1.38] |
+| Payload p99 from the slot's start, s | 5.95 | 5.82 | 5.05 | −0.13 [−0.50, +0.23] | −0.90 [−1.27, −0.53] |
+<!-- end homecost -->
+
+### The announcement limit
+
+**A burst of votes needs a higher limit than 10.** A gossipsub router accepts a limited number of announcement messages from a peer in each heartbeat, 10 in go-libp2p-pubsub. When a sender has used them up, it pushes the message instead. With the limit of 10, push-pull for every message still spends 2.9 MB on votes. With 512 it spends 0.7 MB, and the whole link receives 2.9 MB less [2.9, 3.0]. 512 is the value that we tested. No router reached it in this slot. We don't know the smallest one that works.
+
+<!-- table limit -->
+| Typical, home nodes | Limit | Votes, MB | Columns, MB | Whole link, MB | Votes by 5 s, % |
+|---|---|---|---|---|---|
+| PushPull for block and payload | 10 | 3.1 | 2.8 | 10.5 | 99.9 |
+| PushPull for block and payload | 512 | 3.2 | 2.8 | 10.6 | 100.0 |
+| PushPull for every message | 10 | 2.9 | 0.6 | 7.7 | 100.0 |
+| PushPull for every message | 512 | 0.7 | 0.5 | 4.8 | 100.0 |
+<!-- end limit -->
+
+### How many peers to push to
+
+In the other runs with push-pull, a router that forwards a message pushes it to two mesh peers, less those that it knows to have it. We also ran one and four in place of two, with push-pull for the block and the payload. These runs are separate from the ones above, with the same six seeds.
+
+**Two peers are a fair middle.** With four, a home node receives 2.0 MB more, about a fifth. In the typical situation the block then comes 0.43 s sooner [0.04, 0.82]. That is the only gain in time that shows. The payload there, and both messages with silent peers, come 0.2 to 0.6 s sooner on average, but six seeds don't settle that. With one, a home node saves only 0.4 MB, and with silent peers it has the payload 0.52 s later [0.20, 0.85].
+
+<!-- table pushes -->
+| Situation | Pushed to | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer | 10.2 | 3.43 | 4.07 | 2.51 | 2.63 |
+| Typical | 2 peers | 10.6 | 3.33 | 3.82 | 2.54 | 2.64 |
+| Typical | 4 peers | 12.6 | 2.90 | 3.18 | 2.47 | 2.54 |
+| Silent peers | 1 peer | 10.1 | 3.63 | 4.68 | 3.24 | 3.36 |
+| Silent peers | 2 peers | 10.3 | 3.43 | 4.16 | 2.78 | 2.97 |
+| Silent peers | 4 peers | 12.4 | 3.22 | 3.70 | 2.94 | 2.97 |
+<!-- end pushes -->
+
+<!-- table pushesdiff -->
+| Situation | Comparison | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer less 2 | −0.4 [−0.6, −0.2] | +0.10 [−0.31, +0.50] | +0.25 [−0.25, +0.76] | −0.03 [−0.39, +0.33] | −0.01 [−0.36, +0.34] |
+| Typical | 4 peers less 2 | +2.0 [+1.5, +2.4] | −0.43 [−0.82, −0.04] | −0.63 [−1.28, +0.01] | −0.08 [−0.34, +0.19] | −0.10 [−0.31, +0.11] |
+| Silent peers | 1 peer less 2 | −0.2 [−0.4, −0.1] | +0.19 [−0.07, +0.45] | +0.52 [+0.20, +0.85] | +0.45 [+0.14, +0.76] | +0.39 [+0.03, +0.76] |
+| Silent peers | 4 peers less 2 | +2.1 [+1.8, +2.4] | −0.21 [−0.52, +0.10] | −0.46 [−0.97, +0.06] | +0.16 [−0.28, +0.59] | −0.00 [−0.33, +0.32] |
+<!-- end pushesdiff -->
+
+**With push-pull for every message, two stays our choice, but four buys more time.** With four, a home node receives 3.2 MB more in the typical situation, 7.9 in place of 4.7 MB, so two thirds more. The block then comes 0.55 s sooner [0.30, 0.81] and the payload 0.54 s [0.17, 0.91]. With silent peers it is 3.1 MB more and the block 0.46 s sooner [0.22, 0.69], and six seeds don't settle the payload. With one, a home node saves 0.6 MB, and in the typical situation it has the payload 0.30 s later [0.16, 0.43]. With silent peers, the cut-off VPS nodes have it 0.36 s later [0.18, 0.55]. We had set the rule beforehand: in both situations, another value has to be better in the bytes or in one of the two p99 times at home nodes, and the intervals of the other two have to stay within 1 MB and 0.25 s. A network with room on its home downlinks may prefer four.
+
+<!-- table pushesall -->
+| Situation | Pushed to | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer | 4.1 | 2.58 | 2.98 | 2.50 | 2.96 |
+| Typical | 2 peers | 4.7 | 2.71 | 2.68 | 2.75 | 2.81 |
+| Typical | 4 peers | 7.9 | 2.16 | 2.14 | 2.38 | 2.51 |
+| Silent peers | 1 peer | 4.0 | 2.70 | 3.23 | 3.00 | 3.49 |
+| Silent peers | 2 peers | 4.6 | 2.84 | 3.07 | 2.95 | 3.13 |
+| Silent peers | 4 peers | 7.7 | 2.38 | 2.74 | 2.85 | 3.03 |
+<!-- end pushesall -->
+
+<!-- table pushesalldiff -->
+| Situation | Comparison | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer less 2 | −0.6 [−0.8, −0.5] | −0.12 [−0.43, +0.18] | +0.30 [+0.16, +0.43] | −0.26 [−0.80, +0.29] | +0.15 [−0.17, +0.47] |
+| Typical | 4 peers less 2 | +3.2 [+3.1, +3.3] | −0.55 [−0.81, −0.30] | −0.54 [−0.91, −0.17] | −0.37 [−0.86, +0.11] | −0.30 [−0.60, +0.00] |
+| Silent peers | 1 peer less 2 | −0.6 [−0.7, −0.4] | −0.14 [−0.48, +0.19] | +0.16 [−0.44, +0.75] | +0.05 [−0.22, +0.33] | +0.36 [+0.18, +0.55] |
+| Silent peers | 4 peers less 2 | +3.1 [+2.9, +3.3] | −0.46 [−0.69, −0.22] | −0.33 [−0.94, +0.28] | −0.10 [−0.29, +0.09] | −0.10 [−0.26, +0.06] |
+<!-- end pushesalldiff -->
+
+**Four pushes also shorten the wait of the faster nodes.** In the typical situation with push-pull for every message, 99 % of the VPS nodes that receive pushes have the block at 1.62 s in place of 2.30 s, and the payload at 1.62 s in place of 2.34 s. The median one receives 7.9 MB in place of 4.9 MB. At the operators that receive pushes, the same times are 1.64 s in place of 2.16 s for the block and 1.59 s in place of 2.28 s for the payload.
+
+**With a home proposer, four pushes bring the block sooner, but no gain in votes shows.** We ran this with push-pull for every message on the twelve seeds of "When a home node proposes". 99 % of the operators that receive pushes have the block at 2.94 s in place of 3.39 s, 0.45 s sooner [0.18, 0.72]. Home nodes have 96.2 % of the slot's 256 votes for its block by 5 s in place of 91.0 %: +5.2 points [−0.02, +10.4]. They receive 8.1 MB in place of 4.8 MB.
+
+### Whom to ask next
+
+When a requested message hasn't arrived within the window, the router turns to its stored offers again. We compared three ways to choose the next peer, with push-pull for every message and a window of 800 ms:
+
+- *Any peer:* a random one among those that announced the message and weren't asked for it yet.
+- *Not one that just failed:* a random one among those that haven't left a request unanswered since their last answer.
+- *Soonest expected answer:* the one that should answer first, by how long its earlier answers took, how large they were, and how much it still has to send.
+
+All other runs on Wavetank with our request rules use the second way.
+
+These runs have twelve slots, because the router has to learn. We read slots 5 to 12, on twelve networks.
+
+**Asking the peer with the soonest expected answer is best.** With one node in five leaving half of the requests unanswered, all times are about half a second shorter than with a random choice. When every peer answers, the payload comes 0.15 s sooner and the block 0.16 s. No order changes what a home node receives by more than 0.1 MB. Where some peers fail, avoiding a peer that just failed gains only 0.07 s, because the router forgets the failure at the peer's next answer.
+
+<!-- table asknext -->
+| Situation | Slots 5 to 12 | Any peer | Not one that just failed | Soonest expected answer | Soonest less any peer | Soonest less the second |
+|---|---|---|---|---|---|---|
+| One node in five leaves half of the requests unanswered | Payload p99, all nodes, s | 2.61 | 2.55 | 2.11 | −0.51 [−0.55, −0.47] | −0.44 [−0.52, −0.36] |
+| One node in five leaves half of the requests unanswered | Block p99, all nodes, s | 2.36 | 2.28 | 1.86 | −0.49 [−0.53, −0.46] | −0.42 [−0.47, −0.37] |
+| One node in five leaves half of the requests unanswered | Received, home nodes, MB | 4.5 | 4.5 | 4.4 | −0.1 [−0.1, −0.0] | −0.0 [−0.1, +0.0] |
+| Every peer answers | Payload p99, all nodes, s | 2.03 | 2.03 | 1.88 | −0.15 [−0.24, −0.06] | −0.15 [−0.21, −0.09] |
+| Every peer answers | Block p99, all nodes, s | 1.78 | 1.79 | 1.63 | −0.16 [−0.19, −0.13] | −0.16 [−0.22, −0.11] |
+| Every peer answers | Received, home nodes, MB | 4.6 | 4.6 | 4.6 | −0.0 [−0.1, +0.0] | −0.0 [−0.1, +0.0] |
+<!-- end asknext -->
+
+**It learns fast, and it asks a few peers more often.** Where some peers fail, the payload already comes 0.37 s sooner in slots 2 to 4 than with a random choice [0.28, 0.46]. The busiest node gets 1,759 repeated requests in twelve slots, against 685 with a random choice. Both are means over the twelve networks, where some peers fail. In slots 5 to 12, no increase shows in the 99th percentile of the data that the nodes of a class send per slot.
+
+*What this doesn't show:* the same nodes fail in every slot, which helps a router that learns. No peer tries to look fast in order to attract requests. We ran it with push-pull for every message only.
+
+## Other loads
+
+The PQ-Orbit slot has few votes. We also ran two loads with the order and the vote counts of today's design:
+
+| Message | Many large votes | Today's sizes | Sent |
+|---|---|---|---|
+| Block, from a home node | 274,432 B | 8,192 B | at 0 s |
+| Payload | 1,048,576 B | 196,608 B | at 1 s |
+| 128 data columns | 43,008 B each | 43,008 B each | at 1 s |
+| Votes, in two subnets that home nodes don't join | 3,906 of 2,548 B | 976 of 240 B | at 3 s |
+| Aggregates | up to 64 of 266,240 B | 1,024 of 500 B | from 7.2 s; from 8 s |
+| Payload votes | 512 of 2,454 B | 512 of 146 B | at 9 s |
+
+*Many large votes* is today's design with post-quantum signatures, as in the PQ-Gasper proposal. It nearly fills a home node's downlink. An aggregator skips an aggregate that adds no votes, so fewer than 64 go
+out. In both loads a home node proposes the block, and one node in ten is cut off. The six seeds are others than above. These figures cover other nodes than the ones above, because they repeat the
+measures of earlier runs:
+
+- *Received* is for the median of all 100 home nodes, the 10 cut-off ones included.
+- *Block p99* and *payload p99* are over all 900 nodes of the network that aren't cut off, without the message's own publisher, in the slowest of the three slots that we read. So they aren't the times of home nodes alone.
+- *At cut-off VPS nodes* is over those 60 nodes, as the mean of the three slots.
+- The bytes of the aggregates are for the median of all 100 home nodes, in whole messages, duplicates included.
+
+A node that never gets the message counts with the end of the slot, in the differences too.
+
+<!-- table loads -->
+| Load | Protocol | Received, all home nodes, MB | Block p99, all nodes not cut off, s | Payload p99, the same nodes, s | Block p99, cut-off VPS nodes, s | Payload p99, cut-off VPS nodes, s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Many large votes | Plain gossipsub | 75.0 | 7.63 | at least 11.00 | 2.00 | 1.14 |
+| Many large votes | Gossipsub-Plus | 68.4 | 3.16 | 4.59 | 2.86 | 2.26 |
+| Many large votes | PushPull for block and payload | 59.3 | 3.13 | 3.53 | 2.79 | 2.40 |
+| Today's sizes | Plain gossipsub | 16.6 | 0.20 | 0.97 | 0.45 | 0.82 |
+| Today's sizes | Gossipsub-Plus, 200 ms | 13.3 | 0.21 | 0.79 | 0.76 | 1.32 |
+| Today's sizes | Gossipsub-Plus | 13.3 | 0.20 | 0.78 | 0.74 | 1.37 |
+| Today's sizes | PushPull for block and payload | 11.8 | 0.45 | 1.30 | 0.83 | 1.60 |
+<!-- end loads -->
+
+<!-- table loadsdiff -->
+| Load | Comparison | Received, all home nodes, MB | Block p99, all nodes not cut off, s | Payload p99, the same nodes, s |
+| --- | --- | --- | --- | --- |
+| Many large votes | Gossipsub-Plus less plain gossipsub | −6.5 [−7.6, −5.5] | −4.46 [−5.82, −3.11] | −6.41 [−6.62, −6.20] |
+| Many large votes | PushPull for block and payload less Gossipsub-Plus | −9.1 [−10.2, −8.1] | −0.03 [−0.43, +0.36] | −1.06 [−1.51, −0.61] |
+| Today's sizes | Gossipsub-Plus, 200 ms less plain gossipsub | −3.3 [−3.5, −3.1] | +0.01 [−0.01, +0.02] | −0.18 [−0.20, −0.15] |
+| Today's sizes | Gossipsub-Plus less plain gossipsub | −3.4 [−3.7, −3.1] | +0.00 [−0.01, +0.02] | −0.19 [−0.21, −0.16] |
+| Today's sizes | Gossipsub-Plus less Gossipsub-Plus, 200 ms | −0.0 [−0.2, +0.1] | −0.01 [−0.01, +0.00] | −0.01 [−0.03, +0.01] |
+| Today's sizes | PushPull for block and payload less Gossipsub-Plus | −1.4 [−1.7, −1.2] | +0.25 [+0.23, +0.28] | +0.52 [+0.32, +0.72] |
+<!-- end loadsdiff -->
+
+**With many large votes, both levels bring the messages sooner to the slowest nodes,** and these set the p99 over all nodes. The bytes fall less than in the PQ-Orbit slot, because much of the traffic is aggregates: a home node still receives about 37 MB of them with Gossipsub-Plus. With it, the block's p99 is 3.16 s in place of 7.63 s, and the payload's is 4.59 s, where with plain gossipsub fewer than 99 % of the nodes have the payload when the slot ends. Push-pull for the block and the payload saves another 9.1 MB and has the payload 1.06 s sooner. For the block no difference shows: −0.03 s [−0.43, +0.36].
+
+**At today's sizes, Gossipsub-Plus helps a little and push-pull delays.** Gossipsub-Plus saves 3.4 of 16.6 MB and has the payload 0.19 s sooner. Between the windows of 200 ms and 800 ms, no difference shows in bytes or in time. Push-pull for the block and the payload saves another 1.4 MB, but the block then comes 0.25 s later and the payload 0.52 s later. The links have room there, and each pull takes a round trip more than a push.
+
+**Cut-off nodes wait longer in both loads.** With many large votes, the cut-off VPS nodes have the payload at 1.14 s with plain gossipsub, 2.26 s with Gossipsub-Plus and 2.40 s with push-pull. At today's sizes it is 0.82, 1.37 and 1.60 s.
+
+### Push-pull for every message in these loads
+
+We then ran push-pull for every message in both loads, with the limit of 512 announcements. Beside it we ran push-pull for the block and the payload again, with the limit of 10. So these figures show what the messages and the limit change together.
+
+**With many large votes, it takes most of the remaining bytes away.** A home node receives 12.9 MB in place of 59.2 MB. The aggregates change most: 7.1 MB in place of 39.2 MB. The payload arrives 1.42 s sooner [1.07, 1.77].
+
+**There too, only the slowest nodes gain time.** 99 % of the VPS nodes that receive pushes have the payload at 1.95 s with push-pull for every message, and at 0.84 s with Gossipsub-Plus.
+
+**For the block, six seeds don't settle the difference there:** −1.26 s [−3.04, +0.51]. This figure takes the slowest of three slots, and a single slow slot moves it. With push-pull for every message, the block's p99 is 1.6 to 2.2 s in 17 of the 18 slots and 5.7 s in the other one. With push-pull for the block and the payload it is 2.5 to 3.5 s in 16 slots, and 4.6 and 6.2 s in the other two. We had decided beforehand to recommend push-pull for every message for a load only if it saves at least 1 MB and the 95 % intervals leave no room for a delay of more than 0.25 s in either p99 time. So we give the figures for this load, and no recommendation.
+
+At today's sizes we ran it in two ways. Gossipsub-PushPull asks that nodes send an `IDONTWANT` for every message that push-pull is on for. In the first runs they send it only from 1 KiB on, as gossipsub usually does, so not for the votes of 240 B, the aggregates of 500 B and the payload votes of 146 B. A router then doesn't learn from an `IDONTWANT` which peers have one of these. In the second runs they send it from 100 B on, so for all of them. Only the second runs do what the specification asks. Push-pull for the block and the payload keeps 1 KiB in both, because those two messages are larger. In the other loads every message is larger than 1 KiB.
+
+**At today's sizes, push-pull for every message takes 5.1 MB more away, and no further delay shows.** In the second runs, a home node receives 6.6 MB in place of the 11.7 MB with push-pull for the block and the payload [5.0, 5.2 less]. For neither message does a difference in time show, and the intervals leave no room for a delay of more than 0.25 s. So a network that uses push-pull at these sizes does better with every message.
+
+**Compared with Gossipsub-Plus, both kinds of push-pull delay the messages there.** With push-pull for every message, a home node receives half as much, 6.6 in place of 13.3 MB. The block comes 0.25 s later [0.21, 0.28] and the payload 0.51 s [0.47, 0.55]. The figures for Gossipsub-Plus are those of the table above, on the same seeds.
+
+**The cut-off VPS nodes wait longer too.** With push-pull for every message, they have the payload 0.22 s later than with Gossipsub-Plus at today's sizes [0.14, 0.31], and 0.19 s later with many large votes [0.13, 0.26].
+
+The `IDONTWANT`s for small messages save 0.6 MB of the 5.1. Not all of them were read. go-libp2p-pubsub reads at most ten IDs in one RPC, and up to 12 % of the IDs came after the tenth. It also ignores the `IDONTWANT`s of a peer that has sent 1,000 RPCs with them in a heartbeat, and that happened to 50,000 to 75,000 RPCs in a run. A router could split its IDs over more RPCs, but then it reaches the second limit sooner. We tried neither that nor other limits.
+
+<!-- table every -->
+| Load | Figure | PushPull for block and payload | PushPull for every message | Difference |
+| --- | --- | --- | --- | --- |
+| Many large votes | Received, all home nodes, MB | 59.2 | 12.9 | −46.3 [−47.3, −45.3] |
+| Many large votes | Block p99, all nodes not cut off, s | 3.94 | 2.67 | −1.26 [−3.04, +0.51] |
+| Many large votes | Payload p99, the same nodes, s | 3.71 | 2.29 | −1.42 [−1.77, −1.07] |
+| Many large votes | Block p99, cut-off VPS nodes, s | 3.20 | 2.49 | −0.70 [−1.33, −0.07] |
+| Many large votes | Payload p99, cut-off VPS nodes, s | 2.27 | 2.45 | +0.18 [−0.05, +0.41] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Received, all home nodes, MB | 11.7 | 7.2 | −4.5 [−4.6, −4.4] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Block p99, all nodes not cut off, s | 0.44 | 0.44 | −0.00 [−0.03, +0.03] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Payload p99, the same nodes, s | 1.27 | 1.28 | +0.02 [−0.05, +0.08] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Block p99, cut-off VPS nodes, s | 0.80 | 0.81 | +0.00 [−0.04, +0.05] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Payload p99, cut-off VPS nodes, s | 1.61 | 1.57 | −0.04 [−0.19, +0.12] |
+<!-- end every -->
+
+<!-- table idontwant -->
+| Load | Figure | PushPull for block and payload | PushPull for every message | Difference |
+| --- | --- | --- | --- | --- |
+| Today's sizes | Received, all home nodes, MB | 11.7 | 6.6 | −5.1 [−5.2, −5.0] |
+| Today's sizes | Block p99, all nodes not cut off, s | 0.44 | 0.45 | +0.01 [−0.03, +0.05] |
+| Today's sizes | Payload p99, the same nodes, s | 1.30 | 1.29 | −0.00 [−0.13, +0.12] |
+| Today's sizes | Block p99, cut-off VPS nodes, s | 0.82 | 0.83 | +0.01 [−0.04, +0.06] |
+| Today's sizes | Payload p99, cut-off VPS nodes, s | 1.55 | 1.59 | +0.04 [−0.06, +0.14] |
+<!-- end idontwant -->
+
+**In these loads, routers reached the limit of 512.** They then pushed in place of an announcement: 5.0 to 5.4 million times in a run at today's sizes, and 8.7 to 9.8 million times with many large votes. A run has 1,000 nodes and four slots. A higher limit might save more bytes there. We didn't try one.
+
+### The request window with silent peers at today's sizes
+
+At today's sizes, no difference shows between the two windows as long as every peer answers. We ran them again with one node in ten silent.
+
+**With silent peers, 800 ms costs the cut-off nodes much time there.** The cut-off VPS nodes have the block 0.91 s later than with 200 ms [0.75, 1.07], and the payload 0.64 s later [0.40, 0.88]. Nothing else shows: for the bytes that a home node receives the difference is −0.1 MB [−0.2, +0.0], and for the nodes that aren't cut off both p99 times stay within 0.02 s. With 200 ms, the home nodes repeat more requests, but no more bytes show. So the constant has to fit the load: 200 ms here, and 800 ms where large messages fill the home downlinks.
+
+<!-- table silentwindow -->
+| Load | Figure | Gossipsub-Plus, 200 ms | Gossipsub-Plus, 800 ms | Difference |
+| --- | --- | --- | --- | --- |
+| Today's sizes, silent peers | Received, all home nodes, MB | 13.3 | 13.2 | −0.1 [−0.2, +0.0] |
+| Today's sizes, silent peers | Block p99, all nodes not cut off, s | 0.20 | 0.20 | −0.00 [−0.02, +0.01] |
+| Today's sizes, silent peers | Payload p99, the same nodes, s | 0.78 | 0.78 | +0.00 [−0.01, +0.01] |
+| Today's sizes, silent peers | Block p99, cut-off VPS nodes, s | 0.88 | 1.79 | +0.91 [+0.75, +1.07] |
+| Today's sizes, silent peers | Payload p99, cut-off VPS nodes, s | 1.42 | 2.07 | +0.64 [+0.40, +0.88] |
+<!-- end silentwindow -->
+
+### The measured window in the two other loads
+
+We also ran the measured window in both loads, on the same six seeds as the constants.
+
+**With many large votes, push-pull for every message costs more bytes with it.** A home node receives 2.7 MB more than with 800 ms [2.2, 3.1]. Over all nodes that aren't cut off, the payload's p99 is 0.73 s later on average, but six seeds don't settle whether it is later at all [−0.07, +1.52].
+
+**Gossipsub-Plus saves bytes with it there, but fewer votes arrive.** A home node receives 2.9 MB less than with 800 ms [2.0, 3.8], and none of the four p99 times is worse, with a margin of 0.25 s. By the end of the slot, the home nodes that aren't cut off have 95.7 % of the votes in the aggregates that were sent, against 98.2 % with 800 ms. (A slot's aggregates hold up to 31,248 votes, 1,953 for each of 16 committees.) The share is lower in all six seeds. We had set no rule for this figure before the runs. But the simulator in which we first built them shows the same, on twelve seeds that include these six: 65.7 in place of 68.9 MB, and 96.1 in place of 98.1 % of the votes.
+
+<!-- table measuredloads -->
+| Many large votes | Figure | 800 ms | Measured | Difference |
+| --- | --- | --- | --- | --- |
+| Gossipsub-Plus | Received, all home nodes, MB | 68.4 | 65.5 | −2.9 [−3.8, −2.0] |
+| Gossipsub-Plus | Block p99, all nodes not cut off, s | 3.16 | 2.84 | −0.32 [−0.51, −0.13] |
+| Gossipsub-Plus | Payload p99, the same nodes, s | 4.59 | 4.27 | −0.32 [−0.66, +0.02] |
+| Gossipsub-Plus | Block p99, cut-off VPS nodes, s | 2.86 | 2.61 | −0.26 [−0.54, +0.02] |
+| Gossipsub-Plus | Payload p99, cut-off VPS nodes, s | 2.26 | 2.13 | −0.13 [−0.35, +0.10] |
+| Gossipsub-Plus | Votes in aggregates that home nodes not cut off have by 12 s, % | 98.2 | 95.7 | −2.5 [−3.9, −1.1] |
+| PushPull for every message | Received, all home nodes, MB | 12.9 | 15.6 | +2.7 [+2.2, +3.1] |
+| PushPull for every message | Block p99, all nodes not cut off, s | 2.67 | 2.64 | −0.03 [−2.21, +2.15] |
+| PushPull for every message | Payload p99, the same nodes, s | 2.29 | 3.01 | +0.73 [−0.07, +1.52] |
+| PushPull for every message | Block p99, cut-off VPS nodes, s | 2.49 | 2.44 | −0.05 [−0.81, +0.71] |
+| PushPull for every message | Payload p99, cut-off VPS nodes, s | 2.45 | 2.13 | −0.32 [−0.52, −0.12] |
+| PushPull for every message | Votes in aggregates that home nodes not cut off have by 12 s, % | 100.0 | 99.9 | −0.1 [−0.2, −0.0] |
+<!-- end measuredloads -->
+
+**At today's sizes it is no worse than a constant, as long as every peer answers.** We compared it with 200 ms for Gossipsub-Plus and with 800 ms for push-pull for every message, without `IDONTWANT` below 1 KiB. The margins are 1 MB and 0.25 s.
+
+**With silent peers at today's sizes, the times at the cut-off VPS nodes lie between those with the two constants.** With Gossipsub-Plus, the block's p99 there is 1.44 s on average, against 0.88 s with 200 ms and 1.79 s with 800 ms. The payload's is 1.85 s, against 1.42 and 2.07 s. The difference to 200 ms is 0.56 s for the block [0.01, 1.10] and 0.43 s for the payload [0.06, 0.79], so six seeds don't settle whether it is more than 0.25 s. Nor do they settle whether the times are shorter than with 800 ms.
+
+These runs were made hours after those with the constants. In another comparison, two sets of runs with the same settings, made at different times, were 0.21 to 0.24 s apart in the block's p99 at nodes with links of 200/100 Mbps or less. So a difference of that size in the times above may not come from the window.
+
+## Differences from Anton Nashatyrev's simulations
+
+Anton Nashatyrev published [27 simulations of the PQ-Orbit block](https://nashatyrev.github.io/jvm-libp2p/pq-orbit/) on 23 December 2026, on jvm-libp2p. They ask another question than ours: how should the *block* travel? Whole, in parts, or rebuilt
+from the votes that a node already has? We ask what the two gossipsub levels change for the *whole slot*. The two studies complement each other. A block sent in parts would also travel over one of
+these routers.
+
+Anton's runs aren't all of one kind. A node has eight or four mesh peers, and four improvements to gossipsub are on or off. Runs without them exist only with four mesh peers. With them, a node asks one announcer at a time, and the next one after
+200 ms. It leaves a peer out for 30 s if that peer hasn't answered after 400 ms. Where a block travels in parts, a node asks three peers for each missing part. We compare our results with the run that is nearest to ours: the whole block, one slot
+of votes, eight mesh peers and the improvements.
+
+**What is alike in that run:** 1,000 nodes in the same five link classes, eight mesh peers, 256 votes per slot, 128 columns, and requests to one peer at a time.
+
+**What differs:**
+
+| | Anton's | Ours |
+|---|---|---|
+| Connections per node (peer count) | 200 for operators, 100 for the others | 100 |
+| One-way latency | 146 ms on average | 55 ms; 146 ms in one situation |
+| Block | 518 KiB; also with two and three slots of votes | 587,029 B; 2,326,324 B after missed slots |
+| Votes | 2,048 B, all at 3 s | 2,408 B, when the voter has the block, at 3 s at the latest |
+| Voters | operators and VPS nodes | operators, and some from every class |
+| Payload | 64 messages of 16 KiB on 64 topics | one message of 1 MiB |
+| Payload votes | none | 32 |
+| Cost of checking a vote | none | 32 µs |
+| Votes held until the block arrives | no | yes |
+| `IDONTWANT` | for messages from 16 KiB on, so never for a vote | from 1 KiB on |
+| Request window | 200 ms; a peer that hasn't answered after 400 ms gets no request for 30 s | 200 ms, 800 ms and measured |
+| Silent peers, cut-off nodes | none | one node in ten each, in the situations that have them |
+| Runs | one per setting; the second of two slots is read | six seeds; three slots are read |
+
+Two of these differences matter most for reading the results side by side:
+
+- **A window of 200 ms is shorter than the mean round trip in Anton's network,** 292 ms. An answer that is still on its way can then bring a second request, if another peer has announced the message. In our
+  network the mean round trip is 110 ms. We don't know how many requests expire in Anton's runs.
+- **The payload as one message** has to arrive whole before a node can pass it on. In 64 parts, each part moves on as soon as it arrives.
+
+**Anton's setup in our simulator.** We also ran Anton's sizes, voters, latencies and request rules in our simulator, as closely as we could. The payload's figure is over its 64 parts, each taken as a message of its own:
+
+<!-- table anton -->
+| Second slot, home nodes | Received per slot, mean | Block p99 | Payload chunk p99, from release |
+|---|---|---|---|
+| Anton's simulator, one run | 24.2 MB | 3.54 s | 1.71 s |
+| Ours, Anton's request rules, three seeds | 28.7 MB (28.2 to 29.1) | 4.11 s (4.00 to 4.22) | 1.62 s (1.56 to 1.69) |
+| Ours, Gossipsub-Plus with 800 ms, three seeds | 24.9 MB (24.7 to 25.1) | 3.97 s (3.53 to 4.36) | 1.60 s (1.48 to 1.69) |
+<!-- end anton -->
+
+Some differences remain in these runs. Anton's operators have 200 peers. Anton draws the senders of block, payload and columns separately, and we use one operator for all three. Anton's nodes announce a
+message to each peer once, drop queued copies when an `IDONTWANT` arrives, and take turns between the messages of a batch. The graph, the distribution of the latencies and the model of the
+transport differ too. No run isolates any of these, so we can't say which one causes how much of the gap.
+
+**What only Anton's simulations show:** the block in parts, the block rebuilt from votes that the node has, and four mesh peers in place of eight.
+
+**What only ours show:** Gossipsub-PushPull, the comparison of request windows, silent peers, nodes that nobody pushes to, votes that depend on the block, and the spread over seeds.
+
+## Check on a second simulator
+
+We ran three of the six seeds of every situation of the PQ-Orbit slot on a second simulator too, and all three seeds of Anton's setup, the one in which we first built these runs. For each seed, both draw the same network, the same senders and the same silent and cut-off nodes.
+
+| | Second simulator | Wavetank |
+|---|---|---|
+| Slot, network and measurements | built into Prysm's test code | written separately |
+| Simulated links | simnet with our changes | the same code |
+| Router | go-libp2p-pubsub 0.17.0 with the changes for the two levels | 0.19.0 with the same changes, ported |
+| Connections | go-libp2p 0.48.0, quic-go 0.59.0 | go-libp2p 0.51.0, quic-go 0.64.1 |
+
+- **The router's two releases handle messages alike.** What 0.19 adds is a tracing hook, which Wavetank uses only to count bytes, and a query for partial messages, which we don't use.
+- **The port also corrects three cases that no run has:** a peer that disconnects, a push to peers outside the mesh, and an announcement from a peer that already has too many open.
+- **The newer QUIC version sends differently in two ways.** While a connection is still speeding up, it paces its packets at twice the window per round trip, and the older version at 1.25 times. When it takes packets for lost and cuts its window, and all of them arrive after all, it takes the cut back. The older version keeps the cut.
+- **The meshes differ.** The order of events isn't the same in the two simulators, so a node has other mesh peers. The second simulator also draws some choices of whom to ask next from a source that the run's seed doesn't fix.
+- **One diagnostic counter means something else.** It gives the highest number of announcements that a peer received in a heartbeat. With Gossipsub-PushPull, the second simulator counts only the control messages that carry an `IHAVE` there, and Wavetank counts all of them. We don't compare it. The limit on announcements itself follows the same rule in both.
+
+We set the margins before we read any result: 10 % or 0.5 MB for bytes, 0.4 s or 15 % for the p99 times, 5 percentage points for a share of deliveries, and the same sign for a difference between two variants, unless the interval of either simulator includes zero.
+
+**Of the 347 figures that we compared, 340 lie within these margins.** The numbers and sizes of the messages, the voters and the pairs of nodes that count are equal in both simulators for every seed.
+
+**One of the other seven is a p99 time:** the payload's in the typical situation, with Gossipsub-PushPull for block and payload. It was 3.22 s on the second simulator and 3.88 s on Wavetank, and the margin allows 0.48 s. We repeated six pairs of seed and situation, typical and with silent peers, three times on each simulator. Over all of them the two differ by −0.02 s, with a 99 % interval from −0.38 to +0.34 s, and the margin for the repeats was 0.58 s. The first gap is no larger than what repeated runs of one seed can differ by.
+
+**The other six are shares of deliveries by a fixed time.** Five belong to the home proposer: the block by 3 s with three variants, the votes with one, and the columns with plain gossipsub. The sixth is the block by 3 s after missed slots. We first repeated these runs on the same seeds, with a rule for how much chance may explain. Two of the six failed that rule. For the votes with a home proposer, Wavetank had 5.3 points more in the repeats, with a 99 % interval from 0.4 to 10.2. For the block after missed slots, the first runs were 9.6 points apart, and chance allows 9.4. In both cases the repeats pointed the other way than the first runs, but a smaller steady difference remained possible. So we ran both again on twelve new seeds, twice on each simulator, with the test fixed beforehand: the 90 % interval of the difference has to stay within 5 points.
+
+| Home nodes, Gossipsub-PushPull for every message | Second simulator | Wavetank | Difference, 90 % interval | |
+|---|---|---|---|---|
+| Home proposer, votes by 5 s | 92.9 % | 92.7 % | −0.2 points [−2.5, +2.1] | agrees |
+| Missed slots, block by 3 s | 80.9 % | 82.1 % | +1.3 points [−4.7, +7.2] | undecided |
+
+**The second figure stays undecided.** Many home nodes get the large block at about 3 s, so a small shift in time moves many of them across the limit. From seed to seed, the difference ran from −18 to +22 points. The block's p99 time in the same runs differs by only +0.03 s [−0.17, +0.23]. For this reason no conclusion in this document rests on such a share alone.
+
+**Two small differences remain** in the runs on the new seeds. All intervals for these runs, also those of times and bytes, are 90 % intervals. With a home proposer, a home node on Wavetank receives 0.06 MB less [0.01, 0.10], of 4.80 MB, and the payload's p99 is 0.11 s sooner [0.02, 0.20]. Both are far inside the margins.
+
+## Limits
+
+- **No attacker.** The only misbehaviour we simulate is that nodes leave all or half of the IDs requested from them unanswered.
+- **No peer scores.** The routers don't score their peers. Gossipsub's score can punish a mesh peer that delivers too few messages (`P₃`). A delivery counts there whether the message was pushed or requested, and an announcement doesn't count. With push-pull most mesh peers only announce, so a network that uses `P₃` has to check it first.
+- **One implementation.** All runs use a modified go-libp2p-pubsub. Other routers differ in details that the specification leaves open.
+- **Who runs the validators is an assumption.** With more votes from home nodes, their uplinks would carry more.
+- **No blobs beyond the 128 columns, no bids and no proposer preferences** are sent.
+- **The large block after missed slots is a test of size.** The specification also limits how many such signatures a block may take, so a real block could be smaller.
+- **The simulated router differs from the specifications:**
+  - It can request a message from the same peer again without a limit.
+  - It starts a request's window without checking that its send queue took the request.
+  - It sends each repeated request in an RPC of its own.
+  - It drops the offers for a message as soon as a copy arrives, so it doesn't request a message again if it loses the copy before validation.
+  - It removes offers older than 30 s at its heartbeat, so it can still use one for up to a heartbeat longer.
+  - It sends no `IDONTWANT` for messages below 1 KiB, unless we say otherwise. That matters only for push-pull for every message at today's sizes.
+  - It chooses the peers that it pushes to by a hash of its own ID, the peer's ID and the message's ID. That spreads the pushes as a random choice would, but we didn't compare the two.
+- **Parking.** On Wavetank, the simulator's separate parking timer is 1 ms with our request rules, so it has next to no effect, and 30 s with Anton's. Except in the comparison of whom to ask next, a router with our rules also prefers peers that haven't failed since their last answer, among those that it hasn't asked for the message yet.
+
+## Reproducing the runs
+
+The simulator is [Wavetank](https://github.com/cskiraly/wavetank-simulator) v0.7.0. Its folder `scenarios/pq-orbit/` has one file for each protocol, with every setting of the typical situation:
+
+    git clone --branch v0.7.0 https://github.com/cskiraly/wavetank-simulator && cd wavetank-simulator
+    go run ./cmd/wavetank run scenarios/pq-orbit/plus.toml > plus.log
+    go run ./cmd/wavetank run -set segment_seed=2048 -set smsg_silent_pct=10 scenarios/pq-orbit/plus.toml > plus-silent.log
+
+The section "PQ-Orbit's slot" of `docs/scenarios.md` there lists what to set for the other variants and situations of that slot. For the other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a run's log. A run of the PQ-Orbit slot took 2 to 12 minutes on 20 to 48 threads and up to 84 GiB of memory, so it needs a server. With many large votes the longest took 31 minutes, and with twelve slots 22.
+
+A seed fixes the network and the planned senders. It doesn't fix the order in which the simulator handles events at the same moment, so two runs of one seed differ a little in times and bytes. What arrives when can also change which block a vote is for, and which aggregates are sent. With Gossipsub-PushPull for block and payload, we ran six pairs of seed and situation three times each. Within one seed, the standard deviation is 0.14 MB for the bytes that a home node receives in a slot, 0.27 s for the time by which 99 % of the home nodes have the block, and 0.38 s for the same time of the payload.
+
+**The logs** of the Wavetank runs behind the tables, apart from the check on a second simulator, and the script that computes the tables from them, are in the folder `gossipsub-levels/` of [eth-networking-studies](https://github.com/cskiraly/eth-networking-studies), tag `gossipsub-levels-2`.
+
+**The version that ran.** Most runs used a development version of Wavetank from just before v0.6.0, with the go-libp2p-pubsub fork at commit e0f8bf0. The runs of "When only some nodes follow Gossipsub-Plus" used v0.6.0's code and the fork's commit that it names, 8fec240. v0.6.0 has three more changes than the development version, and no figure here depends on them:
+
+- *What happens to a payload that waits for a block* when the block arrives at the very end of the slot is now settled, and a cell without a block in some slots can use that rule. No simulation combines missed slots with a payload that waits.
+- *The offers of a peer that disconnects* are dropped also when the request rules are off. All our variants of the two levels have the request rules on, and no node leaves the network.
+- *Networks where only some nodes follow the rules* can run. The setting is off by default.
+
+Eight small simulations on both of these versions agreed on all 1,114 settings and counts that we compared. We left out the aggregates that depend on what has arrived.
+
+The runs with twelve slots used a development version from just before v0.7.0, with the fork's commit 8d9da60, which v0.7.0 names. v0.7.0 adds to v0.6.0 the two other ways to choose the next peer, a window for each topic, and nodes that leave some requests unanswered. All three are off by default.
+
+### All six seeds
+
+The differences behind the main claims, seed by seed:
+
+<!-- table seeds -->
+| Situation | Comparison | Figure | Six seeds |
+|---|---|---|---|
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Received, MB | −48.5 −49.1 −48.7 −48.8 −47.6 −48.9 |
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Block p99, s | −3.66 −3.74 −3.50 −3.96 −3.72 −4.07 |
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Payload p99, s | −6.63 −6.85 −6.69 −6.89 −6.93 −6.80 |
+| Typical | Gossipsub-Plus less plain gossipsub | Received, MB | −49.4 −49.8 −49.9 −49.0 −50.0 −49.7 |
+| Typical | Gossipsub-Plus less plain gossipsub | Block p99, s | −3.93 −3.85 −3.61 −3.79 −3.83 −3.89 |
+| Typical | Gossipsub-Plus less plain gossipsub | Payload p99, s | −7.04 −6.94 −6.39 −6.94 −7.03 −6.82 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Received, MB | −14.8 −14.5 −15.1 −14.5 −15.9 −14.8 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Block p99, s | +0.26 +0.30 +0.19 +0.23 +0.71 +0.68 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Payload p99, s | −0.25 +0.30 −0.20 +0.10 +0.34 +0.21 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Received, MB | −14.7 −14.6 −14.4 −15.0 −14.1 −14.5 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Block p99, s | +0.48 +0.21 +1.13 +0.34 +0.47 +0.45 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Payload p99, s | +0.35 −0.06 +0.13 +0.79 +0.16 −0.25 |
+| Typical | PushPull for every message less PushPull for block and payload | Received, MB | −5.6 −5.7 −5.7 −5.7 −5.8 −5.8 |
+| Typical | PushPull for every message less PushPull for block and payload | Block p99, s | −0.96 −0.47 −1.61 −0.76 −0.41 −0.74 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload p99, s | −0.95 −1.24 −1.87 −1.31 −0.71 −0.69 |
+| Typical | PushPull for every message less PushPull for block and payload | Block in time, home nodes, points | +1.5 +2.6 +1.5 +2.2 +1.1 +1.1 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload in time, home nodes, points | +0.0 +0.4 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Columns in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Votes in time, home nodes, points | +0.4 +0.0 +0.0 +0.1 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Block in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.3 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Columns in time, cut-off nodes, points | +0.1 +0.0 −0.2 −0.2 −0.1 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Votes in time, cut-off nodes, points | +0.4 +0.0 +0.0 +0.1 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload votes in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Received, MB | −5.6 −5.8 −5.5 −5.8 −6.1 −5.7 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block p99, s | −0.61 −0.71 −0.73 −1.01 −0.79 −0.32 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload p99, s | −2.00 −1.18 −0.90 −0.67 −1.11 −1.05 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block in time, home nodes, points | +5.2 +3.7 +2.2 +2.6 +1.5 +1.5 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload in time, home nodes, points | +0.4 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Columns in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Votes in time, home nodes, points | +0.4 −0.1 +0.1 +0.7 −0.4 +0.7 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block in time, cut-off nodes, points | −0.7 +0.0 +0.0 −1.3 +1.0 +0.3 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Columns in time, cut-off nodes, points | +0.1 +0.0 −0.1 +0.1 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Votes in time, cut-off nodes, points | +0.4 −0.1 +0.1 +0.6 −0.4 +0.6 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload votes in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for every message, limit 10 | Received, MB | −3.0 −2.9 −2.9 −3.0 −2.9 −3.0 |
+| Typical | PushPull for every message less PushPull for every message, limit 10 | Votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Received, MB | −21.3 −21.2 −21.4 −20.9 −22.2 −21.4 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Block p99, s | −0.71 −0.24 −0.72 −0.27 −0.32 −0.45 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Payload p99, s | −1.35 −0.52 −1.14 −1.33 −1.02 −1.32 |
+| Typical | PushPull for every message less Gossipsub-Plus | Received, MB | −20.3 −20.3 −20.1 −20.7 −19.9 −20.2 |
+| Typical | PushPull for every message less Gossipsub-Plus | Block p99, s | −0.47 −0.25 −0.48 −0.43 +0.06 −0.30 |
+| Typical | PushPull for every message less Gossipsub-Plus | Payload p99, s | −0.60 −1.30 −1.74 −0.52 −0.55 −0.94 |
+| Typical | PushPull for every message less half of PushPull for every message, limit 10 | Votes, MB | −0.76 −0.73 −0.70 −0.72 −0.71 −0.71 |
+<!-- end seeds -->

@@ -1,6 +1,8 @@
 # Gossipsub-Plus and Gossipsub-PushPull in simulation: logs and tables
 
-These are the logs behind [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), and the script that computes its tables.
+These are the logs behind [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, and all of its results.
+
+To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the setup, every table and the limits, with an index for each of the two specifications.
 
 | File | What it holds |
 |---|---|
@@ -16,9 +18,12 @@ These are the logs behind [Gossipsub-Plus and Gossipsub-PushPull in simulation](
 | `window.tar.xz` | 12 runs with request windows of 200 and 800 ms at today's message sizes, with silent peers |
 | `ownwait.tar.xz` | 18 runs on the publisher's wait: 12 of Gossipsub-Plus without it, and 6 of plain gossipsub with it and with a home proposer. The runs to compare them with are in `orbit.tar.xz` |
 | `twelveslots.tar.xz` | 102 runs of PQ-Orbit's slot with twelve slots each: 72 with three ways to choose the next peer to ask, half of them with nodes that leave requests unanswered, and 30 on the measured request window |
+| `measured.tar.xz` | 30 runs of the two other loads with the measured request window. The runs to compare them with are in `loads.tar.xz`, `every.tar.xz` and `window.tar.xz` |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
-| `tables.py` | computes the document's tables of results on Wavetank from the logs. The row from Anton Nashatyrev's report is copied. The check on a second simulator isn't part of it |
-| `tables.txt` | what it prints: the document's tables, and four more with figures that the document gives in its text only |
+| `RESULTS.md` | the setup and all results |
+| `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
+| `tables.py` | computes the tables of `RESULTS.md` on Wavetank from the logs. The row from Anton Nashatyrev's report is copied. The check on a second simulator isn't part of it |
+| `tables.txt` | what it prints: the document's tables, and five more with figures that the document gives in its text only |
 
     for f in *.tar.xz; do tar xf $f; done
     python3 tables.py logs

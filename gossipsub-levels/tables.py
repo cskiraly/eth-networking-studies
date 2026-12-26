@@ -5,12 +5,12 @@ usage: python3 tables.py LOGS                 prints every table
        python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
        python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
 
-LOGS holds twelve folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+LOGS holds thirteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
 pushes with a home proposer), loads (the two other loads), adoption (networks
 where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
 idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
-(Gossipsub-Plus without the publisher's wait, and plain gossipsub with it; the runs to compare them with are in orbit) and twelveslots (PQ-Orbit's slot, twelve slots a run:
-three orders of requests, and the measured window). Tables whose name starts with "text" hold figures
+(Gossipsub-Plus without the publisher's wait, and plain gossipsub with it; the runs to compare them with are in orbit), twelveslots (PQ-Orbit's slot, twelve slots a run:
+three orders of requests, and the measured window) and measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window). Tables whose name starts with "text" hold figures
 that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
 
 A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
@@ -232,6 +232,67 @@ def faster_tables(logs):
     return {"fasternodes": table(["Typical, nodes that receive pushes, p99, s"] + [NAMES[v] for v in three] + ["PushPull for every message less Gossipsub-Plus"], rows)}
 
 
+MESSAGE = {"block": 587029, "payload": 1048576}  # bytes of PQ-Orbit's block and payload
+
+
+def arrival_tables(logs):
+    """The typical situation: how many copies of the block and the payload a home node receives, and when half, 90 % and 99 % of the nodes have them."""
+    runs = {(x.variant, x.seed): x for x in logs if x.situation == "typical" and x.variant in FOUR}
+    if set(runs) != {(v, s) for v in FOUR for s in SEEDS}:
+        stop("not the 24 runs of the typical situation")
+    copies, rows = [], []
+    for name, group in (("receive pushes", "other"), ("are cut off", "cut-off")):
+        for k, size in MESSAGE.items():
+            mean = lambda v: sum(int(one(rf"^nodes \[{group} home\] {k} bytes received, mean of \d+: (\d+)", runs[v, s].slots[n], f"{runs[v, s].path}, slot {n}, {group}, {k}"))
+                                 for s in SEEDS for n in (2, 3, 4)) / 18
+            copies.append([f"{KINDS[k]}, home nodes that {name}"] + [f"{mean(v) / size:.1f}" for v in FOUR])
+    for k in MESSAGE:
+        for c, name in (("home", "home nodes"), ("pools", "operators")):
+            for share, head in ((0.5, "half"), (0.9, "90 %"), (0.99, "99 %")):
+                cells = []
+                for v in FOUR:
+                    ends = []
+                    for s in SEEDS:
+                        times = []
+                        for n in (2, 3, 4):
+                            rel, xs, _ = arrivals(runs[v, s], n, ("other", c), k)
+                            times += [(SLOT if x is None else x) - (rel if k == "payload" else 0) for x in xs]
+                        ends.append(sorted(times)[math.ceil(share * len(times)) - 1])
+                    cells.append(f"{sum(ends) / 6:.2f}")
+                rows.append([f"{KINDS[k]}, {head} of the {name} have it after, s"] + cells)
+    return {"copies": table(["Typical, copies received per message"] + [NAMES[v] for v in FOUR], copies),
+            "quantiles": table(["Typical, nodes that receive pushes"] + [NAMES[v] for v in FOUR], rows)}
+
+
+def request_tables(logs):
+    """The typical situation: how many nodes request the block and the payload, how many requests are repeated, and what the median operator sends."""
+    three = ("Plus 800", "PP 800", "PP-all 800")
+    runs = {(x.variant, x.seed): x for x in logs if x.situation == "typical" and x.variant in three}
+    if set(runs) != {(v, s) for v in three for s in SEEDS}:
+        stop("not the 18 runs of the typical situation")
+
+    def count(v, group, who, kind):
+        """(first requests, repeated ones) per 100 nodes and message."""
+        every = again = 0
+        for s in SEEDS:
+            for n in (2, 3, 4):
+                line = one(rf"^requests by kind \[{group} {who}\] in the slot: ([^\n]*)$", runs[v, s].slots[n], f"{runs[v, s].path}, slot {n}, {group} {who}, requests")
+                a, b = map(int, one(rf"\b{kind} (\d+) requests, (\d+) asked again", line, f"{runs[v, s].path}, slot {n}, {group} {who}, {kind}"))
+                every, again = every + a, again + b
+        nodes = 18 * CLASSES[who] * (1 if group == "cut-off" else 9) / 10
+        return 100 * (every - again) / nodes, 100 * again / nodes
+
+    rows = []
+    for group, who, name in (("other", "pools", "Operators"), ("other", "home", "Home nodes"), ("cut-off", "home", "Cut-off home nodes")):
+        for k in MESSAGE:
+            got = [count(v, group, who, k) for v in three]
+            rows.append([f"{name}: request the {k}, of 100"] + [f"{x:.0f}" for x, _ in got])
+            rows.append([f"{name}: repeated requests for the {k}, per 100"] + [f"{y:.0f}" for _, y in got])
+    sent = lambda v: sum(int(one(r"^upload \[pools 100\] median KB: all (\d+) =", runs[v, s].slots[n], f"{runs[v, s].path}, slot {n}, upload")) for s in SEEDS for n in (2, 3, 4)) / 18e3
+    rows.append(["Sent by the median operator in a slot, MB"] + [f"{sent(v):.1f}" for v in three])
+    return {"requests": table(["Typical"] + [NAMES[v] for v in three], rows)}
+
+
 def orbit_tables(logs, recommended):
     runs = Runs({(x.situation, x.variant, x.seed): orbit(x) for x in logs if x.situation != "anton"}, SEEDS)
 
@@ -278,7 +339,7 @@ def orbit_tables(logs, recommended):
     rows.append([SITS["typical"], "PushPull for every message less half of PushPull for every message, limit 10", "Votes, MB", minus(" ".join(f"{p - q / 2:+.2f}" for p, q in zip(x, y)))])
     out["seeds"] = table(["Situation", "Comparison", "Figure", "Six seeds"], rows)
     out["anton"] = anton([x for x in logs if x.situation == "anton"])
-    out.update(faster_tables(logs))
+    out.update({**faster_tables(logs), **arrival_tables(logs), **request_tables(logs)})
     return out
 
 
@@ -313,8 +374,11 @@ def median_mb(log, who):
 
 
 def pushes_faster(logs):
-    f = {(int(x.env["SMSG_PP_R"]), x.seed): {**{k: slot_p99(x, ["vps"], k) for k in ("block", "payload")}, "MB": median_mb(x, "vps")} for x in logs if x.situation == "typical"}
-    return {"text four pushes, VPS nodes": four_pushes(f, SEEDS, [("block", "Block p99, VPS nodes that receive pushes, s", 2), ("payload", "Payload p99, the same nodes, s", 2), ("MB", "Received, the same nodes, MB", 1)])}
+    out = {}
+    for c, name in (("vps", "VPS nodes"), ("pools", "operators")):
+        f = {(int(x.env["SMSG_PP_R"]), x.seed): {**{k: slot_p99(x, [c], k) for k in ("block", "payload")}, "MB": median_mb(x, c)} for x in logs if x.situation == "typical"}
+        out[f"text four pushes, {name}"] = four_pushes(f, SEEDS, [("block", f"Block p99, {name} that receive pushes, s", 2), ("payload", "Payload p99, the same nodes, s", 2), ("MB", "Received, the same nodes, MB", 1)])
+    return out
 
 
 def pusheshome_tables(logs):
@@ -342,6 +406,7 @@ LOADS = {"2548": "Many large votes", "240": "Today's sizes"}
 LOAD_NAMES = {"Plain": "Plain gossipsub", "Plus 200": "Gossipsub-Plus, 200 ms", "Plus 800": "Gossipsub-Plus", "PP 800": "PushPull for block and payload"}
 LOAD_RUNS = {"2548": ("Plain", "Plus 800", "PP 800"), "240": ("Plain", "Plus 200", "Plus 800", "PP 800")}
 LOAD_PAIRS = {"2548": [("Plus 800", "Plain"), ("PP 800", "Plus 800")], "240": [("Plus 200", "Plain"), ("Plus 800", "Plain"), ("Plus 800", "Plus 200"), ("PP 800", "Plus 800")]}
+LATE = ("block", "payload", "cut block", "cut payload")  # the figures that are times
 LOAD_HEADS = [("MB", "Received, all home nodes, MB"), ("block", "Block p99, all nodes not cut off, s"), ("payload", "Payload p99, the same nodes, s"), ("cut block", "Block p99, cut-off VPS nodes, s"), ("cut payload", "Payload p99, cut-off VPS nodes, s")]
 
 
@@ -398,7 +463,12 @@ def home_tables(logs):
         stop("not the 36 runs with a home proposer")
     rows = [("home votes %", "Of the slot's 256 votes, those for its block that home nodes have by 5 s, %", 1), ("cut block p90", "Block p90 over all cut-off nodes, s", 2), ("MB", "Received, MB", 1),
             ("block p99", "Block p99, s", 2), ("payload p99", "Payload p99, s", 2), ("payload start", "Payload p99 from the slot's start, s", 2)]
-    return {"homecost": table(["Home proposer"] + [NAMES[v] for v in three] + [f"{NAMES[v]} less Gossipsub-Plus" for v in three[1:]],
+    by3 = lambda v, c: 100 * sum(y is not None and y <= 3 for x in logs if x.variant == v for s in (2, 3, 4) for y in arrivals(x, s, ("other", c), "block")[1]) / (12 * 3 * CLASSES[c] * 9 // 10)
+    cast = lambda v: sum(wait_figures(x)["cast"] for x in logs if x.variant == v) / 12
+    three_s = [[f"Block by 3 s at {n} that receive pushes, %"] + [f"{by3(v, c):.1f}" for v in three] for c, n in (("home", "home nodes"), ("pools", "operators"))]
+    three_s.append(["Votes for an older block, % of the slot's 256 votes"] + [f"{100 - cast(v):.1f}" for v in three])
+    return {"homeby3s": table(["Home proposer"] + [NAMES[v] for v in three], three_s, ""),
+            "homecost": table(["Home proposer"] + [NAMES[v] for v in three] + [f"{NAMES[v]} less Gossipsub-Plus" for v in three[1:]],
                               [[text] + [f"{sum(f[v, s][n] for s in HOME_SEEDS) / 12:.{d}f}" for v in three]
                                + [signed([f[v, s][n] - f["Plus 800", s][n] for s in HOME_SEEDS], d) for v in three[1:]] for n, text, d in rows], "")}
 
@@ -440,6 +510,45 @@ def window_tables(logs):
     return {"silentwindow": pair_table(f, [("240", "Today's sizes, silent peers")], "Plus 200", "Plus 800", ["Gossipsub-Plus, 200 ms", "Gossipsub-Plus, 800 ms"])}
 
 
+# ---------------------------------------------------------------- the measured window in the other loads
+
+def held_votes(log):
+    """Of the votes in the aggregates that were sent, the share that the home nodes that aren't cut off hold by the slot's end, in %: the mean of the three slots."""
+    got = [one(r"^other home, votes in kind aggregates: [^\n]*?; by the cutoff (\d+)/(\d+) ", log.slots[s], f"{log.path}, slot {s}, votes in aggregates") for s in (2, 3, 4)]
+    return sum(100 * int(a) / int(b) for a, b in got) / 3
+
+
+MEASURED = [("2548", False, "Plus", ("800",)), ("2548", False, "PP-all", ("800",)), ("240", False, "Plus", ("200", "800")), ("240", False, "PP-all", ("800",)), ("240", True, "Plus", ("200", "800"))]
+MEASURED_NAMES = {"Plus": "Gossipsub-Plus", "PP-all": "PushPull for every message"}
+
+
+def measured_tables(logs, before):
+    """The measured window less a constant one, on the same seeds. The constants' runs are those of the groups loads, every and window."""
+    key = lambda x: (x.env["SMSG_BYTES"], "SMSG_SILENT_PCT" in x.env, x.variant, x.seed)
+    figures = lambda x: {**load(x), **({"votes": held_votes(x)} if x.env["SMSG_BYTES"] == "2548" else {})}
+    f, g = {key(x): figures(x) for x in logs}, {}
+    if set(f) != {(l, silent, v + " measured", s) for l, silent, v, _ in MEASURED for s in LOAD_SEEDS}:
+        stop("not the 30 runs with the measured window")
+    for x in before:
+        if "SEGMENT_IDONTWANT_THRESHOLD" not in x.env and x.variant in {f"{v} {w}" for _, _, v, ws in MEASURED for w in ws}:
+            if key(x) in g:
+                stop(f"{x.path}: a second run with these settings")
+            g[key(x)] = figures(x)
+    rows = {"measuredloads": [], "textmeasured": []}
+    for l, silent, v, windows in MEASURED:
+        for w in windows:
+            for n, head in LOAD_HEADS + ([("votes", "Votes in aggregates that home nodes not cut off have by 12 s, %")] if l == "2548" else []):
+                d = 2 if n in LATE else 1
+                a, b = ([h[l, silent, f"{v} {x}", s] for s in LOAD_SEEDS] for h, x in ((f, "measured"), (g, w)))
+                if any(m.get(n + " late") for m in a + b):
+                    stop(f"{l}, {v}: a p99 time beyond the slot's end")
+                mean = lambda ms: f"{sum(m[n] for m in ms) / 6:.{d}f}"
+                name = [MEASURED_NAMES[v]] if l == "2548" else [LOADS[l] + (", silent peers" if silent else ""), MEASURED_NAMES[v], w + " ms"]
+                rows["measuredloads" if l == "2548" else "textmeasured"].append(name + [head, mean(b), mean(a), signed([x[n] - y[n] for x, y in zip(a, b)], d)])
+    return {"measuredloads": table(["Many large votes", "Figure", "800 ms", "Measured", "Difference"], rows["measuredloads"], ""),
+            "textmeasured": table(["Load", "Protocol", "Constant", "Figure", "With it", "Measured", "Difference"], rows["textmeasured"], "")}
+
+
 # ---------------------------------------------------------------- the publisher's wait
 
 def wait_figures(log):
@@ -476,7 +585,7 @@ def ownwait_tables(logs, before):
     more = [[text] + [f"{sum(cast(w, k)) / 6:.1f} ({min(cast(w, k)):.0f} to {max(cast(w, k)):.0f})" for w in (False, True)] + [signed([a - b for a, b in zip(cast(True, k), cast(False, k))], 0)]
             for k, text in (("cast", "Votes cast for the block, %"), ("home votes", "Votes by 5 s at home nodes, %"))]
     return {"ownwait": table(["Proposer", "Figure", "Without the wait", "With it", "Difference"], rows),
-            "text plain gossipsub and the wait": table(["Plain gossipsub, home proposer", "Without the wait", "With it", "Difference"], more)}
+            "plainwait": table(["Plain gossipsub, home proposer", "Without the wait", "With it", "Difference"], more)}
 
 
 # ---------------------------------------------------------------- twelve slots: whom to ask next, and the measured window after the first slots
@@ -571,7 +680,8 @@ def adoption_tables(logs):
 # ----------------------------------------------------------------
 
 PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
-         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables)}
+         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables)}
+BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window")}  # groups whose tables need the runs of others
 
 
 def main(args):
@@ -581,7 +691,7 @@ def main(args):
         sys.exit(__doc__)
     text = open(args[1]).read() if len(args) == 2 else ""
     recommended = "PP-all 800"  # push-pull for every message: what the document recommends for this slot
-    out, orbit_logs = {}, []
+    out, read = {}, {}
     for part, (n, make) in PARTS.items():
         folder = os.path.join(args[0], part)
         if not os.path.isdir(folder):
@@ -590,14 +700,14 @@ def main(args):
         logs = [Log(os.path.join(folder, x)) for x in sorted(os.listdir(folder)) if x.endswith(".log")]
         if len(logs) != n:
             stop(f"{len(logs)} logs in {folder}, want {n}")
+        read[part] = logs
         if part == "orbit":
-            orbit_logs = logs
             out.update(orbit_tables(logs, recommended))
-        elif part == "ownwait":
-            if orbit_logs:
-                out.update(make(logs, orbit_logs))
+        elif part in BEFORE:
+            if all(x in read for x in BEFORE[part]):
+                out.update(make(logs, [y for x in BEFORE[part] for y in read[x]]))
             else:
-                print("no folder orbit: the table of ownwait is left out")
+                print(f"not all of the folders {', '.join(BEFORE[part])}: the tables of {part} are left out")
         else:
             out.update(make(logs))
     differ = 0

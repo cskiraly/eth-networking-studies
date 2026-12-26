@@ -47,6 +47,36 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `pre-distribution` | Rebuilding Ethereum blocks and payloads from data the network already holds, a note on notes.ethereum.org, and its ethresear.ch post, their mempool queries, data and figures, [`pre-distribution/`](pre-distribution/), 2026-12-23 |
 | `bytes-a-slot-6` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 23 December 2026, which adds pq-orbit's largest block and the largest payload, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-23 |
 | `gossipsub-levels` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its logs and tables, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-26 |
+| `gossipsub-levels-2` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, after the note was written anew, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
+
+## `gossipsub-levels-2`
+
+The figures, all results, the logs and the tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull). The note was
+written anew, to tell what follows from the simulations. The setup, every table and the limits are now in
+[`gossipsub-levels/RESULTS.md`](gossipsub-levels/RESULTS.md), with an index for each of the two specifications.
+[`gossipsub-levels/figures/`](gossipsub-levels/figures/) has the note's figures and the script that draws them from the logs. Since the tag
+`gossipsub-levels`, there are also 30 more simulations of 1,000 nodes, in `measured.tar.xz`: the request window that a router measures for
+each peer, with many large votes and at today's message sizes. The folder now holds 600 logs (34 MB). Every earlier log is
+unchanged. The tag pins no new code, and the submodules stay as they were.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, updated 27 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels-2`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels-2}
+}
+```
+
+</details>
 
 ## `gossipsub-levels`
 
