@@ -46,6 +46,38 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `pq-slot-code` | [Efficient networking for a post-quantum slot](https://ethresear.ch/t/efficient-networking-for-a-post-quantum-slot/26514) and [Gossipsub and SEACAST over a full post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-over-seacast), the code of the 17 test binaries whose cells they read, 2026-12-22 |
 | `pre-distribution` | Rebuilding Ethereum blocks and payloads from data the network already holds, a note on notes.ethereum.org, and its ethresear.ch post, their mempool queries, data and figures, [`pre-distribution/`](pre-distribution/), 2026-12-23 |
 | `bytes-a-slot-6` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 23 December 2026, which adds pq-orbit's largest block and the largest payload, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-23 |
+| `gossipsub-levels` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its logs and tables, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-26 |
+
+## `gossipsub-levels`
+
+The logs and tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), a note on notes.ethereum.org. It compares
+plain gossipsub with two specifications proposed to ethereum/network-specs: Gossipsub-Plus, which changes how a router requests
+messages and spreads its gossip, and Gossipsub-PushPull, where a router that forwards a message usually pushes it to two mesh peers and announces it to the others.
+[`gossipsub-levels/`](gossipsub-levels/) holds the logs of 570 simulations of 1,000 nodes, packed by group (32 MB), a list of the
+runs, and `tables.py`, which computes the note's tables of results on Wavetank from the logs. The row from Anton Nashatyrev's report is copied, and the check on a second simulator isn't part of it. Its README says
+which file holds what.
+
+The simulator is [Wavetank](https://github.com/cskiraly/wavetank-simulator). v0.7.0 can repeat the runs; most of them ran on a development version
+just before v0.6.0. The tag pins no new code, and the submodules stay as they were.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels}
+}
+```
+
+</details>
 
 ## `bytes-a-slot-6`
 

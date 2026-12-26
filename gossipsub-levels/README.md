@@ -1,0 +1,32 @@
+# Gossipsub-Plus and Gossipsub-PushPull in simulation: logs and tables
+
+These are the logs behind [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), and the script that computes its tables.
+
+| File | What it holds |
+|---|---|
+| `orbit.tar.xz` | 204 runs of PQ-Orbit's slot: six situations, ten variants, six seeds, and Anton Nashatyrev's setup with three seeds |
+| `pushes.tar.xz` | 36 runs with one, two and four mesh peers to push to, push-pull for the block and the payload |
+| `pushesall.tar.xz` | the same 36 with push-pull for every message |
+| `pusheshome.tar.xz` | 24 runs with two and four mesh peers to push to, push-pull for every message, a home proposer and twelve seeds |
+| `loads.tar.xz` | 42 runs of the two other loads: many large votes, and today's message sizes |
+| `adoption.tar.xz` | 24 runs of networks where one node in ten follows Gossipsub-Plus |
+| `home.tar.xz` | 36 runs with a home proposer, twelve seeds |
+| `every.tar.xz` | 24 runs of the two other loads with push-pull for the block and payload, and for every message |
+| `idontwant.tar.xz` | 12 runs at today's message sizes with the same two, and `IDONTWANT` for messages from 100 B on with push-pull for every message |
+| `window.tar.xz` | 12 runs with request windows of 200 and 800 ms at today's message sizes, with silent peers |
+| `ownwait.tar.xz` | 18 runs on the publisher's wait: 12 of Gossipsub-Plus without it, and 6 of plain gossipsub with it and with a home proposer. The runs to compare them with are in `orbit.tar.xz` |
+| `twelveslots.tar.xz` | 102 runs of PQ-Orbit's slot with twelve slots each: 72 with three ways to choose the next peer to ask, half of them with nodes that leave requests unanswered, and 30 on the measured request window |
+| `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
+| `tables.py` | computes the document's tables of results on Wavetank from the logs. The row from Anton Nashatyrev's report is copied. The check on a second simulator isn't part of it |
+| `tables.txt` | what it prints: the document's tables, and four more with figures that the document gives in its text only |
+
+    for f in *.tar.xz; do tar xf $f; done
+    python3 tables.py logs
+
+The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, and all others from one just before v0.6.0. Three binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
+
+Wavetank v0.7.0 can repeat the runs, and v0.6.0 all but `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
+
+Two runs of one seed have the same network and the same scheduled senders. They differ a little in times and bytes, and what arrives when can change which block a vote is for and which aggregates are sent.
+
+The logs are complete but for one thing: the path of the test binary is cut to its name.

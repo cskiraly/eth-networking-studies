@@ -1,0 +1,625 @@
+#!/usr/bin/env python3
+"""Computes the tables of "Gossipsub-Plus and Gossipsub-PushPull in simulation" from the logs of the runs.
+
+usage: python3 tables.py LOGS                 prints every table
+       python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
+       python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
+
+LOGS holds twelve folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+pushes with a home proposer), loads (the two other loads), adoption (networks
+where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
+idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
+(Gossipsub-Plus without the publisher's wait, and plain gossipsub with it; the runs to compare them with are in orbit) and twelveslots (PQ-Orbit's slot, twelve slots a run:
+three orders of requests, and the measured window). Tables whose name starts with "text" hold figures
+that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
+
+A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
+(10^6 bytes). Python 3.9 or later, no other packages.
+"""
+import math
+import os
+import re
+import sys
+
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 11: 2.201}  # Student's t, two-sided 95 %, by degrees of freedom
+CLASSES = {"pools": 100, "vps": 600, "upper": 100, "mid": 100, "home": 100}  # nodes in each link class; "pools" are the operators
+COLUMNS = {"pools": 128, "vps": 16, "upper": 8, "mid": 8, "home": 8}  # the columns a node subscribes to
+KINDS = {"votes": "Votes", "block": "Block", "payload": "Payload", "columns": "Columns", "ptc": "Payload votes"}
+VOTES, PAYLOAD_VOTES, SLOT = 256, 32, 12.0
+HOME = ("other", "home")  # the home nodes that aren't cut off
+
+
+def stop(text):
+    sys.exit("STOP: " + text)
+
+
+# ---------------------------------------------------------------- one log
+
+class Log:
+    def __init__(self, path):
+        self.path = path
+        text = open(path, errors="replace").read()
+        if "cell.sh: exit=0 " not in text or not re.search(r"^--- PASS", text, re.M):
+            stop(f"{path}: the simulation failed")
+        first = text.split("\n", 1)[0].split(" env: ", 1)[1]
+        self.env = dict(re.findall(r"([A-Z][A-Z0-9_]*)=(.*?)(?= [A-Z][A-Z0-9_]*=|$)", first))
+        self.seed = int(self.env["SEGMENT_SEED"])
+        self.kinds = {k.split()[0]: k for k in self.env["SMSG_BG"].split(";")}
+        parts = re.split(r"=== slot (\d+)/\d+:", text)[1:]
+        self.slots = {int(parts[i]): re.sub(r"^\s*\w+\.go:\d+:\s*", "", parts[i + 1], flags=re.M) for i in range(0, len(parts), 2)}
+
+    def release(self, kind):
+        """When the slot's messages of this kind leave, if they don't wait for anything."""
+        return int(re.search(r" at=(\d+)", self.kinds[kind])[1]) / 1000
+
+    @property
+    def variant(self):
+        e = self.env
+        if "SEGMENT_IWANT_DISCIPLINE_MS" not in e:
+            return "Plain"
+        if "SEGMENT_REQUEST_RULES" not in e:
+            return "Anton's rules"
+        window = {"all": "measured", "all,topics": "by topic"}.get(e["SEGMENT_REQUEST_RULES"], e["SEGMENT_IWANT_DISCIPLINE_MS"])
+        if "SMSG_PP_KINDS" not in e:
+            return "Plus " + window
+        every = "votes" in e["SMSG_PP_KINDS"]
+        usual = "512" if every else "10"
+        return ("PP-all " if every else "PP ") + window + ("" if e["SMSG_PP_LIMIT"] == usual else ", limit " + e["SMSG_PP_LIMIT"])
+
+    @property
+    def situation(self):
+        e = self.env
+        if e["SMSG_BYTES"] == "2048":
+            return "anton"
+        marks = {"silent": "SMSG_SILENT_PCT" in e, "longer": "SEGMENT_LATENCY_SCALE" in e, "missed": "slots=1,5" in e["SMSG_BG"], "home": "proposer:home" in self.kinds["block"]}
+        got = [k for k, v in marks.items() if v]
+        if len(got) > 1:
+            stop(f"{self.path}: more than one of {got}")
+        return got[0] if got else "typical" if "SMSG_CUTOFF_PCT" in e else "nobody"
+
+
+def one(pattern, text, what):
+    m = re.findall(pattern, text, re.M)
+    if len(m) != 1:
+        stop(f"{what}: {len(m)} lines, want 1")
+    return m[0]
+
+
+def seconds(token):
+    """None if more than 1 % of the nodes never got the message in the slot."""
+    return None if token == "censored" else float(token[:-2]) / 1000
+
+
+# ---------------------------------------------------------------- PQ-Orbit's slot
+
+def median(xs):
+    xs = sorted(xs)
+    return (xs[(len(xs) - 1) // 2] + xs[len(xs) // 2]) / 2
+
+
+def p99(xs):
+    return sorted(xs)[math.ceil(0.99 * len(xs)) - 1]
+
+
+def arrivals(log, slot, who, kind):
+    """(the release, the arrival at each node of the group): None if it never came, the release at the message's own publisher."""
+    text = log.slots[slot]
+    rel, row = one(rf"^nodes \[(?:{'cut-off' if who[0] == 'cut' else 'other|all'}) {who[1]}\] {kind}, (released at \d+ ms|not released), [^\n]*?: ([^:\n]*)$", text, f"{log.path}, slot {slot}, {who}, {kind}")
+    rel = log.release(kind) if rel == "not released" else int(rel.split()[2]) / 1000
+    return rel, [None if x == "x" else rel if x == "p" else int(x) / 1000 for x in row.split()], row.split().count("p")
+
+
+def in_time(log, slot, who, kind):
+    """(node, message) pairs in time, and all of them. The report leaves a node's own messages out; they count here as delivered when they are sent."""
+    text, w = log.slots[slot], f"{log.path}, slot {slot}, {who}, {kind}"
+    cut = "SMSG_CUTOFF_PCT" in log.env
+    nodes = CLASSES[who[1]] // 10 if who[0] == "cut" else CLASSES[who[1]] * (9 if cut else 10) // 10
+    name = {"cut": "cut-off", "other": "other|all"}[who[0]]
+    if kind == "votes":
+        got, block, late, older = map(int, one(rf"^votes from the slot's start, (?:{name}) {who[1]}: \d+ pairs; for the slot's block (\d+) of (\d+) by 5s, for an older one (\d+) of (\d+)", text, w))
+        own = nodes * int(one(r"^vote rules: (\d+) votes left on the block's arrival", text, w)) - block  # the group's own votes for the slot's block
+        return got + own, nodes * VOTES
+    each = {"block": 1, "payload": 1, "columns": COLUMNS[who[1]], "ptc": PAYLOAD_VOTES}[kind]
+    line = rf"^(?:cut-off|other) {who[1]}, kind {kind}: [^\n]*?by the cutoff (\d+)/(\d+) " if cut else rf"^kind {kind}, tier {who[1]}: [^\n]*?by the cutoff \(\d+s after the slot's start\) (\d+)/(\d+) "
+    if cut:
+        line = line.replace("cut-off|other", name.split("|")[0])
+    found = re.findall(line, text, re.M)
+    got, pairs = map(int, found[0]) if found else (0, 0)
+    sent = f"kind {kind} not sent: its publisher didn't have the block" not in text
+    if sent and kind in ("payload", "columns"):
+        released, _, _ = arrivals(log, slot, HOME, "payload")  # the columns leave with the payload
+        sent = released < 6
+    return got + (nodes * each - pairs) * sent, nodes * each
+
+
+def orbit(log):
+    """The figures of one run. A run's 99 % time is over the nodes of all slots that are read; its bytes are the mean over the slots."""
+    read = [5] if log.situation == "missed" else [2, 3, 4]
+    groups = [("cut", c) for c in CLASSES] if "SMSG_CUTOFF_PCT" in log.env else []
+    m = {}
+    row = lambda s, name, what: one(rf"^nodes \[(?:other|all) home\] {what}([^\n]*)$", log.slots[s], f"{log.path}, slot {s}, {name}")
+    m["MB"] = sum(median([int(x) for x in row(s, "link", "link bytes:").split()]) for s in read) / len(read) / 1e6
+    for k in KINDS:
+        m["MB " + k] = sum(int(row(s, k, rf"{k} bytes received, mean of \d+: ")) / 1e6 for s in read) / len(read)
+    for name, who in (("", HOME), ("cutvps ", ("cut", "vps"))) if groups else (("", HOME),):
+        for k in ("block", "payload"):
+            times, never = [], 0
+            for s in read:
+                rel, xs, _ = arrivals(log, s, who, k)
+                never += xs.count(None)
+                times += [(SLOT if x is None else x) - (rel if k == "payload" else 0) for x in xs]
+            m[f"{name}{k} p99"], m[f"{name}{k} never"] = p99(times), never
+    for name, whos in (("home", [HOME]), ("cut", groups)):
+        for k in KINDS if whos else ():
+            pairs = [in_time(log, s, w, k) for s in read for w in whos]
+            m[f"{name} {k} %"] = 100.0 * sum(a for a, _ in pairs) / sum(b for _, b in pairs)
+    return m
+
+
+def interval(xs):
+    n, mean = len(xs), sum(xs) / len(xs)
+    h = T975[n - 1] * math.sqrt(sum((x - mean) ** 2 for x in xs) / (n - 1) / n)
+    return mean, mean - h, mean + h
+
+
+# ---------------------------------------------------------------- the tables
+
+minus = lambda text: text.replace("-", "−")
+SITS = {"nobody": "Nobody cut off", "typical": "Typical", "silent": "Silent peers", "longer": "Longer latencies", "home": "Home proposer", "missed": "Missed slots"}
+NAMES = {"Plain": "Plain gossipsub", "Plus 800": "Gossipsub-Plus", "PP 800": "PushPull for block and payload", "PP-all 800": "PushPull for every message",
+         "PP-all 800, limit 10": "PushPull for every message, limit 10"}
+MAIN = [("MB", "Received, MB"), ("block p99", "Block p99, s"), ("payload p99", "Payload p99, s")]
+CUT = [("cutvps block p99", "Block p99 at cut-off VPS nodes, s"), ("cutvps payload p99", "Payload p99 there, s")]
+FOUR = ("Plain", "Plus 800", "PP 800", "PP-all 800")
+SEEDS = [1024 * i for i in range(1, 7)]
+LOAD_SEEDS = [13312 + 1024 * i for i in range(6)]
+
+
+def table(head, rows, line="|" + "---|"):
+    if any(len(x) != len(head) for x in rows):
+        stop(f"a row of {head[0]} has another length")
+    rule = "|" + "---|" * len(head) if line == "|---|" else "| " + " | ".join(["---"] * len(head)) + " |"
+    return "\n".join(["| " + " | ".join(head) + " |", rule] + ["| " + " | ".join(x) + " |" for x in rows])
+
+
+class Runs:
+    """Figures by (situation, variant, seed)."""
+
+    def __init__(self, figures, seeds):
+        self.f, self.seeds = figures, seeds
+
+    def get(self, sit, v):
+        try:
+            return [self.f[sit, v, s] for s in self.seeds]
+        except KeyError as e:
+            stop(f"no run of {e}")
+
+    def mean(self, sit, v, name):
+        ms = self.get(sit, v)
+        mean = f"{sum(x[name] for x in ms) / len(ms):.{2 if name.endswith('p99') else 1}f}"
+        never = sum(x[name.replace("p99", "never")] for x in ms) if name.endswith("p99") else 0
+        return f"at least {mean} ({never} never)" if never else mean
+
+    def each(self, sit, a, b, name):
+        return [x[name] - y[name] for x, y in zip(self.get(sit, a), self.get(sit, b))]
+
+    def diff(self, sit, a, b, name):
+        d = 2 if name.endswith("p99") else 1
+        return minus("{:+.{d}f} [{:+.{d}f}, {:+.{d}f}]".format(*interval(self.each(sit, a, b, name)), d=d))
+
+
+SPEEDS = {"pools": "operators (10 Gbps)", "vps": "VPS nodes (500 Mbps)", "upper": "200/100 Mbps nodes", "mid": "100/50 Mbps nodes", "home": "home nodes (50/25 Mbps)"}
+
+
+def slot_p99(log, classes, kind, start=False):
+    """The 99 % time over the nodes of these classes that receive pushes, slots 2 to 4 together. The payload counts from its release, or from the slot's start."""
+    times = []
+    for s in (2, 3, 4):
+        for c in classes:
+            rel, xs, _ = arrivals(log, s, ("other", c), kind)
+            times += [(SLOT if x is None else x) - (rel if kind == "payload" and not start else 0) for x in xs]
+    return p99(times)
+
+
+def faster_tables(logs):
+    """Every class of nodes that receives pushes, in the typical situation."""
+    three = ("Plus 800", "PP 800", "PP-all 800")
+    f = {(x.variant, x.seed): {(k, c): slot_p99(x, [c], k) for k in ("block", "payload") for c in CLASSES} for x in logs if x.situation == "typical" and x.variant in three}
+    if set(f) != {(v, s) for v in three for s in SEEDS}:
+        stop("not the 18 runs of the typical situation")
+    rows = [[f"{KINDS[k]}, {SPEEDS[c]}"] + [f"{sum(f[v, s][k, c] for s in SEEDS) / 6:.2f}" for v in three] + [signed([f["PP-all 800", s][k, c] - f["Plus 800", s][k, c] for s in SEEDS], 2)]
+            for k in ("block", "payload") for c in CLASSES]
+    return {"fasternodes": table(["Typical, nodes that receive pushes, p99, s"] + [NAMES[v] for v in three] + ["PushPull for every message less Gossipsub-Plus"], rows)}
+
+
+def orbit_tables(logs, recommended):
+    runs = Runs({(x.situation, x.variant, x.seed): orbit(x) for x in logs if x.situation != "anton"}, SEEDS)
+
+    def against(a, b, sits, extra=()):
+        return table(["Situation", "Home nodes", NAMES[b], NAMES[a], "Difference"],
+                     [[SITS[s], h, runs.mean(s, b, n), runs.mean(s, a, n), runs.diff(s, a, b, n)] for s in sits for n, h in [*MAIN, *extra]])
+
+    out, both = {}, ("nobody", "typical")
+    out["summary"] = table(["Home nodes"] + [f"{SITS[s]}: {h[0].lower() + h[1:]}" for s in both for _, h in MAIN],
+                           [[NAMES[v]] + [runs.mean(s, v, n) for s in both for n, _ in MAIN] for v in ("Plain", "Plus 800", recommended)])
+    out["plus"] = against("Plus 800", "Plain", both)
+    out["delivery"] = table(["Arrived in time, %"] + [f"{w}: {k.lower()}" for w in ("home", "cut off") for k in KINDS.values()],
+                            [[NAMES[v]] + [runs.mean("typical", v, f"{w} {k} %") for w in ("home", "cut") for k in KINDS] for v in FOUR])
+    out["window"] = table(["Situation", "Window"] + [h for _, h in MAIN + CUT], [[SITS[s], label] + [runs.mean(s, v, n) for n, _ in MAIN + CUT] for s in ("typical", "silent", "longer")
+                                                                                for v, label in (("Plus 200", "200 ms"), ("Plus 800", "800 ms"), ("Plus measured", "measured"))])
+    out["pushpull"] = against("PP 800", "Plus 800", both)
+    out["recommended"] = against(recommended, "Plus 800", both)
+    out["kinds"] = table(["Typical, MB a home node receives in a slot"] + [NAMES[v] for v in FOUR],
+                         [[h] + [runs.mean("typical", v, "MB " + k) for v in FOUR] for k, h in KINDS.items()] + [["Whole link, median node"] + [runs.mean("typical", v, "MB") for v in FOUR]])
+    out["coverage"] = against("PP-all 800", "PP 800", ("typical", "silent"), [("home votes %", "Votes by 5 s, %"), ("cut votes %", "Votes by 5 s at cut-off nodes, %")])
+    heads = [("MB votes", "Votes, MB"), ("MB columns", "Columns, MB"), ("MB", "Whole link, MB"), ("home votes %", "Votes by 5 s, %")]
+    out["limit"] = table(["Typical, home nodes", "Limit"] + [h for _, h in heads],
+                         [[NAMES[a], lim] + [runs.mean("typical", v, n) for n, _ in heads] for a, lim, v in (
+                             ("PP 800", "10", "PP 800"), ("PP 800", "512", "PP 800, limit 512"), ("PP-all 800", "10", "PP-all 800, limit 10"), ("PP-all 800", "512", "PP-all 800"))])
+    out["prices"] = table(["Situation", "Protocol"] + [h for _, h in MAIN + CUT],
+                          [[SITS[s], NAMES[v]] + ["–" if s == "nobody" and n.startswith("cut") else runs.mean(s, v, n) for n, _ in MAIN + CUT]
+                           for s in ("nobody", "typical", "silent", "home", "missed") for v in FOUR if (s, v) != ("silent", "Plain")])
+    rows = []
+
+    def six(sit, a, b, what):
+        for n, h in what:
+            rows.append([SITS[sit], f"{NAMES[a]} less {'plain gossipsub' if b == 'Plain' else NAMES[b]}", h, minus(" ".join(f"{x:+.{2 if n.endswith('p99') else 1}f}" for x in runs.each(sit, a, b, n)))])
+
+    shares = [(f"{w} {k} %", f"{h} in time, {'home' if w == 'home' else 'cut-off'} nodes, points") for w in ("home", "cut") for k, h in (("block", "Block"), ("payload", "Payload"), ("columns", "Columns"), ("votes", "Votes"), ("ptc", "Payload votes"))]
+    for a, b in (("Plus 800", "Plain"), ("PP 800", "Plus 800")):
+        for s in both:
+            six(s, a, b, MAIN)
+    for s in ("typical", "silent"):
+        six(s, "PP-all 800", "PP 800", MAIN + shares)
+    six("typical", "PP-all 800", "PP-all 800, limit 10", MAIN[:1] + [x for x in shares if x[0] == "home votes %"])
+    for s in both if recommended != "PP 800" else ():
+        six(s, recommended, "Plus 800", MAIN)
+    x, y = ([m["MB votes"] for m in runs.get("typical", v)] for v in ("PP-all 800", "PP-all 800, limit 10"))
+    rows.append([SITS["typical"], "PushPull for every message less half of PushPull for every message, limit 10", "Votes, MB", minus(" ".join(f"{p - q / 2:+.2f}" for p, q in zip(x, y)))])
+    out["seeds"] = table(["Situation", "Comparison", "Figure", "Six seeds"], rows)
+    out["anton"] = anton([x for x in logs if x.situation == "anton"])
+    out.update(faster_tables(logs))
+    return out
+
+
+def anton(logs):
+    def spread(xs, d, unit):
+        known = [x for x in xs if x is not None]
+        if len(known) == len(xs):
+            return f"{sum(xs) / len(xs):.{d}f} {unit} ({min(xs):.{d}f} to {max(xs):.{d}f})"
+        return f"not in the slot in {len(xs) - len(known)} of {len(xs)} runs" + (f", otherwise {min(known):.{d}f} to {max(known):.{d}f} {unit}" if known else "")
+
+    rows = [["Anton's simulator, one run", "24.2 MB", "3.54 s", "1.71 s"]]
+    for v, what in (("Anton's rules", "Ours, Anton's request rules, three seeds"), ("Plus 800", "Ours, Gossipsub-Plus with 800 ms, three seeds")):
+        mine = sorted((x for x in logs if x.variant == v), key=lambda x: x.seed)
+        if [x.seed for x in mine] != SEEDS[:3]:
+            stop(f"Anton's setup, {v}: seeds {[x.seed for x in mine]}")
+        got = []
+        for x in mine:
+            link = [int(q) for q in one(r"^nodes \[(?:other|all) home\] link bytes:([^\n]*)$", x.slots[2], x.path + ", link").split()]
+            got.append((sum(link) / len(link) / 1e6, *(seconds(one(rf"^kind {k}, tier home: [^\n]*?p99 (\S+) max ", x.slots[2], f"{x.path}, {k}")) for k in ("block", "payload"))))
+        rows.append([what] + [spread([q[i] for q in got], d, u) for i, d, u in ((0, 1, "MB"), (1, 2, "s"), (2, 2, "s"))])
+    return table(["Second slot, home nodes", "Received per slot, mean", "Block p99", "Payload chunk p99, from release"], rows)
+
+
+def four_pushes(runs, seeds, rows):
+    """Two and four pushes side by side; runs: figures by (pushes, seed)."""
+    return table(["Push-pull for every message", "2 peers", "4 peers", "4 peers less 2"],
+                 [[text] + [f"{sum(runs[r, s][k] for s in seeds) / len(seeds):.{d}f}" for r in (2, 4)] + [signed([runs[4, s][k] - runs[2, s][k] for s in seeds], d)] for k, text, d in rows])
+
+
+def median_mb(log, who):
+    return sum(median([int(x) for x in one(rf"^nodes \[other {who}\] link bytes:([^\n]*)$", log.slots[s], f"{log.path}, slot {s}, {who}, link").split()]) for s in (2, 3, 4)) / 3e6
+
+
+def pushes_faster(logs):
+    f = {(int(x.env["SMSG_PP_R"]), x.seed): {**{k: slot_p99(x, ["vps"], k) for k in ("block", "payload")}, "MB": median_mb(x, "vps")} for x in logs if x.situation == "typical"}
+    return {"text four pushes, VPS nodes": four_pushes(f, SEEDS, [("block", "Block p99, VPS nodes that receive pushes, s", 2), ("payload", "Payload p99, the same nodes, s", 2), ("MB", "Received, the same nodes, MB", 1)])}
+
+
+def pusheshome_tables(logs):
+    f = {(int(x.env["SMSG_PP_R"]), x.seed): {"block": slot_p99(x, ["pools"], "block"), "votes": orbit(x)["home votes %"], "MB": median_mb(x, "home")}
+         for x in logs if x.variant == "PP-all 800" and x.situation == "home"}
+    if set(f) != {(r, s) for r in (2, 4) for s in HOME_SEEDS}:
+        stop("not the 24 runs with two and four pushes and a home proposer")
+    return {"text four pushes, home proposer": four_pushes(f, HOME_SEEDS, [("block", "Block p99, operators that receive pushes, s", 2), ("votes", "Votes for the block that home nodes have by 5 s, %", 2), ("MB", "Received, home nodes, MB", 1)])}
+
+
+def pushes_tables(logs, part="pushes"):
+    if {len(x.env["SMSG_PP_KINDS"].split(",")) for x in logs} != {{"pushes": 2, "pushesall": 5}[part]}:
+        stop(f"{part}: runs of the other kind of push-pull among them")
+    runs = Runs({(x.situation, int(x.env["SMSG_PP_R"]), x.seed): orbit(x) for x in logs}, SEEDS)
+    heads = MAIN + CUT
+    peers = lambda r: f"{r} peer" + "s" * (r > 1)
+    sits = ("typical", "silent")
+    return {part: table(["Situation", "Pushed to"] + [h for _, h in heads], [[SITS[s], peers(r)] + [runs.mean(s, r, n) for n, _ in heads] for s in sits for r in (1, 2, 4)]),
+            part + "diff": table(["Situation", "Comparison"] + [h for _, h in heads], [[SITS[s], f"{peers(r)} less 2"] + [runs.diff(s, r, 2, n) for n, _ in heads] for s in sits for r in (1, 4)])}
+
+
+# ---------------------------------------------------------------- the two other loads
+
+LOADS = {"2548": "Many large votes", "240": "Today's sizes"}
+LOAD_NAMES = {"Plain": "Plain gossipsub", "Plus 200": "Gossipsub-Plus, 200 ms", "Plus 800": "Gossipsub-Plus", "PP 800": "PushPull for block and payload"}
+LOAD_RUNS = {"2548": ("Plain", "Plus 800", "PP 800"), "240": ("Plain", "Plus 200", "Plus 800", "PP 800")}
+LOAD_PAIRS = {"2548": [("Plus 800", "Plain"), ("PP 800", "Plus 800")], "240": [("Plus 200", "Plain"), ("Plus 800", "Plain"), ("Plus 800", "Plus 200"), ("PP 800", "Plus 800")]}
+LOAD_HEADS = [("MB", "Received, all home nodes, MB"), ("block", "Block p99, all nodes not cut off, s"), ("payload", "Payload p99, the same nodes, s"), ("cut block", "Block p99, cut-off VPS nodes, s"), ("cut payload", "Payload p99, cut-off VPS nodes, s")]
+
+
+def load(log):
+    """The median home node's link, the slowest of the three slots for all nodes that aren't cut off, and the mean of the slots for the cut-off VPS nodes."""
+    m, end = {}, {"block": 12.0, "payload": 11.0}  # a time beyond the slot's end counts as the slot's end
+    slots = [(s, log.slots[s]) for s in (2, 3, 4)]
+    m["MB"] = sum(int(one(r"^bytes \[home \d+\] per node p50/p99: [^\n]*?link (\d+)/", t, f"{log.path}, slot {s}, link")) / 1e6 for s, t in slots) / 3
+    for k in end:
+        get = lambda group: [seconds(one(rf"^{group}, kind {k}: \d+ pairs; from release p50 \S+ p90 \S+ p99 (\S+) ", t, f"{log.path}, slot {s}, {group}, {k}")) for s, t in slots]
+        times, cut = get("other nodes"), get("cut-off vps")
+        if None in cut:
+            stop(f"{log.path}: more than 1 % of the cut-off VPS nodes never got the {k}")
+        m[k], m[k + " late"], m["cut " + k] = max(end[k] if x is None else x for x in times), None in times, sum(cut) / 3
+    return m
+
+
+def loads_tables(logs):
+    f = {(x.env["SMSG_BYTES"], x.variant, x.seed): load(x) for x in logs}
+
+    def mean(l, v, n):
+        ms = [f[l, v, s] for s in LOAD_SEEDS]
+        return ("at least " if any(m.get(n + " late") for m in ms) else "") + f"{sum(m[n] for m in ms) / 6:.{1 if n == 'MB' else 2}f}"
+
+    def diff(l, a, b, n):
+        return minus("{:+.{d}f} [{:+.{d}f}, {:+.{d}f}]".format(*interval([f[l, a, s][n] - f[l, b, s][n] for s in LOAD_SEEDS]), d=1 if n == "MB" else 2))
+
+    return {"loads": table(["Load", "Protocol"] + [h for _, h in LOAD_HEADS], [[LOADS[l], LOAD_NAMES[v]] + [mean(l, v, n) for n, _ in LOAD_HEADS] for l in LOADS for v in LOAD_RUNS[l]], ""),
+            "loadsdiff": table(["Load", "Comparison"] + [h for _, h in LOAD_HEADS[:3]],
+                               [[LOADS[l], f"{LOAD_NAMES[a]} less {'plain gossipsub' if b == 'Plain' else LOAD_NAMES[b]}"] + [diff(l, a, b, n) for n, _ in LOAD_HEADS[:3]] for l in LOADS for a, b in LOAD_PAIRS[l]], "")}
+
+
+# ---------------------------------------------------------------- what push-pull for every message costs, and the other loads with it
+
+HOME_SEEDS = [31744 + 1024 * i for i in range(12)]
+EVERY_SEEDS = LOAD_SEEDS
+
+
+def signed(xs, d):
+    return minus("{:+.{d}f} [{:+.{d}f}, {:+.{d}f}]".format(*interval(xs), d=d))
+
+
+def home_tables(logs):
+    """A home proposer, twelve seeds. Beside the figures of the PQ-Orbit tables: the time by which 90 % of the 100 cut-off nodes have the block, over three slots."""
+    f = {}
+    for x in logs:
+        m = orbit(x)
+        if x.situation != "home" or (x.variant, x.seed) in f or m["block never"] or m["payload never"]:
+            stop(f"{x.path}: not a home proposer, twice, or a home node without the block or the payload")
+        times = [SLOT if v is None else v for s in (2, 3, 4) for c in CLASSES for v in arrivals(x, s, ("cut", c), "block")[1]]
+        f[x.variant, x.seed] = {**m, "cut block p90": sorted(times)[math.ceil(0.9 * len(times)) - 1], "payload start": slot_p99(x, ["home"], "payload", start=True)}
+    three = ("Plus 800", "PP 800", "PP-all 800")
+    if set(f) != {(v, s) for v in three for s in HOME_SEEDS}:
+        stop("not the 36 runs with a home proposer")
+    rows = [("home votes %", "Of the slot's 256 votes, those for its block that home nodes have by 5 s, %", 1), ("cut block p90", "Block p90 over all cut-off nodes, s", 2), ("MB", "Received, MB", 1),
+            ("block p99", "Block p99, s", 2), ("payload p99", "Payload p99, s", 2), ("payload start", "Payload p99 from the slot's start, s", 2)]
+    return {"homecost": table(["Home proposer"] + [NAMES[v] for v in three] + [f"{NAMES[v]} less Gossipsub-Plus" for v in three[1:]],
+                              [[text] + [f"{sum(f[v, s][n] for s in HOME_SEEDS) / 12:.{d}f}" for v in three]
+                               + [signed([f[v, s][n] - f["Plus 800", s][n] for s in HOME_SEEDS], d) for v in three[1:]] for n, text, d in rows], "")}
+
+
+def pair_table(f, loads, old, new, names):
+    rows = []
+    for l, text in loads:
+        for n, head in LOAD_HEADS:
+            d = 1 if n == "MB" else 2
+            both = {v: [f[l, v, s] for s in EVERY_SEEDS] for v in (old, new)}
+            mean = lambda v: ("at least " if any(m.get(n + " late") for m in both[v]) else "") + f"{sum(m[n] for m in both[v]) / 6:.{d}f}"
+            rows.append([text, head, mean(old), mean(new), signed([a[n] - b[n] for a, b in zip(both[new], both[old])], d)])
+    return table(["Load", "Figure", *names, "Difference"], rows, "")
+
+
+BOTH = ["PushPull for block and payload", "PushPull for every message"]
+
+
+def every_tables(logs):
+    f = {(x.env["SMSG_BYTES"], x.variant, x.seed): load(x) for x in logs}
+    if len(f) != 24:
+        stop("not 24 different runs")
+    if any("SEGMENT_IDONTWANT_THRESHOLD" in x.env for x in logs):
+        stop("a run with another size for IDONTWANT among them")
+    return {"every": pair_table(f, [("2548", LOADS["2548"]), ("240", "Today's sizes, no `IDONTWANT` below 1 KiB")], "PP 800", "PP-all 800", BOTH)}
+
+
+def idontwant_tables(logs):
+    f = {(x.env["SMSG_BYTES"], x.variant, x.seed): load(x) for x in logs}
+    if len(f) != 12 or {(x.variant, x.env.get("SEGMENT_IDONTWANT_THRESHOLD")) for x in logs} != {("PP 800", None), ("PP-all 800", "100")}:
+        stop("not 12 different runs, or another size for IDONTWANT")
+    return {"idontwant": pair_table(f, [("240", LOADS["240"])], "PP 800", "PP-all 800", BOTH)}
+
+
+def window_tables(logs):
+    f = {(x.env["SMSG_BYTES"], x.variant, x.seed): load(x) for x in logs if x.env.get("SMSG_SILENT_PCT") == "10"}
+    if len(f) != 12:
+        stop("not 12 different runs with silent peers")
+    return {"silentwindow": pair_table(f, [("240", "Today's sizes, silent peers")], "Plus 200", "Plus 800", ["Gossipsub-Plus, 200 ms", "Gossipsub-Plus, 800 ms"])}
+
+
+# ---------------------------------------------------------------- the publisher's wait
+
+def wait_figures(log):
+    """Times over all nodes that receive pushes, the votes for the slot's block, and what its proposer wrote as answers to requests."""
+    cast, answers = 0, 0
+    for s in (2, 3, 4):
+        text, w = log.slots[s], f"{log.path}, slot {s}"
+        cast += int(one(r"^vote rules: (\d+) votes left on the block's arrival", text, w))
+        who = re.findall(r"^proposer node \d+ \((\w+)\): pushed \d+ B in \d+ frames, answered (\d+) B", text, re.M)
+        if not who or who[0][0] != ("home" if log.situation == "home" else "pools"):
+            stop(f"{w}: the block's proposer")
+        answers += int(who[0][1])
+    return {"block": slot_p99(log, CLASSES, "block"), "payload": slot_p99(log, CLASSES, "payload", start=log.situation == "home"), "cast": 100 * cast / 3 / VOTES,
+            "home votes": orbit(log)["home votes %"], "answers": answers / 3e6}
+
+
+def ownwait_tables(logs, before):
+    """Gossipsub-Plus without the wait, beside the runs with it. Then the votes with plain gossipsub, with and without the wait."""
+    has = lambda x: "SEGMENT_GOSSIP_OWN_WAIT" in x.env
+    kinds = sorted((x.variant, has(x), x.situation, x.seed) for x in logs)
+    if kinds != sorted([("Plus 800", False, sit, s) for sit in ("home", "typical") for s in SEEDS] + [("Plain", True, "home", s) for s in SEEDS]):
+        stop("not the 18 runs on the publisher's wait")
+    f = {(has(x), x.situation, x.seed): wait_figures(x) for x in logs + before if x.variant == "Plus 800" and x.situation in ("home", "typical")}
+    rows = []
+    for sit, name, figures in (("home", "50/25 Mbps", [("block", "Block p99, s", 2), ("payload", "Payload p99 from the slot's start, s", 2), ("cast", "Votes cast for the block, %", 1),
+                                                       ("home votes", "Votes by 5 s at home nodes, %", 1), ("answers", "The proposer's answers, MB", 1)]),
+                               ("typical", "10 Gbps", [("block", "Block p99, s", 2), ("payload", "Payload p99 from its release at 1 s, s", 2), ("answers", "The proposer's answers, MB", 1)])):
+        for k, text, d in figures:
+            less = [f[True, sit, s][k] - f[False, sit, s][k] for s in SEEDS]
+            shares = f"{sum(less) / 6:+.{d}f} ({min(less):.{d}f} to {max(less):.{d}f} over the six networks)"  # a share near 0 or 100 % has no useful t interval
+            rows.append([name, text] + [f"{sum(f[w, sit, s][k] for s in SEEDS) / 6:.{d}f}" for w in (False, True)] + [shares if "otes" in text else signed(less, d)])
+    plain = {(has(x), x.seed): wait_figures(x) for x in logs + before if x.variant == "Plain" and x.situation == "home"}
+    cast = lambda w, k: [plain[w, s][k] for s in SEEDS]
+    more = [[text] + [f"{sum(cast(w, k)) / 6:.1f} ({min(cast(w, k)):.0f} to {max(cast(w, k)):.0f})" for w in (False, True)] + [signed([a - b for a, b in zip(cast(True, k), cast(False, k))], 0)]
+            for k, text in (("cast", "Votes cast for the block, %"), ("home votes", "Votes by 5 s at home nodes, %"))]
+    return {"ownwait": table(["Proposer", "Figure", "Without the wait", "With it", "Difference"], rows),
+            "text plain gossipsub and the wait": table(["Plain gossipsub, home proposer", "Without the wait", "With it", "Difference"], more)}
+
+
+# ---------------------------------------------------------------- twelve slots: whom to ask next, and the measured window after the first slots
+
+ORDERS = {"random": "Any peer", "last": "Not one that just failed", "soonest": "Soonest expected answer"}
+
+
+def by_slot(log):
+    """For each of the twelve slots: both p99 times over all 1,000 nodes, and what the median home node that receives pushes receives."""
+    if sorted(log.slots) != list(range(1, 13)) or log.situation != "typical":
+        stop(f"{log.path}: not twelve slots of the typical situation")
+    m = {}
+    for s in log.slots:
+        for k in ("block", "payload"):
+            times = []
+            for who in ((g, c) for g in ("other", "cut") for c in CLASSES):
+                rel, xs, _ = arrivals(log, s, who, k)
+                times += [(SLOT if x is None else x) - (rel if k == "payload" else 0) for x in xs]
+            if len(times) != 1000:
+                stop(f"{log.path}, slot {s}, {k}: {len(times)} nodes")
+            m[k, s] = p99(times)
+        m["MB", s] = median([int(x) for x in one(r"^nodes \[other home\] link bytes:([^\n]*)$", log.slots[s], f"{log.path}, slot {s}, link").split()]) / 1e6
+    return m
+
+
+def twelveslots_tables(logs):
+    f = {(x.variant, x.env["SEGMENT_ASK_ORDER"], x.env.get("SMSG_FAILING", ""), x.seed): by_slot(x) for x in logs}
+    twelve, late, last = [1024 * i for i in range(1, 13)], range(5, 13), range(9, 13)
+    want = {("PP-all 800", o, x, s) for o in ORDERS for x in ("", "20:50") for s in twelve} | {(v, "last", "", s) for v in ("PP-all measured", "PP-all by topic", "Plus 800", "Plus measured", "Plus by topic") for s in SEEDS}
+    if set(f) != want:
+        stop("not the 102 runs of twelve slots")
+    mean = lambda key, n, slots: sum(f[key][n, s] for s in slots) / len(slots)
+    rows, figures = [], (("payload", "Payload p99, all nodes, s", 2), ("block", "Block p99, all nodes, s", 2), ("MB", "Received, home nodes, MB", 1))
+    for x, sit in (("20:50", "One node in five leaves half of the requests unanswered"), ("", "Every peer answers")):
+        for n, head, d in figures:
+            v = {o: [mean(("PP-all 800", o, x, s), n, late) for s in twelve] for o in ORDERS}
+            less = lambda o: signed([a - b for a, b in zip(v["soonest"], v[o])], d)
+            rows.append([sit, head] + [f"{sum(v[o]) / 12:.{d}f}" for o in ORDERS] + [less("random"), less("last")])
+    out = {"asknext": table(["Situation", "Slots 5 to 12", *ORDERS.values(), "Soonest less any peer", "Soonest less the second"], rows)}
+
+    def extra(window):
+        rows, times = [], []
+        for p, name in (("Plus", "Gossipsub-Plus"), ("PP-all", "PushPull for every message")):
+            less = lambda n, slots: [mean((f"{p} {window}", "last", "", s), n, slots) - mean((f"{p} 800", "last", "", s), n, slots) for s in SEEDS]
+            rows.append([name] + [minus(f"{sum(less('MB', x)) / 6:+.1f}") for x in ([1], [2], [3], [4], range(5, 9))] + [signed(less(n, last), d) for n, d in (("MB", 1), ("block", 2), ("payload", 2))])
+        return table([f"{'Measured' if window == 'measured' else 'Measured by topic'} less 800 ms", "Slot 1, MB", "Slot 2", "Slot 3", "Slot 4", "Slots 5 to 8", "Slots 9 to 12, MB", "Block p99, all nodes, slots 9 to 12, s", "Payload p99, the same, s"], rows)
+
+    out["windowslots"], out["text measured by topic"] = extra("measured"), extra("by topic")
+    return out
+
+
+# ---------------------------------------------------------------- networks where only some nodes follow Gossipsub-Plus
+
+def adoption(log):
+    """For the two groups of a network: whole messages received by the median node of each class, and the mean delays with the messages that never came."""
+    m = {}
+    for s in (2, 3, 4):
+        t = log.slots[s]
+        if one(r"^adopting nodes: (\d+) of (\d+) routers read, (\d+) of them not as picked", t, f"{log.path}, slot {s}, routers") != ("1000", "1000", "0"):
+            stop(f"{log.path}, slot {s}: not every router runs what was picked for it")
+        for who in ("adopting", "unchanged"):
+            for c in CLASSES:
+                m.setdefault((who, "MB", c), []).append(int(one(rf"^{who} {c}, bytes a node over \d+ nodes: data received p50/p99 (\d+)/", t, f"{log.path}, slot {s}, {who} {c}, bytes")) / 1e6)
+            for g in ("home", "cut-off"):
+                for k in ("block", "payload"):
+                    pairs, got, ms = one(rf"^{who} {g}, kind {k}: (\d+) pairs; [^\n]*mean of the (\d+) delivered (none|[\d.]+ms)", t, f"{log.path}, slot {s}, {who} {g}, {k}")
+                    m.setdefault((who, g, k), []).append(0.0 if ms == "none" else float(ms[:-2]))
+                    m[g, k, "missing"] = m.get((g, k, "missing"), 0) + int(pairs) - int(got)
+    return {k: sum(v) / 3 if isinstance(v, list) else v for k, v in m.items()}
+
+
+def adoption_tables(logs):
+    f = {(x.env["SMSG_BYTES"], "SMSG_SILENT_PCT" in x.env, x.seed): adoption(x) for x in logs}
+    head = ["Slot", "Situation", "Whole messages received, others, MB", "Followers less others, MB", "%", "Block, mean delay, ms", "Payload, mean delay, ms", "Without pushes: block, ms", "Without pushes: payload, ms"]
+    rows = []
+    for size, name, seeds in (("2408", "PQ-Orbit", SEEDS), ("240", "Today's sizes", LOAD_SEEDS)):
+        for silent in (False, True):
+            ms = [f[size, silent, s] for s in seeds]
+            others, less = sum(m["unchanged", "MB", "home"] for m in ms) / 6, [m["adopting", "MB", "home"] - m["unchanged", "MB", "home"] for m in ms]
+            row = [name, "Silent peers" if silent else "Typical", f"{others:.1f}", "{:+.1f} [{:+.1f}, {:+.1f}]".format(*interval(less)), f"{100 * sum(less) / 6 / others:+.0f}"]
+            for g in ("home", "cut-off"):
+                for k in ("block", "payload"):  # a mean delay leaves out what never came, so a seed in which a message is missing doesn't count
+                    d = [m["adopting", g, k] - m["unchanged", g, k] for m in ms if not m[g, k, "missing"]]
+                    row.append(f"not compared: only {len(d)} seeds without a missing message" if len(d) < 4 else "{:+.0f} [{:+.0f}, {:+.0f}]".format(*interval(d)) + (f" ({len(d)} seeds)" if len(d) < 6 else ""))
+            rows.append(row[:3] + [minus(x) for x in row[3:]])
+    cases = [(size, silent, seeds, f"{name}, {'silent peers' if silent else 'typical'}") for size, name, seeds in (("2408", "PQ-Orbit", SEEDS), ("240", "Today's sizes", LOAD_SEEDS)) for silent in (False, True)]
+    links = {"home": "50/25 Mbps, home nodes", "mid": "100/50 Mbps", "upper": "200/100 Mbps", "vps": "500/500 Mbps", "pools": "10/10 Gbps"}
+    each = [[links[c]] + [signed([f[size, silent, s]["adopting", "MB", c] - f[size, silent, s]["unchanged", "MB", c] for s in seeds], 1) for size, silent, seeds, _ in cases] for c in links]
+    return {"adoption": table(head, rows, ""), "classes": table(["Followers less others, MB"] + [x[3] for x in cases], each, "")}
+
+
+# ----------------------------------------------------------------
+
+PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
+         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables)}
+
+
+def main(args):
+    write = "--write" in args
+    args = [x for x in args if x != "--write"]
+    if len(args) not in (1, 2) or write and len(args) != 2:
+        sys.exit(__doc__)
+    text = open(args[1]).read() if len(args) == 2 else ""
+    recommended = "PP-all 800"  # push-pull for every message: what the document recommends for this slot
+    out, orbit_logs = {}, []
+    for part, (n, make) in PARTS.items():
+        folder = os.path.join(args[0], part)
+        if not os.path.isdir(folder):
+            print(f"no folder {folder}: its tables are left out")
+            continue
+        logs = [Log(os.path.join(folder, x)) for x in sorted(os.listdir(folder)) if x.endswith(".log")]
+        if len(logs) != n:
+            stop(f"{len(logs)} logs in {folder}, want {n}")
+        if part == "orbit":
+            orbit_logs = logs
+            out.update(orbit_tables(logs, recommended))
+        elif part == "ownwait":
+            if orbit_logs:
+                out.update(make(logs, orbit_logs))
+            else:
+                print("no folder orbit: the table of ownwait is left out")
+        else:
+            out.update(make(logs))
+    differ = 0
+    for name, new in out.items():
+        if text and name.startswith("text"):
+            continue
+        marks = re.compile(rf"(<!-- table {name} -->\n)(.*?)\n?(<!-- end {name} -->)", re.S)
+        if not text:
+            print(f"\n{name}\n\n{new}")
+        elif len(marks.findall(text)) != 1:
+            stop(f"no single place for the table {name} in {args[1]}")
+        elif write:
+            text = marks.sub(lambda m: m[1] + new + "\n" + m[3], text)
+        else:
+            same = marks.search(text)[2] == new
+            differ += not same
+            print(f"{name}: {'the same' if same else 'DIFFERS'}")
+    if write:
+        open(args[1], "w").write(text)
+        print(f"wrote {len(out)} tables")
+    sys.exit(bool(differ))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

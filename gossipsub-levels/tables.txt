@@ -1,0 +1,387 @@
+
+summary
+
+| Home nodes | Nobody cut off: received, MB | Nobody cut off: block p99, s | Nobody cut off: payload p99, s | Typical: received, MB | Typical: block p99, s | Typical: payload p99, s |
+|---|---|---|---|---|---|---|
+| Plain gossipsub | 74.7 | 6.57 | 10.46 | 74.6 | 6.55 | 10.51 |
+| Gossipsub-Plus | 26.1 | 2.79 | 3.66 | 25.0 | 2.73 | 3.65 |
+| PushPull for every message | 4.7 | 2.34 | 2.55 | 4.8 | 2.42 | 2.71 |
+
+plus
+
+| Situation | Home nodes | Plain gossipsub | Gossipsub-Plus | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 74.7 | 26.1 | −48.6 [−49.2, −48.0] |
+| Nobody cut off | Block p99, s | 6.57 | 2.79 | −3.77 [−3.99, −3.55] |
+| Nobody cut off | Payload p99, s | 10.46 | 3.66 | −6.80 [−6.92, −6.67] |
+| Typical | Received, MB | 74.6 | 25.0 | −49.6 [−50.0, −49.2] |
+| Typical | Block p99, s | 6.55 | 2.73 | −3.82 [−3.94, −3.70] |
+| Typical | Payload p99, s | 10.51 | 3.65 | −6.86 [−7.11, −6.61] |
+
+delivery
+
+| Arrived in time, % | home: votes | home: block | home: payload | home: columns | home: payload votes | cut off: votes | cut off: block | cut off: payload | cut off: columns | cut off: payload votes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Plain gossipsub | 48.8 | 9.3 | 0.1 | 100.0 | 100.0 | 97.2 | 94.7 | 90.1 | 99.5 | 100.0 |
+| Gossipsub-Plus | 100.0 | 99.7 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.8 | 100.0 |
+| PushPull for block and payload | 99.9 | 98.3 | 99.9 | 100.0 | 100.0 | 99.9 | 99.9 | 100.0 | 99.9 | 100.0 |
+| PushPull for every message | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 100.0 | 99.8 | 100.0 |
+
+window
+
+| Situation | Window | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 200 ms | 38.0 | 3.28 | 5.70 | 1.81 | 2.06 |
+| Typical | 800 ms | 25.0 | 2.73 | 3.65 | 2.27 | 2.38 |
+| Typical | measured | 25.6 | 2.66 | 3.84 | 1.88 | 2.12 |
+| Silent peers | 200 ms | 35.7 | 3.13 | 5.56 | 1.80 | 2.10 |
+| Silent peers | 800 ms | 24.4 | 2.71 | 3.54 | 2.76 | 3.06 |
+| Silent peers | measured | 25.3 | 2.70 | 3.77 | 2.46 | 2.57 |
+| Longer latencies | 200 ms | 35.8 | 3.34 | 5.47 | 2.95 | 3.21 |
+| Longer latencies | 800 ms | 24.9 | 2.95 | 3.77 | 3.75 | 4.23 |
+| Longer latencies | measured | 25.2 | 3.02 | 3.89 | 3.51 | 4.15 |
+
+pushpull
+
+| Situation | Home nodes | Gossipsub-Plus | PushPull for block and payload | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 26.1 | 11.2 | −14.9 [−15.5, −14.4] |
+| Nobody cut off | Block p99, s | 2.79 | 3.19 | +0.40 [+0.15, +0.64] |
+| Nobody cut off | Payload p99, s | 3.66 | 3.75 | +0.08 [−0.18, +0.35] |
+| Typical | Received, MB | 25.0 | 10.5 | −14.5 [−14.8, −14.2] |
+| Typical | Block p99, s | 2.73 | 3.24 | +0.51 [+0.18, +0.85] |
+| Typical | Payload p99, s | 3.65 | 3.84 | +0.19 [−0.19, +0.56] |
+
+recommended
+
+| Situation | Home nodes | Gossipsub-Plus | PushPull for every message | Difference |
+|---|---|---|---|---|
+| Nobody cut off | Received, MB | 26.1 | 4.7 | −21.4 [−21.8, −20.9] |
+| Nobody cut off | Block p99, s | 2.79 | 2.34 | −0.45 [−0.68, −0.22] |
+| Nobody cut off | Payload p99, s | 3.66 | 2.55 | −1.11 [−1.45, −0.78] |
+| Typical | Received, MB | 25.0 | 4.8 | −20.3 [−20.5, −20.0] |
+| Typical | Block p99, s | 2.73 | 2.42 | −0.31 [−0.53, −0.10] |
+| Typical | Payload p99, s | 3.65 | 2.71 | −0.94 [−1.46, −0.43] |
+
+kinds
+
+| Typical, MB a home node receives in a slot | Plain gossipsub | Gossipsub-Plus | PushPull for block and payload | PushPull for every message |
+|---|---|---|---|---|
+| Votes | 13.2 | 4.0 | 3.1 | 0.7 |
+| Block | 23.4 | 5.1 | 1.2 | 0.9 |
+| Payload | 30.5 | 10.9 | 1.9 | 1.7 |
+| Columns | 3.2 | 2.9 | 2.8 | 0.5 |
+| Payload votes | 0.7 | 0.6 | 0.6 | 0.1 |
+| Whole link, median node | 74.6 | 25.0 | 10.5 | 4.8 |
+
+coverage
+
+| Situation | Home nodes | PushPull for block and payload | PushPull for every message | Difference |
+|---|---|---|---|---|
+| Typical | Received, MB | 10.5 | 4.8 | −5.7 [−5.8, −5.6] |
+| Typical | Block p99, s | 3.24 | 2.42 | −0.83 [−1.28, −0.37] |
+| Typical | Payload p99, s | 3.84 | 2.71 | −1.13 [−1.60, −0.66] |
+| Typical | Votes by 5 s, % | 99.9 | 100.0 | +0.1 [−0.1, +0.3] |
+| Typical | Votes by 5 s at cut-off nodes, % | 99.9 | 100.0 | +0.1 [−0.1, +0.3] |
+| Silent peers | Received, MB | 10.4 | 4.6 | −5.8 [−6.0, −5.5] |
+| Silent peers | Block p99, s | 3.47 | 2.78 | −0.69 [−0.93, −0.46] |
+| Silent peers | Payload p99, s | 4.22 | 3.06 | −1.15 [−1.63, −0.68] |
+| Silent peers | Votes by 5 s, % | 99.5 | 99.7 | +0.2 [−0.2, +0.7] |
+| Silent peers | Votes by 5 s at cut-off nodes, % | 99.5 | 99.7 | +0.2 [−0.2, +0.7] |
+
+limit
+
+| Typical, home nodes | Limit | Votes, MB | Columns, MB | Whole link, MB | Votes by 5 s, % |
+|---|---|---|---|---|---|
+| PushPull for block and payload | 10 | 3.1 | 2.8 | 10.5 | 99.9 |
+| PushPull for block and payload | 512 | 3.2 | 2.8 | 10.6 | 100.0 |
+| PushPull for every message | 10 | 2.9 | 0.6 | 7.7 | 100.0 |
+| PushPull for every message | 512 | 0.7 | 0.5 | 4.8 | 100.0 |
+
+prices
+
+| Situation | Protocol | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Nobody cut off | Plain gossipsub | 74.7 | 6.57 | 10.46 | – | – |
+| Nobody cut off | Gossipsub-Plus | 26.1 | 2.79 | 3.66 | – | – |
+| Nobody cut off | PushPull for block and payload | 11.2 | 3.19 | 3.75 | – | – |
+| Nobody cut off | PushPull for every message | 4.7 | 2.34 | 2.55 | – | – |
+| Typical | Plain gossipsub | 74.6 | 6.55 | 10.51 | 1.08 | 1.27 |
+| Typical | Gossipsub-Plus | 25.0 | 2.73 | 3.65 | 2.27 | 2.38 |
+| Typical | PushPull for block and payload | 10.5 | 3.24 | 3.84 | 2.52 | 2.51 |
+| Typical | PushPull for every message | 4.8 | 2.42 | 2.71 | 2.57 | 2.73 |
+| Silent peers | Gossipsub-Plus | 24.4 | 2.71 | 3.54 | 2.76 | 3.06 |
+| Silent peers | PushPull for block and payload | 10.4 | 3.47 | 4.22 | 2.97 | 3.45 |
+| Silent peers | PushPull for every message | 4.6 | 2.78 | 3.06 | 2.96 | 3.14 |
+| Home proposer | Plain gossipsub | 74.1 | at least 11.86 (133 never) | at least 9.72 (1329 never) | 7.21 | 1.30 |
+| Home proposer | Gossipsub-Plus | 26.7 | 4.34 | 4.15 | 3.52 | 2.29 |
+| Home proposer | PushPull for block and payload | 11.0 | 4.70 | 3.60 | 3.79 | 2.64 |
+| Home proposer | PushPull for every message | 4.8 | 3.78 | 2.77 | 3.86 | 2.92 |
+| Missed slots | Plain gossipsub | 70.3 | at least 12.00 (493 never) | at least 11.00 (50 never) | 1.55 | 1.25 |
+| Missed slots | Gossipsub-Plus | 51.8 | 8.71 | 4.88 | 3.19 | 2.51 |
+| Missed slots | PushPull for block and payload | 17.5 | 5.42 | 3.63 | 3.30 | 2.34 |
+| Missed slots | PushPull for every message | 9.0 | 3.84 | 2.63 | 3.40 | 2.79 |
+
+seeds
+
+| Situation | Comparison | Figure | Six seeds |
+|---|---|---|---|
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Received, MB | −48.5 −49.1 −48.7 −48.8 −47.6 −48.9 |
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Block p99, s | −3.66 −3.74 −3.50 −3.96 −3.72 −4.07 |
+| Nobody cut off | Gossipsub-Plus less plain gossipsub | Payload p99, s | −6.63 −6.85 −6.69 −6.89 −6.93 −6.80 |
+| Typical | Gossipsub-Plus less plain gossipsub | Received, MB | −49.4 −49.8 −49.9 −49.0 −50.0 −49.7 |
+| Typical | Gossipsub-Plus less plain gossipsub | Block p99, s | −3.93 −3.85 −3.61 −3.79 −3.83 −3.89 |
+| Typical | Gossipsub-Plus less plain gossipsub | Payload p99, s | −7.04 −6.94 −6.39 −6.94 −7.03 −6.82 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Received, MB | −14.8 −14.5 −15.1 −14.5 −15.9 −14.8 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Block p99, s | +0.26 +0.30 +0.19 +0.23 +0.71 +0.68 |
+| Nobody cut off | PushPull for block and payload less Gossipsub-Plus | Payload p99, s | −0.25 +0.30 −0.20 +0.10 +0.34 +0.21 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Received, MB | −14.7 −14.6 −14.4 −15.0 −14.1 −14.5 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Block p99, s | +0.48 +0.21 +1.13 +0.34 +0.47 +0.45 |
+| Typical | PushPull for block and payload less Gossipsub-Plus | Payload p99, s | +0.35 −0.06 +0.13 +0.79 +0.16 −0.25 |
+| Typical | PushPull for every message less PushPull for block and payload | Received, MB | −5.6 −5.7 −5.7 −5.7 −5.8 −5.8 |
+| Typical | PushPull for every message less PushPull for block and payload | Block p99, s | −0.96 −0.47 −1.61 −0.76 −0.41 −0.74 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload p99, s | −0.95 −1.24 −1.87 −1.31 −0.71 −0.69 |
+| Typical | PushPull for every message less PushPull for block and payload | Block in time, home nodes, points | +1.5 +2.6 +1.5 +2.2 +1.1 +1.1 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload in time, home nodes, points | +0.0 +0.4 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Columns in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Votes in time, home nodes, points | +0.4 +0.0 +0.0 +0.1 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Block in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.3 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Columns in time, cut-off nodes, points | +0.1 +0.0 −0.2 −0.2 −0.1 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Votes in time, cut-off nodes, points | +0.4 +0.0 +0.0 +0.1 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for block and payload | Payload votes in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Received, MB | −5.6 −5.8 −5.5 −5.8 −6.1 −5.7 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block p99, s | −0.61 −0.71 −0.73 −1.01 −0.79 −0.32 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload p99, s | −2.00 −1.18 −0.90 −0.67 −1.11 −1.05 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block in time, home nodes, points | +5.2 +3.7 +2.2 +2.6 +1.5 +1.5 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload in time, home nodes, points | +0.4 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Columns in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Votes in time, home nodes, points | +0.4 −0.1 +0.1 +0.7 −0.4 +0.7 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Block in time, cut-off nodes, points | −0.7 +0.0 +0.0 −1.3 +1.0 +0.3 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Columns in time, cut-off nodes, points | +0.1 +0.0 −0.1 +0.1 +0.0 +0.0 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Votes in time, cut-off nodes, points | +0.4 −0.1 +0.1 +0.6 −0.4 +0.6 |
+| Silent peers | PushPull for every message less PushPull for block and payload | Payload votes in time, cut-off nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Typical | PushPull for every message less PushPull for every message, limit 10 | Received, MB | −3.0 −2.9 −2.9 −3.0 −2.9 −3.0 |
+| Typical | PushPull for every message less PushPull for every message, limit 10 | Votes in time, home nodes, points | +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Received, MB | −21.3 −21.2 −21.4 −20.9 −22.2 −21.4 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Block p99, s | −0.71 −0.24 −0.72 −0.27 −0.32 −0.45 |
+| Nobody cut off | PushPull for every message less Gossipsub-Plus | Payload p99, s | −1.35 −0.52 −1.14 −1.33 −1.02 −1.32 |
+| Typical | PushPull for every message less Gossipsub-Plus | Received, MB | −20.3 −20.3 −20.1 −20.7 −19.9 −20.2 |
+| Typical | PushPull for every message less Gossipsub-Plus | Block p99, s | −0.47 −0.25 −0.48 −0.43 +0.06 −0.30 |
+| Typical | PushPull for every message less Gossipsub-Plus | Payload p99, s | −0.60 −1.30 −1.74 −0.52 −0.55 −0.94 |
+| Typical | PushPull for every message less half of PushPull for every message, limit 10 | Votes, MB | −0.76 −0.73 −0.70 −0.72 −0.71 −0.71 |
+
+anton
+
+| Second slot, home nodes | Received per slot, mean | Block p99 | Payload chunk p99, from release |
+|---|---|---|---|
+| Anton's simulator, one run | 24.2 MB | 3.54 s | 1.71 s |
+| Ours, Anton's request rules, three seeds | 28.7 MB (28.2 to 29.1) | 4.11 s (4.00 to 4.22) | 1.62 s (1.56 to 1.69) |
+| Ours, Gossipsub-Plus with 800 ms, three seeds | 24.9 MB (24.7 to 25.1) | 3.97 s (3.53 to 4.36) | 1.60 s (1.48 to 1.69) |
+
+fasternodes
+
+| Typical, nodes that receive pushes, p99, s | Gossipsub-Plus | PushPull for block and payload | PushPull for every message | PushPull for every message less Gossipsub-Plus |
+|---|---|---|---|---|
+| Block, operators (10 Gbps) | 0.71 | 2.06 | 1.98 | +1.27 [+1.13, +1.42] |
+| Block, VPS nodes (500 Mbps) | 0.70 | 2.02 | 2.04 | +1.34 [+1.15, +1.53] |
+| Block, 200/100 Mbps nodes | 0.79 | 2.32 | 2.13 | +1.34 [+1.02, +1.67] |
+| Block, 100/50 Mbps nodes | 1.18 | 2.56 | 2.18 | +1.00 [+0.66, +1.33] |
+| Block, home nodes (50/25 Mbps) | 2.73 | 3.24 | 2.42 | −0.31 [−0.53, −0.10] |
+| Payload, operators (10 Gbps) | 1.02 | 1.99 | 2.29 | +1.28 [+0.88, +1.68] |
+| Payload, VPS nodes (500 Mbps) | 1.04 | 2.01 | 2.26 | +1.22 [+0.91, +1.53] |
+| Payload, 200/100 Mbps nodes | 1.12 | 2.35 | 2.35 | +1.23 [+0.84, +1.62] |
+| Payload, 100/50 Mbps nodes | 1.48 | 2.98 | 2.44 | +0.95 [+0.60, +1.31] |
+| Payload, home nodes (50/25 Mbps) | 3.65 | 3.84 | 2.71 | −0.94 [−1.46, −0.43] |
+
+pushes
+
+| Situation | Pushed to | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer | 10.2 | 3.43 | 4.07 | 2.51 | 2.63 |
+| Typical | 2 peers | 10.6 | 3.33 | 3.82 | 2.54 | 2.64 |
+| Typical | 4 peers | 12.6 | 2.90 | 3.18 | 2.47 | 2.54 |
+| Silent peers | 1 peer | 10.1 | 3.63 | 4.68 | 3.24 | 3.36 |
+| Silent peers | 2 peers | 10.3 | 3.43 | 4.16 | 2.78 | 2.97 |
+| Silent peers | 4 peers | 12.4 | 3.22 | 3.70 | 2.94 | 2.97 |
+
+pushesdiff
+
+| Situation | Comparison | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer less 2 | −0.4 [−0.6, −0.2] | +0.10 [−0.31, +0.50] | +0.25 [−0.25, +0.76] | −0.03 [−0.39, +0.33] | −0.01 [−0.36, +0.34] |
+| Typical | 4 peers less 2 | +2.0 [+1.5, +2.4] | −0.43 [−0.82, −0.04] | −0.63 [−1.28, +0.01] | −0.08 [−0.34, +0.19] | −0.10 [−0.31, +0.11] |
+| Silent peers | 1 peer less 2 | −0.2 [−0.4, −0.1] | +0.19 [−0.07, +0.45] | +0.52 [+0.20, +0.85] | +0.45 [+0.14, +0.76] | +0.39 [+0.03, +0.76] |
+| Silent peers | 4 peers less 2 | +2.1 [+1.8, +2.4] | −0.21 [−0.52, +0.10] | −0.46 [−0.97, +0.06] | +0.16 [−0.28, +0.59] | −0.00 [−0.33, +0.32] |
+
+pushesall
+
+| Situation | Pushed to | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer | 4.1 | 2.58 | 2.98 | 2.50 | 2.96 |
+| Typical | 2 peers | 4.7 | 2.71 | 2.68 | 2.75 | 2.81 |
+| Typical | 4 peers | 7.9 | 2.16 | 2.14 | 2.38 | 2.51 |
+| Silent peers | 1 peer | 4.0 | 2.70 | 3.23 | 3.00 | 3.49 |
+| Silent peers | 2 peers | 4.6 | 2.84 | 3.07 | 2.95 | 3.13 |
+| Silent peers | 4 peers | 7.7 | 2.38 | 2.74 | 2.85 | 3.03 |
+
+pushesalldiff
+
+| Situation | Comparison | Received, MB | Block p99, s | Payload p99, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|
+| Typical | 1 peer less 2 | −0.6 [−0.8, −0.5] | −0.12 [−0.43, +0.18] | +0.30 [+0.16, +0.43] | −0.26 [−0.80, +0.29] | +0.15 [−0.17, +0.47] |
+| Typical | 4 peers less 2 | +3.2 [+3.1, +3.3] | −0.55 [−0.81, −0.30] | −0.54 [−0.91, −0.17] | −0.37 [−0.86, +0.11] | −0.30 [−0.60, +0.00] |
+| Silent peers | 1 peer less 2 | −0.6 [−0.7, −0.4] | −0.14 [−0.48, +0.19] | +0.16 [−0.44, +0.75] | +0.05 [−0.22, +0.33] | +0.36 [+0.18, +0.55] |
+| Silent peers | 4 peers less 2 | +3.1 [+2.9, +3.3] | −0.46 [−0.69, −0.22] | −0.33 [−0.94, +0.28] | −0.10 [−0.29, +0.09] | −0.10 [−0.26, +0.06] |
+
+text four pushes, VPS nodes
+
+| Push-pull for every message | 2 peers | 4 peers | 4 peers less 2 |
+|---|---|---|---|
+| Block p99, VPS nodes that receive pushes, s | 2.30 | 1.62 | −0.68 [−0.97, −0.39] |
+| Payload p99, the same nodes, s | 2.34 | 1.62 | −0.72 [−0.84, −0.60] |
+| Received, the same nodes, MB | 4.9 | 7.9 | +3.1 [+3.0, +3.1] |
+
+text four pushes, home proposer
+
+| Push-pull for every message | 2 peers | 4 peers | 4 peers less 2 |
+|---|---|---|---|
+| Block p99, operators that receive pushes, s | 3.39 | 2.94 | −0.45 [−0.72, −0.18] |
+| Votes for the block that home nodes have by 5 s, % | 90.99 | 96.18 | +5.19 [−0.02, +10.39] |
+| Received, home nodes, MB | 4.8 | 8.1 | +3.3 [+3.2, +3.4] |
+
+loads
+
+| Load | Protocol | Received, all home nodes, MB | Block p99, all nodes not cut off, s | Payload p99, the same nodes, s | Block p99, cut-off VPS nodes, s | Payload p99, cut-off VPS nodes, s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Many large votes | Plain gossipsub | 75.0 | 7.63 | at least 11.00 | 2.00 | 1.14 |
+| Many large votes | Gossipsub-Plus | 68.4 | 3.16 | 4.59 | 2.86 | 2.26 |
+| Many large votes | PushPull for block and payload | 59.3 | 3.13 | 3.53 | 2.79 | 2.40 |
+| Today's sizes | Plain gossipsub | 16.6 | 0.20 | 0.97 | 0.45 | 0.82 |
+| Today's sizes | Gossipsub-Plus, 200 ms | 13.3 | 0.21 | 0.79 | 0.76 | 1.32 |
+| Today's sizes | Gossipsub-Plus | 13.3 | 0.20 | 0.78 | 0.74 | 1.37 |
+| Today's sizes | PushPull for block and payload | 11.8 | 0.45 | 1.30 | 0.83 | 1.60 |
+
+loadsdiff
+
+| Load | Comparison | Received, all home nodes, MB | Block p99, all nodes not cut off, s | Payload p99, the same nodes, s |
+| --- | --- | --- | --- | --- |
+| Many large votes | Gossipsub-Plus less plain gossipsub | −6.5 [−7.6, −5.5] | −4.46 [−5.82, −3.11] | −6.41 [−6.62, −6.20] |
+| Many large votes | PushPull for block and payload less Gossipsub-Plus | −9.1 [−10.2, −8.1] | −0.03 [−0.43, +0.36] | −1.06 [−1.51, −0.61] |
+| Today's sizes | Gossipsub-Plus, 200 ms less plain gossipsub | −3.3 [−3.5, −3.1] | +0.01 [−0.01, +0.02] | −0.18 [−0.20, −0.15] |
+| Today's sizes | Gossipsub-Plus less plain gossipsub | −3.4 [−3.7, −3.1] | +0.00 [−0.01, +0.02] | −0.19 [−0.21, −0.16] |
+| Today's sizes | Gossipsub-Plus less Gossipsub-Plus, 200 ms | −0.0 [−0.2, +0.1] | −0.01 [−0.01, +0.00] | −0.01 [−0.03, +0.01] |
+| Today's sizes | PushPull for block and payload less Gossipsub-Plus | −1.4 [−1.7, −1.2] | +0.25 [+0.23, +0.28] | +0.52 [+0.32, +0.72] |
+
+adoption
+
+| Slot | Situation | Whole messages received, others, MB | Followers less others, MB | % | Block, mean delay, ms | Payload, mean delay, ms | Without pushes: block, ms | Without pushes: payload, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PQ-Orbit | Typical | 71.5 | −30.5 [−34.8, −26.3] | −43 | −3224 [−3555, −2894] | −5531 [−6089, −4973] (5 seeds) | −118 [−166, −70] | −615 [−672, −558] |
+| PQ-Orbit | Silent peers | 69.2 | −28.3 [−31.7, −24.8] | −41 | −2228 [−2399, −2057] | −4941 [−5369, −4513] | −19 [−68, +31] | −504 [−586, −422] |
+| Today's sizes | Typical | 12.7 | −2.7 [−3.0, −2.4] | −21 | −1 [−10, +8] | −91 [−124, −58] | +25 [+9, +42] | +102 [+63, +140] |
+| Today's sizes | Silent peers | 12.2 | −1.7 [−2.3, −1.1] | −14 | +2 [−6, +10] | −67 [−88, −47] | +47 [+15, +78] | +124 [+55, +193] |
+
+classes
+
+| Followers less others, MB | PQ-Orbit, typical | PQ-Orbit, silent peers | Today's sizes, typical | Today's sizes, silent peers |
+| --- | --- | --- | --- | --- |
+| 50/25 Mbps, home nodes | −30.5 [−34.8, −26.3] | −28.3 [−31.7, −24.8] | −2.7 [−3.0, −2.4] | −1.7 [−2.3, −1.1] |
+| 100/50 Mbps | −14.8 [−16.1, −13.6] | −13.5 [−17.5, −9.5] | +0.2 [−0.2, +0.5] | −0.1 [−0.2, +0.1] |
+| 200/100 Mbps | −0.8 [−2.7, +1.1] | −0.3 [−1.0, +0.4] | +0.1 [−0.2, +0.3] | +0.2 [−0.2, +0.6] |
+| 500/500 Mbps | −0.1 [−0.6, +0.3] | −0.3 [−0.4, −0.2] | +0.2 [+0.0, +0.4] | +0.1 [−0.0, +0.3] |
+| 10/10 Gbps | −0.5 [−2.8, +1.7] | −0.6 [−3.3, +2.2] | −1.2 [−3.3, +0.9] | −0.5 [−2.3, +1.3] |
+
+homecost
+
+| Home proposer | Gossipsub-Plus | PushPull for block and payload | PushPull for every message | PushPull for block and payload less Gossipsub-Plus | PushPull for every message less Gossipsub-Plus |
+| --- | --- | --- | --- | --- | --- |
+| Of the slot's 256 votes, those for its block that home nodes have by 5 s, % | 98.6 | 94.9 | 93.7 | −3.7 [−5.4, −2.0] | −4.9 [−7.7, −2.1] |
+| Block p90 over all cut-off nodes, s | 2.96 | 3.21 | 3.26 | +0.25 [+0.02, +0.48] | +0.30 [+0.11, +0.49] |
+| Received, MB | 26.6 | 11.1 | 4.8 | −15.5 [−15.8, −15.1] | −21.8 [−22.2, −21.4] |
+| Block p99, s | 4.31 | 4.45 | 3.59 | +0.14 [−0.06, +0.35] | −0.72 [−0.94, −0.50] |
+| Payload p99, s | 4.16 | 3.68 | 2.64 | −0.48 [−0.64, −0.33] | −1.53 [−1.67, −1.38] |
+| Payload p99 from the slot's start, s | 5.95 | 5.82 | 5.05 | −0.13 [−0.50, +0.23] | −0.90 [−1.27, −0.53] |
+
+every
+
+| Load | Figure | PushPull for block and payload | PushPull for every message | Difference |
+| --- | --- | --- | --- | --- |
+| Many large votes | Received, all home nodes, MB | 59.2 | 12.9 | −46.3 [−47.3, −45.3] |
+| Many large votes | Block p99, all nodes not cut off, s | 3.94 | 2.67 | −1.26 [−3.04, +0.51] |
+| Many large votes | Payload p99, the same nodes, s | 3.71 | 2.29 | −1.42 [−1.77, −1.07] |
+| Many large votes | Block p99, cut-off VPS nodes, s | 3.20 | 2.49 | −0.70 [−1.33, −0.07] |
+| Many large votes | Payload p99, cut-off VPS nodes, s | 2.27 | 2.45 | +0.18 [−0.05, +0.41] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Received, all home nodes, MB | 11.7 | 7.2 | −4.5 [−4.6, −4.4] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Block p99, all nodes not cut off, s | 0.44 | 0.44 | −0.00 [−0.03, +0.03] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Payload p99, the same nodes, s | 1.27 | 1.28 | +0.02 [−0.05, +0.08] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Block p99, cut-off VPS nodes, s | 0.80 | 0.81 | +0.00 [−0.04, +0.05] |
+| Today's sizes, no `IDONTWANT` below 1 KiB | Payload p99, cut-off VPS nodes, s | 1.61 | 1.57 | −0.04 [−0.19, +0.12] |
+
+idontwant
+
+| Load | Figure | PushPull for block and payload | PushPull for every message | Difference |
+| --- | --- | --- | --- | --- |
+| Today's sizes | Received, all home nodes, MB | 11.7 | 6.6 | −5.1 [−5.2, −5.0] |
+| Today's sizes | Block p99, all nodes not cut off, s | 0.44 | 0.45 | +0.01 [−0.03, +0.05] |
+| Today's sizes | Payload p99, the same nodes, s | 1.30 | 1.29 | −0.00 [−0.13, +0.12] |
+| Today's sizes | Block p99, cut-off VPS nodes, s | 0.82 | 0.83 | +0.01 [−0.04, +0.06] |
+| Today's sizes | Payload p99, cut-off VPS nodes, s | 1.55 | 1.59 | +0.04 [−0.06, +0.14] |
+
+silentwindow
+
+| Load | Figure | Gossipsub-Plus, 200 ms | Gossipsub-Plus, 800 ms | Difference |
+| --- | --- | --- | --- | --- |
+| Today's sizes, silent peers | Received, all home nodes, MB | 13.3 | 13.2 | −0.1 [−0.2, +0.0] |
+| Today's sizes, silent peers | Block p99, all nodes not cut off, s | 0.20 | 0.20 | −0.00 [−0.02, +0.01] |
+| Today's sizes, silent peers | Payload p99, the same nodes, s | 0.78 | 0.78 | +0.00 [−0.01, +0.01] |
+| Today's sizes, silent peers | Block p99, cut-off VPS nodes, s | 0.88 | 1.79 | +0.91 [+0.75, +1.07] |
+| Today's sizes, silent peers | Payload p99, cut-off VPS nodes, s | 1.42 | 2.07 | +0.64 [+0.40, +0.88] |
+
+ownwait
+
+| Proposer | Figure | Without the wait | With it | Difference |
+|---|---|---|---|---|
+| 50/25 Mbps | Block p99, s | 8.00 | 3.82 | −4.18 [−5.12, −3.23] |
+| 50/25 Mbps | Payload p99 from the slot's start, s | 9.30 | 5.44 | −3.86 [−4.71, −3.00] |
+| 50/25 Mbps | Votes cast for the block, % | 5.2 | 98.4 | +93.2 (65.0 to 99.2 over the six networks) |
+| 50/25 Mbps | Votes by 5 s at home nodes, % | 5.2 | 98.4 | +93.2 (65.0 to 99.2 over the six networks) |
+| 50/25 Mbps | The proposer's answers, MB | 17.4 | 0.2 | −17.2 [−18.5, −15.9] |
+| 10 Gbps | Block p99, s | 2.23 | 2.16 | −0.07 [−0.23, +0.09] |
+| 10 Gbps | Payload p99 from its release at 1 s, s | 3.08 | 3.06 | −0.02 [−0.22, +0.19] |
+| 10 Gbps | The proposer's answers, MB | 16.2 | 3.7 | −12.4 [−15.2, −9.7] |
+
+text plain gossipsub and the wait
+
+| Plain gossipsub, home proposer | Without the wait | With it | Difference |
+|---|---|---|---|
+| Votes cast for the block, % | 41.4 (0 to 66) | 70.8 (59 to 96) | +29 [+4, +54] |
+| Votes by 5 s at home nodes, % | 1.1 (0 to 3) | 5.4 (1 to 9) | +4 [+1, +7] |
+
+asknext
+
+| Situation | Slots 5 to 12 | Any peer | Not one that just failed | Soonest expected answer | Soonest less any peer | Soonest less the second |
+|---|---|---|---|---|---|---|
+| One node in five leaves half of the requests unanswered | Payload p99, all nodes, s | 2.61 | 2.55 | 2.11 | −0.51 [−0.55, −0.47] | −0.44 [−0.52, −0.36] |
+| One node in five leaves half of the requests unanswered | Block p99, all nodes, s | 2.36 | 2.28 | 1.86 | −0.49 [−0.53, −0.46] | −0.42 [−0.47, −0.37] |
+| One node in five leaves half of the requests unanswered | Received, home nodes, MB | 4.5 | 4.5 | 4.4 | −0.1 [−0.1, −0.0] | −0.0 [−0.1, +0.0] |
+| Every peer answers | Payload p99, all nodes, s | 2.03 | 2.03 | 1.88 | −0.15 [−0.24, −0.06] | −0.15 [−0.21, −0.09] |
+| Every peer answers | Block p99, all nodes, s | 1.78 | 1.79 | 1.63 | −0.16 [−0.19, −0.13] | −0.16 [−0.22, −0.11] |
+| Every peer answers | Received, home nodes, MB | 4.6 | 4.6 | 4.6 | −0.0 [−0.1, +0.0] | −0.0 [−0.1, +0.0] |
+
+windowslots
+
+| Measured less 800 ms | Slot 1, MB | Slot 2 | Slot 3 | Slot 4 | Slots 5 to 8 | Slots 9 to 12, MB | Block p99, all nodes, slots 9 to 12, s | Payload p99, the same, s |
+|---|---|---|---|---|---|---|---|---|
+| Gossipsub-Plus | +5.0 | +0.7 | +0.9 | +1.0 | +0.8 | +0.7 [+0.3, +1.2] | −0.04 [−0.15, +0.08] | +0.06 [−0.02, +0.15] |
+| PushPull for every message | +3.2 | +2.4 | +2.4 | +2.2 | +2.0 | +1.9 [+1.8, +2.1] | −0.37 [−0.51, −0.24] | −0.44 [−0.53, −0.35] |
+
+text measured by topic
+
+| Measured by topic less 800 ms | Slot 1, MB | Slot 2 | Slot 3 | Slot 4 | Slots 5 to 8 | Slots 9 to 12, MB | Block p99, all nodes, slots 9 to 12, s | Payload p99, the same, s |
+|---|---|---|---|---|---|---|---|---|
+| Gossipsub-Plus | −0.3 | −0.2 | −0.5 | −0.4 | −1.1 | −1.4 [−1.8, −0.9] | −0.05 [−0.14, +0.04] | −0.16 [−0.25, −0.07] |
+| PushPull for every message | +0.0 | −0.1 | +0.1 | −0.1 | −0.0 | +0.0 [−0.0, +0.1] | +0.05 [−0.09, +0.19] | −0.02 [−0.09, +0.06] |
