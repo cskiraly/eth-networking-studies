@@ -20,6 +20,10 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
 | `twelveslots.tar.xz` | 102 runs of PQ-Orbit's slot with twelve slots each: 72 with three ways to choose the next peer to ask, half of them with nodes that leave requests unanswered, and 30 on the measured request window |
 | `measured.tar.xz` | 30 runs of the two other loads with the measured request window. The runs to compare them with are in `loads.tar.xz`, `every.tar.xz` and `window.tar.xz` |
 | `wants.tar.xz` | 204 runs of PQ-Orbit's slot where nodes say whether they want pushes, in three ways, and where only the publisher pushes, beside Gossipsub-Plus and push-pull for every message: the typical situation, a home proposer and silent peers, twelve seeds each |
+| `pullwindow.tar.xz` | 24 runs with request windows of 200 and 800 ms at today's message sizes, push-pull for every message, with and without silent peers |
+| `flag.tar.xz` | 156 runs of PQ-Orbit's slot where 0, 10, 50, 90 or 100 % of the nodes have push-pull and say that they take announcements, and the others run plain gossipsub or Gossipsub-Plus, twelve seeds |
+| `whosays.tar.xz` | 144 runs of the same beside Gossipsub-Plus, with three choices of who says it, twelve other seeds |
+| `cases.tar.xz` | 120 runs of Gossipsub-Plus and of the third of these choices, where the nodes below 500 Mbps say it: 72 with a home proposer, 24 of them with the two other choices, and 48 with silent peers, twelve seeds each |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
 | `RESULTS.md` | the setup and all results |
 | `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
@@ -29,9 +33,9 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
     for f in *.tar.xz; do tar xf $f; done
     python3 tables.py logs
 
-The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, `wants.tar.xz` from one just before v0.8.0, and all others from one just before v0.6.0. Four binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
+The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, `wants.tar.xz` from one just before v0.8.0, `pullwindow.tar.xz` from v0.8.0, `flag.tar.xz`, `whosays.tar.xz` and `cases.tar.xz` from two just before v0.9.0, and all others from one just before v0.6.0. Seven binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
 
-Wavetank v0.8.0 can repeat the runs, v0.7.0 all but `wants.tar.xz`, and v0.6.0 all but these and `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
+Wavetank v0.9.0 can repeat the runs. v0.8.0 can repeat all but `flag.tar.xz`, `whosays.tar.xz` and `cases.tar.xz`, and v0.6.0 has no settings for these, `wants.tar.xz` and `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
 
 Two runs of one seed have the same network and the same scheduled senders. They differ a little in times and bytes, and what arrives when can change which block a vote is for and which aggregates are sent.
 

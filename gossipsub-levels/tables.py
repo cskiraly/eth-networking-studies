@@ -5,13 +5,15 @@ usage: python3 tables.py LOGS                 prints every table
        python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
        python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
 
-LOGS holds fourteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+LOGS holds eighteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
 pushes with a home proposer), loads (the two other loads), adoption (networks
 where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
 idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
 (Gossipsub-Plus without the publisher's wait, and plain gossipsub with it; the runs to compare them with are in orbit), twelveslots (PQ-Orbit's slot, twelve slots a run:
-three orders of requests, and the measured window), measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window) and wants
-(PQ-Orbit's slot where nodes say whether they want pushes, and where only the publisher pushes; three situations, twelve seeds each). Tables whose name starts with "text" hold figures
+three orders of requests, and the measured window), measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window), wants
+(PQ-Orbit's slot where nodes say whether they want pushes, and where only the publisher pushes; three situations, twelve seeds each), pullwindow (two request windows with push-pull
+for every message at today's sizes), flag (PQ-Orbit's slot where only some nodes have push-pull and say that they take announcements; the others run plain gossipsub or Gossipsub-Plus),
+whosays (the same beside Gossipsub-Plus, with three choices of who says it) and cases (one of these choices with a home proposer and with silent peers). Tables whose name starts with "text" hold figures
 that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
 
 A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
@@ -22,7 +24,7 @@ import os
 import re
 import sys
 
-T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 11: 2.201}  # Student's t, two-sided 95 %, by degrees of freedom
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 10: 2.228, 11: 2.201}  # Student's t, two-sided 95 %, by degrees of freedom
 CLASSES = {"pools": 100, "vps": 600, "upper": 100, "mid": 100, "home": 100}  # nodes in each link class; "pools" are the operators
 COLUMNS = {"pools": 128, "vps": 16, "upper": 8, "mid": 8, "home": 8}  # the columns a node subscribes to
 KINDS = {"votes": "Votes", "block": "Block", "payload": "Payload", "columns": "Columns", "ptc": "Payload votes"}
@@ -759,10 +761,202 @@ def wants_tables(logs):
     return out
 
 
+# ---------------------------------------------------------------- push-pull that comes in step by step
+
+def pullwindow_tables(logs):
+    """Push-pull for every message at today's sizes, 200 against 800 ms: the figures of the other loads, and each class's 99 % time, the mean of the three slots."""
+    f = {("SMSG_SILENT_PCT" in x.env, x.env["SMSG_BYTES"], x.variant, x.seed): x for x in logs}
+    if set(f) != {(silent, "240", v, s) for silent in (False, True) for v in ("PP-all 200", "PP-all 800") for s in LOAD_SEEDS}:
+        stop("not the 24 runs of push-pull with two request windows at today's sizes")
+    names, rows, each = ["Push-pull, 200 ms", "Push-pull, 800 ms"], [], []
+    for silent, text in ((False, "Today's sizes"), (True, "Today's sizes, silent peers")):
+        part = pair_table({(l, v, s): load(x) for (q, l, v, s), x in f.items() if q == silent}, [("240", text)], "PP-all 200", "PP-all 800", names).split("\n")
+        rows += part if not rows else part[2:]
+        for who, c in [("other", c) for c in CLASSES] + [("cut", "vps")]:
+            for k in MESSAGE:
+                t = {v: [sum(seconds(one(rf"^{'cut-off' if who == 'cut' else 'other'} {c}, kind {k}: \d+ pairs; from release p50 \S+ p90 \S+ p99 (\S+) ", f[silent, "240", v, s].slots[n], f"{who} {c}, {k}")) for n in (2, 3, 4)) / 3 for s in LOAD_SEEDS]
+                     for v in ("PP-all 200", "PP-all 800")}
+                each.append([text, f"{KINDS[k]} p99 at {'cut-off ' if who == 'cut' else ''}{SPEEDS[c]}, s"] + [f"{sum(v) / 6:.2f}" for v in t.values()] + [signed([a - b for a, b in zip(t["PP-all 800"], t["PP-all 200"])], 2)])
+    return {"pullwindow": "\n".join(rows), "text push-pull, two windows, by class": table(["Load", "Figure", *names, "Difference"], each, "")}
+
+
+SAY = {"own": "the nodes with push-pull", "limits": "the nodes with push-pull, and the others have its limits", "all": "every node", "slower": "the nodes below 500 Mbps", "unknown": "no node", "counted": "the nodes with push-pull, and pushes to the others count"}
+FAST, STEP_SEEDS = ("vps", "pools"), {"first": [1024 * i for i in range(1, 13)], "who": [1024 * i for i in range(13, 25)], "home": HOME_SEEDS, "silent": [44032 + 1024 * i for i in range(12)]}
+
+
+def step(log):
+    """(what the nodes without push-pull follow, who says the flag, the percentage of nodes with push-pull), from the settings of a run."""
+    e, slower = log.env, "home,mid,upper"
+    if log.variant in ("Plain", "Plus 800"):
+        return log.variant.split()[0].lower(), "", 0
+    said = {("1", None, None): "own", ("count", None, None): "counted", ("1", "all", None): "all", ("count", slower, None): "slower", (None, None, "control"): "unknown"}.get((e.get("SMSG_PP_EXTENSION"), e.get("SMSG_PP_SAY"), e.get("SMSG_PP_LIMIT_COUNTS")))
+    rest, share = {None: "plain", "plus": "plus", "plus-limits": "plus"}[e.get("SMSG_ADOPT_OTHERS")], int(e.get("SMSG_ADOPT", "100"))
+    if not said or not log.variant.startswith("PP-all 800"):
+        stop(f"{log.path}: {log.variant}, and an unknown way to say who takes announcements")
+    return rest if share < 100 else "", "limits" if e.get("SMSG_ADOPT_OTHERS") == "plus-limits" else said, share
+
+
+class Steps:
+    """The runs of one group of networks, by (what the others follow, who says the flag, percentage) and seed. A part of the nodes is compared with the same nodes in the
+    network where nobody has push-pull: of a class, those that have it at a percentage, or the others."""
+
+    def __init__(self, logs, seeds, arms, what):
+        self.runs, self.seeds, self.memo, self.picked = {(step(x), x.seed): x for x in logs}, seeds, {}, {}
+        if set(self.runs) != {(a, s) for a in arms for s in seeds} or len(logs) != len(self.runs):
+            stop(f"not the {len(arms) * len(seeds)} runs of {what}")
+        for ((_, _, share), seed), x in self.runs.items():
+            head = open(x.path, errors="replace").read().split("=== slot ", 1)[0]
+            rows = {("cut" if w == "cut-off" else "other", c): row for w, c, row in re.findall(r"adopting nodes in the order of nodes \[(cut-off|other) (\w+)\]: ([01]+)\n", head)}
+            if len(rows) != (10 if 0 < share < 100 else 0) or self.picked.setdefault((seed, share), rows) != rows:
+                stop(f"{x.path}: the nodes with push-pull aren't those of the seed's other runs")
+            told = [re.findall(r"push-pull extension: (\d+) of 1000 nodes have it and know it of \d+ of their \d+ connections; (\d+) errors", t) for t in x.slots.values()]
+            says = step(x)[1]
+            if any(t != ([] if says in ("", "unknown") else [(str({"all": 1000, "slower": 300}.get(says, 10 * share)), "0")]) for t in told):
+                stop(f"{x.path}: other nodes than the settings name have said the flag: {told}")
+
+    def nodes(self, arm, seed, who):
+        """For slots 2 to 4, each node of the group in the log's order: (its link's bytes, when it had the block, and the payload after its release)."""
+        if (arm, seed, who) not in self.memo:
+            x, out = self.runs[arm, seed], []
+            for s in (2, 3, 4):
+                link = one(rf"^nodes \[{'cut-off' if who[0] == 'cut' else 'other'} {who[1]}\] link bytes:([^\n]*)$", x.slots[s], f"{x.path}, slot {s}, {who}, link").split()
+                times = [[(SLOT if y is None else y) - (rel if k == "payload" else 0) for y in ys] for k in MESSAGE for rel, ys, _ in [arrivals(x, s, who, k)]]
+                if len({len(link), *map(len, times)}) != 1:
+                    stop(f"{x.path}, slot {s}: rows of different length for {who}")
+                out.append(list(zip(map(int, link), *times)))
+            self.memo[arm, seed, who] = out
+        return self.memo[arm, seed, who]
+
+    def part(self, arm, seed, who, side, share):
+        row = self.picked[seed, share][who] if side else None
+        return [[n for i, n in enumerate(slot) if side is None or (row[i] == "1") == (side == "with")] for slot in self.nodes(arm, seed, who)]
+
+    def mb(self, arm, c="home", side=None, share=0):
+        return [sum(median([n[0] for n in slot]) for slot in self.part(arm, s, ("other", c), side, share)) / 3e6 for s in self.seeds]
+
+    def delay(self, arm, classes, side=None, share=0, kinds=(1, 2)):
+        """The mean delay in ms, each class and message counting the same."""
+        return [1000 * sum(sum(n[k] for slot in p for n in slot) / sum(map(len, p)) for c in classes for p in [self.part(arm, s, ("other", c), side, share)] for k in kinds) / len(classes) / len(kinds) for s in self.seeds]
+
+    def p99(self, arm, c, kind, who="other"):
+        return [p99([n[1 + (kind == "payload")] for slot in self.nodes(arm, s, (who, c)) for n in slot]) for s in self.seeds]
+
+    def sent(self, arm, c="home"):
+        """What the median node of a class sends, over all its nodes, the cut-off ones too."""
+        return [sum(int(one(rf"bytes \[{c} \d+\] per node p50/p99: .*?written (\d+)/", x.slots[s], f"{x.path}, slot {s}, {c}, written")) for s in (2, 3, 4)) / 3e6 for x in [self.runs[arm, s] for s in self.seeds]]
+
+    def votes(self, arm):
+        return [orbit(self.runs[arm, s])["home votes %"] for s in self.seeds]
+
+    def slow(self, arm):
+        """The slots with a slow start, as (seed, slot): no node of a faster class than home has the block by SLOW_START."""
+        faster = [(w, c) for w in ("other", "cut") for c in ("pools", "vps", "upper", "mid")]
+        return [(s, n) for s in self.seeds for n, slot in enumerate(zip(*[self.nodes(arm, s, w) for w in faster]), 2) if min(v[1] for group in slot for v in group) > SLOW_START]
+
+
+def over(xs, d=2):
+    return f"{sum(xs) / len(xs):.{d}f}"
+
+
+def lesser(xs, ys, d):
+    return signed([a - b for a, b in zip(xs, ys)], d)
+
+
+STEP_HEAD = ["Which nodes", "Received at home, MB", "The same nodes in a network without push-pull, MB", "Later at home, ms", "Later at 500 Mbps and more, ms", "Later at 200/100 Mbps, ms", "Later at 100/50 Mbps, ms"]
+
+
+def step_rows(R, arms):
+    """For each network, the nodes with push-pull and the others: what they receive, and their delay less that of the same nodes in the network where nobody has push-pull."""
+    rows = []
+    for names, base, arm in arms:
+        for side, who in (("with", "with push-pull"), ("without", "the others")):
+            a = side, arm[2]
+            rows.append([*names, f"{arm[2]} %", who, over(R.mb(arm, "home", *a), 1), over(R.mb(base, "home", *a), 1)] + [lesser(R.delay(arm, cs, *a), R.delay(base, cs, *a), 0) for cs in (("home",), FAST, ("upper",), ("mid",))])
+    return rows
+
+
+PLUS, PLAIN, SLOWER, OWN = ("plus", "", 0), ("plain", "", 0), ("", "slower", 100), ("", "own", 100)
+
+
+def flag_tables(logs):
+    """Only the nodes with push-pull say the flag, beside plain gossipsub and beside Gossipsub-Plus."""
+    arms = [PLUS, PLAIN, OWN] + [(rest, "own", p) for rest in ("plus", "plain") for p in (10, 50, 90)] + [(rest, how, 50) for rest in ("plus", "plain") for how in ("unknown", "counted")]
+    R, base = Steps(logs, STEP_SEEDS["first"], arms, "networks where the nodes with push-pull say the flag"), {"plus": PLUS, "plain": PLAIN}
+    name = {"plain": "plain gossipsub", "plus": "Gossipsub-Plus"}
+    out = {"flagfirst": table(["The others run", "Nodes with push-pull", *STEP_HEAD], step_rows(R, [([name[rest]], base[rest], (rest, "own", p)) for rest in ("plain", "plus") for p in (10, 50, 90)]))}
+    out["text flag, at 50 %, how the nodes with push-pull treat the others"] = table(["The others run", "Who says the flag", "Nodes with push-pull", *STEP_HEAD], step_rows(R, [([name[rest], SAY[how]], base[rest], (rest, how, 50)) for rest in ("plain", "plus") for how in ("own", "unknown", "counted")]))
+    out["text flag, bytes at home, less the same nodes without push-pull"] = table(["The others run", "Nodes with push-pull", "Who says the flag", "Home nodes with push-pull, MB", "The others' home nodes, MB"],
+        [[name[rest], f"{p} %", SAY[how]] + [lesser(R.mb((rest, how, p), "home", side, p), R.mb(base[rest], "home", side, p), 1) for side in ("with", "without")] for rest in ("plain", "plus") for p, how in ((10, "own"), (50, "own"), (90, "own"), (50, "unknown"), (50, "counted"))])
+    out["text flag, the payload at the others' home nodes"] = table(["The others run", "Nodes with push-pull", "Payload, mean delay, ms", "Block, mean delay, ms"],
+        [[name[rest], f"{p} %"] + [lesser(*(R.delay(a, ("home",), "without", p, (k,)) for a in ((rest, "own", p), base[rest])), 0) for k in (2, 1)] for rest in ("plain", "plus") for p in (10, 50, 90)])
+    return out
+
+
+SLOW_START = 2.5  # s
+P99S = [("home", "block"), ("home", "payload"), ("pools", "block"), ("pools", "payload"), ("vps", "block"), ("vps", "payload")]
+AT = {"home": "home nodes", "pools": "operators", "vps": "VPS nodes", "upper": "200/100 Mbps nodes", "mid": "100/50 Mbps nodes"}
+
+
+def whosays_tables(logs):
+    """Beside Gossipsub-Plus, three choices of who says the flag."""
+    arms = [PLUS, OWN, SLOWER, ("plus", "limits", 50)] + [("plus", w, p) for w, ps in (("own", (50, 90)), ("all", (10, 50, 90)), ("slower", (10, 50, 90))) for p in ps]
+    R, steps = Steps(logs, STEP_SEEDS["who"], arms, "networks where different nodes say the flag"), [PLUS] + [("plus", "slower", p) for p in (10, 50, 90)] + [SLOWER]
+    shares = ["none", "10 %", "50 %", "90 %", "all"]
+    rows = [["Received by the median home node, MB"] + [over(R.mb(a), 1) for a in steps]] + [[f"{KINDS[k]} p99 at {AT[c]}, s"] + [over(R.p99(a, c, k)) for a in steps] for c, k in P99S + [(c, k) for c in ("upper", "mid") for k in MESSAGE]]
+    rows += [[f"Received by the median node with {SPEEDS[c].split(' (')[-1].rstrip(')')}, MB" if c in FAST else f"Received by the median of the {AT[c]}, MB"] + [over(R.mb(a, c), 1) for a in steps] for c in ("pools", "vps", "upper", "mid")]
+    rows.append(["Sent by the median home node, MB"] + [over(R.sent(a), 1) for a in steps])
+    everybody = [["Received by the median home node, MB"] + [over(R.mb(a), 1) for a in (PLUS, OWN, SLOWER)] + [lesser(R.mb(SLOWER), R.mb(PLUS), 1)]]
+    everybody += [[f"{KINDS[k]} p99 at {AT[c]}, s"] + [over(R.p99(a, c, k)) for a in (PLUS, OWN, SLOWER)] + [lesser(R.p99(SLOWER, c, k), R.p99(PLUS, c, k), 2)] for c, k in P99S]
+    three = [("own", (50, 90)), ("all", (10, 50, 90)), ("slower", (10, 50, 90))]
+    out = {"whosaysshares": table(["Nodes with push-pull"] + shares, rows),
+           "whosays": table(["Who says the flag", "Nodes with push-pull", *STEP_HEAD], step_rows(R, [([SAY[w]], PLUS, ("plus", w, p)) for w, ps in three for p in ps])),
+           "whosayseverybody": table(["Every node has push-pull", "Gossipsub-Plus, for comparison", "Every node says the flag", "The nodes below 500 Mbps say it", "The last less Gossipsub-Plus"], everybody)}
+    out["text who says it, the others with the limits only"] = table(["Who says the flag", "Nodes with push-pull", *STEP_HEAD], step_rows(R, [([SAY["limits"]], PLUS, ("plus", "limits", 50))]))
+    out["text who says it, bytes of the two middle classes, less the same nodes without push-pull, MB"] = table(["Who says the flag", "Nodes with push-pull", "Which nodes", "200/100 Mbps nodes", "100/50 Mbps nodes"],
+        [[SAY[w], f"{p} %", who] + [lesser(R.mb(("plus", w, p), c, side, p), R.mb(PLUS, c, side, p), 1) for c in ("upper", "mid")] for w, ps in three for p in ps for side, who in (("with", "with push-pull"), ("without", "the others"))])
+    out["text who says it, the nodes below 500 Mbps: p99 of the two middle classes less Gossipsub-Plus, s"] = table(["Nodes with push-pull"] + shares[1:],
+        [[f"{KINDS[k]} at {AT[c]}"] + [lesser(R.p99(a, c, k), R.p99(PLUS, c, k), 2) for a in steps[1:]] for c in ("upper", "mid") for k in MESSAGE])
+    out["text who says it, the payload at home nodes"] = table(["Who says the flag", "Nodes with push-pull", "The others' payload, mean delay, ms", "Their block, ms"],
+        [[SAY[w], f"{p} %"] + [lesser(*(R.delay(a, ("home",), "without", p, (k,)) for a in (("plus", w, p), PLUS)), 0) for k in (2, 1)] for w, ps in three for p in ps])
+    out["text who says it, all seeds: the payload p99 at VPS nodes, every node with push-pull, less Gossipsub-Plus"] = " ".join(f"{a - b:+.2f}" for a, b in zip(R.p99(SLOWER, "vps", "payload"), R.p99(PLUS, "vps", "payload")))
+    return out
+
+
+def cases_tables(logs):
+    """The nodes below 500 Mbps say the flag, with a home proposer and with silent peers. The runs in which every node has push-pull and says the flag are checked and not shown:
+    RESULTS.md says why, in the same section."""
+    slower, out = [("plus", "slower", 50), ("plus", "slower", 90), SLOWER], {}
+    own90, rows = ("plus", "own", 90), []
+    R = {sit: Steps([x for x in logs if x.situation == sit], STEP_SEEDS[sit], [PLUS, *slower] + ([OWN, own90] if sit == "home" else []), "networks with " + ("a home proposer" if sit == "home" else "silent peers")) for sit in ("home", "silent")}
+    if sum(len(r.runs) for r in R.values()) != len(logs):
+        stop("a run of another situation among those with a home proposer or silent peers")
+    for sit, r in R.items():
+        arms, names = [PLUS, *slower] + ([own90] if sit == "home" else []), ["none", "50 %", "90 %", "all"] + (["90 %, and only they say the flag"] if sit == "home" else [])
+        lines = [["Of the slot's 256 votes, those for its block that home nodes have by 5 s, %"] + [over(r.votes(a), 1) for a in arms], ["Received by the median home node, MB"] + [over(r.mb(a), 1) for a in arms]]
+        between = P99S + [(c, k) for c in ("upper", "mid") for k in MESSAGE]
+        lines += [[f"{KINDS[k]} p99 at {AT[c]}, s"] + [over(r.p99(a, c, k)) for a in arms] for c, k in between] + ([[f"{KINDS[k]} p99 at cut-off VPS nodes, s"] + [over(r.p99(a, "vps", k, "cut")) for a in arms] for k in MESSAGE] if sit == "silent" else [])
+        out["cases" + sit] = table([("Home proposer" if sit == "home" else "One node in ten silent") + ", nodes with push-pull"] + names, lines)
+        less = [["Votes by 5 s at home nodes, points"] + [lesser(r.votes(a), r.votes(PLUS), 1) for a in arms[1:]]]
+        less += [[f"{KINDS[k]} p99 at {AT[c]}, s"] + [lesser(r.p99(a, c, k), r.p99(PLUS, c, k), 2) for a in arms[1:]] for c, k in between] + [[f"{KINDS[k]} p99 at cut-off VPS nodes, s"] + [lesser(r.p99(a, "vps", k, "cut"), r.p99(PLUS, "vps", k, "cut"), 2) for a in arms[1:]] for k in MESSAGE]
+        if sit == "home":
+            slow = {a: r.slow(a) for a in arms + [OWN]}
+            lines.append([f"Slots of {3 * len(r.seeds)} in which no node faster than a home node had the block by {SLOW_START} s"] + [str(len(slow[a])) for a in arms])
+            out["caseshome"] = table(["Home proposer, nodes with push-pull"] + names, lines)
+            keep = [i for i, s in enumerate(r.seeds) if s not in {s for a in arms[:4] for s, _ in slow[a]}]
+            some = lambda xs: [xs[i] for i in keep]
+            out["text cases, the slow starts"] = "\n".join([f"{a}: {v}" for a, v in slow.items()] + [f"without those of the first four, {len(keep)} networks: votes " + "; ".join([over(some(r.votes(a)), 1) for a in arms]) + "; less Gossipsub-Plus "
+                                                              + "; ".join(lesser(some(r.votes(a)), some(r.votes(PLUS)), 1) for a in arms[1:])])
+        out[f"text cases, {sit}, less Gossipsub-Plus alone"] = table([("Home proposer" if sit == "home" else "One node in ten silent") + ", less Gossipsub-Plus alone"] + names[1:], less)
+        rows += step_rows(r, [(["home proposer" if sit == "home" else "silent peers"], PLUS, a) for a in slower[:2]])
+    out["casesstep"] = table(["Situation", "Nodes with push-pull", *STEP_HEAD], rows)
+    return out
+
+
 # ----------------------------------------------------------------
 
 PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
-         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables), "wants": (204, wants_tables)}
+         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables), "wants": (204, wants_tables),
+         "pullwindow": (24, pullwindow_tables), "flag": (156, flag_tables), "whosays": (144, whosays_tables), "cases": (120, cases_tables)}
 BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window")}  # groups whose tables need the runs of others
 
 
