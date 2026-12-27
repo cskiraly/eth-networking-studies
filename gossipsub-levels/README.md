@@ -19,18 +19,19 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
 | `ownwait.tar.xz` | 18 runs on the publisher's wait: 12 of Gossipsub-Plus without it, and 6 of plain gossipsub with it and with a home proposer. The runs to compare them with are in `orbit.tar.xz` |
 | `twelveslots.tar.xz` | 102 runs of PQ-Orbit's slot with twelve slots each: 72 with three ways to choose the next peer to ask, half of them with nodes that leave requests unanswered, and 30 on the measured request window |
 | `measured.tar.xz` | 30 runs of the two other loads with the measured request window. The runs to compare them with are in `loads.tar.xz`, `every.tar.xz` and `window.tar.xz` |
+| `wants.tar.xz` | 204 runs of PQ-Orbit's slot where nodes say whether they want pushes, in three ways, and where only the publisher pushes, beside Gossipsub-Plus and push-pull for every message: the typical situation, a home proposer and silent peers, twelve seeds each |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
 | `RESULTS.md` | the setup and all results |
 | `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
 | `tables.py` | computes the tables of `RESULTS.md` on Wavetank from the logs. The row from Anton Nashatyrev's report is copied. The check on a second simulator isn't part of it |
-| `tables.txt` | what it prints: the document's tables, and five more with figures that the document gives in its text only |
+| `tables.txt` | what it prints: the document's tables, and more with figures that the document gives in its text only |
 
     for f in *.tar.xz; do tar xf $f; done
     python3 tables.py logs
 
-The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, and all others from one just before v0.6.0. Three binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
+The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, `wants.tar.xz` from one just before v0.8.0, and all others from one just before v0.6.0. Four binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
 
-Wavetank v0.7.0 can repeat the runs, and v0.6.0 all but `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
+Wavetank v0.8.0 can repeat the runs, v0.7.0 all but `wants.tar.xz`, and v0.6.0 all but these and `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
 
 Two runs of one seed have the same network and the same scheduled senders. They differ a little in times and bytes, and what arrives when can change which block a vote is for and which aggregates are sent.
 

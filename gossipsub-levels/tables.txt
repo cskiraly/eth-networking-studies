@@ -492,3 +492,191 @@ textmeasured
 | Today's sizes, silent peers | Gossipsub-Plus | 800 ms | Payload p99, the same nodes, s | 0.78 | 0.79 | +0.01 [−0.01, +0.03] |
 | Today's sizes, silent peers | Gossipsub-Plus | 800 ms | Block p99, cut-off VPS nodes, s | 1.79 | 1.44 | −0.35 [−0.98, +0.29] |
 | Today's sizes, silent peers | Gossipsub-Plus | 800 ms | Payload p99, cut-off VPS nodes, s | 2.07 | 1.85 | −0.22 [−0.55, +0.12] |
+
+wants
+
+| Typical | Received, MB | Block p99, s | Payload p99, s | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|---|
+| Gossipsub-Plus | 24.9 | 2.65 | 3.61 | 0.66 | 0.92 | 0.68 | 0.94 |
+| PushPull for every message | 4.8 | 2.37 | 2.82 | 1.83 | 2.29 | 1.96 | 2.27 |
+| All push to those who ask | 3.8 | 2.09 | 2.44 | 0.64 | 0.93 | 0.67 | 0.94 |
+| Fast nodes push to those who ask | 3.7 | 1.93 | 2.32 | 0.70 | 0.92 | 0.72 | 0.95 |
+| The same on top of two pushes | 4.9 | 1.85 | 2.27 | 0.69 | 0.89 | 0.71 | 0.92 |
+| Only the publisher pushes | 4.0 | 2.43 | 2.73 | 2.17 | 2.30 | 2.16 | 2.40 |
+
+wantsdiff
+
+| Less PushPull for every message | Received, MB | Block p99, s | Payload p99, s | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|---|
+| All push to those who ask | −0.9 [−1.0, −0.9] | −0.29 [−0.40, −0.17] | −0.38 [−0.60, −0.17] | −1.19 [−1.30, −1.07] | −1.36 [−1.57, −1.15] | −1.29 [−1.36, −1.22] | −1.32 [−1.49, −1.16] |
+| Fast nodes push to those who ask | −1.0 [−1.1, −1.0] | −0.45 [−0.56, −0.33] | −0.50 [−0.70, −0.30] | −1.13 [−1.23, −1.02] | −1.37 [−1.54, −1.21] | −1.25 [−1.32, −1.17] | −1.32 [−1.45, −1.18] |
+| The same on top of two pushes | +0.1 [+0.1, +0.2] | −0.53 [−0.66, −0.39] | −0.55 [−0.76, −0.34] | −1.14 [−1.28, −1.01] | −1.40 [−1.56, −1.24] | −1.26 [−1.35, −1.16] | −1.35 [−1.49, −1.20] |
+| Only the publisher pushes | −0.7 [−0.8, −0.6] | +0.06 [−0.09, +0.21] | −0.09 [−0.29, +0.11] | +0.34 [+0.22, +0.46] | +0.01 [−0.21, +0.22] | +0.19 [+0.12, +0.26] | +0.13 [−0.03, +0.29] |
+
+wantstraffic
+
+| Typical | Received by the median operator | Sent by the median operator | Received by the median VPS node | Sent by the median VPS node | Received by the median home node | Sent by the median home node |
+|---|---|---|---|---|---|---|
+| Gossipsub-Plus | 47.0 | 50.6 | 16.3 | 18.2 | 24.9 | 8.0 |
+| PushPull for every message | 11.4 | 9.7 | 4.8 | 3.6 | 4.8 | 2.0 |
+| All push to those who ask | 45.3 | 44.2 | 15.5 | 14.1 | 3.8 | 2.3 |
+| Fast nodes push to those who ask | 43.4 | 44.3 | 14.6 | 14.1 | 3.7 | 1.0 |
+| The same on top of two pushes | 43.6 | 44.7 | 14.6 | 14.4 | 4.9 | 1.0 |
+| Only the publisher pushes | 9.4 | 6.9 | 4.1 | 2.8 | 4.0 | 1.8 |
+
+wantshome
+
+| Home proposer | Gossipsub-Plus | PushPull for every message | All push to those who ask | Fast nodes push to those who ask | The same on top of two pushes |
+|---|---|---|---|---|---|
+| Of the slot's 256 votes, those for its block that home nodes have by 5 s, % | 98.0 | 91.4 | 98.9 | 98.7 | 98.7 |
+| Votes for an older block, % of the slot's 256 votes | 2.0 | 8.6 | 1.1 | 1.3 | 1.3 |
+| Block p90 over all cut-off nodes, s | 3.05 | 3.37 | 3.04 | 3.08 | 3.03 |
+| Received, MB | 26.8 | 4.8 | 3.9 | 3.8 | 4.9 |
+| Block p99, s | 4.41 | 3.82 | 3.64 | 3.48 | 3.33 |
+| Payload p99, s | 4.14 | 2.73 | 2.37 | 2.33 | 2.27 |
+| Block p99 at operators, s | 2.13 | 3.42 | 2.16 | 2.29 | 2.19 |
+
+wantssilent
+
+| Silent peers | Received, MB | Block p99, s | Payload p99, s | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|---|---|---|
+| Gossipsub-Plus | 24.4 | 2.73 | 3.62 | 0.72 | 0.93 | 0.74 | 0.95 | 2.73 | 2.86 |
+| PushPull for every message | 4.6 | 2.65 | 3.04 | 2.40 | 2.70 | 2.40 | 2.76 | 2.85 | 3.22 |
+| All push to those who ask | 3.7 | 2.45 | 2.69 | 0.61 | 0.90 | 0.65 | 0.93 | 2.53 | 2.98 |
+| Fast nodes push to those who ask | 3.7 | 2.22 | 2.68 | 0.67 | 0.90 | 0.68 | 0.91 | 2.50 | 2.82 |
+| The same on top of two pushes | 4.7 | 2.27 | 2.60 | 0.67 | 1.02 | 0.71 | 0.99 | 2.46 | 2.92 |
+| Only the publisher pushes | 4.0 | 2.71 | 3.22 | 2.51 | 2.81 | 2.64 | 2.89 | 2.96 | 3.31 |
+
+wantsfigures
+
+| Typical, the six networks of the other tables | Gossipsub-Plus | PushPull for every message | Fast nodes push to those who ask |
+|---|---|---|---|
+| Votes, MB a home node receives in a slot | 4.1 | 0.7 | 0.6 |
+| Block, MB a home node receives in a slot | 5.1 | 0.9 | 0.7 |
+| Payload, MB a home node receives in a slot | 10.8 | 1.7 | 1.4 |
+| Columns, MB a home node receives in a slot | 2.9 | 0.5 | 0.4 |
+| Payload votes, MB a home node receives in a slot | 0.6 | 0.1 | 0.1 |
+| Whole link, median home node, MB | 24.8 | 4.8 | 3.7 |
+| Block, 99 % of the home nodes have it after, s | 2.67 | 2.40 | 1.95 |
+| Block, 99 % of the operators have it after, s | 0.66 | 1.87 | 0.76 |
+| Payload, 99 % of the home nodes have it after, s | 3.67 | 2.88 | 2.37 |
+| Payload, 99 % of the operators have it after, s | 0.98 | 2.42 | 0.97 |
+
+wantsby3s
+
+| Home proposer | Gossipsub-Plus | PushPull for every message | Fast nodes push to those who ask |
+|---|---|---|---|
+| Block by 3 s at home nodes that receive pushes, % | 39.5 | 85.2 | 93.3 |
+| Block by 3 s at operators that receive pushes, % | 100.0 | 93.6 | 100.0 |
+| Votes for an older block, % of the slot's 256 votes | 2.0 | 8.6 | 1.3 |
+
+text asking, less Gossipsub-Plus
+
+| Less Gossipsub-Plus | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|
+| All push to those who ask | −0.01 [−0.07, +0.05] | +0.01 [−0.06, +0.09] | −0.01 [−0.06, +0.05] | +0.00 [−0.05, +0.06] |
+| Fast nodes push to those who ask | +0.05 [−0.02, +0.12] | +0.00 [−0.08, +0.08] | +0.04 [−0.02, +0.10] | +0.01 [−0.05, +0.08] |
+| The same on top of two pushes | +0.03 [−0.06, +0.12] | −0.03 [−0.08, +0.03] | +0.03 [−0.05, +0.11] | −0.02 [−0.08, +0.05] |
+
+text asking, cut-off VPS nodes
+
+| Typical | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|
+| Gossipsub-Plus | 2.30 | 2.36 |
+| PushPull for every message | 2.47 | 2.85 |
+| All push to those who ask | 2.06 | 2.27 |
+| Fast nodes push to those who ask | 1.96 | 2.34 |
+| The same on top of two pushes | 1.99 | 2.37 |
+| Only the publisher pushes | 2.54 | 2.86 |
+
+text asking, cut-off VPS nodes less push-pull
+
+| Less PushPull for every message | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|
+| All push to those who ask | −0.41 [−0.63, −0.20] | −0.58 [−0.78, −0.39] |
+| Fast nodes push to those who ask | −0.51 [−0.66, −0.36] | −0.51 [−0.67, −0.36] |
+| The same on top of two pushes | −0.48 [−0.69, −0.28] | −0.48 [−0.63, −0.33] |
+| Only the publisher pushes | +0.07 [−0.11, +0.25] | +0.00 [−0.29, +0.29] |
+
+text asking, the classes between
+
+| Typical | Block p99 at 200/100 Mbps nodes, s | Payload p99 at 200/100 Mbps nodes, s | Received at 200/100 Mbps nodes, MB | Block p99 at 100/50 Mbps nodes, s | Payload p99 at 100/50 Mbps nodes, s | Received at 100/50 Mbps nodes, MB |
+|---|---|---|---|---|---|---|
+| Gossipsub-Plus | 0.75 | 1.04 | 16.3 | 1.12 | 1.43 | 19.6 |
+| PushPull for every message | 2.00 | 2.49 | 4.5 | 2.12 | 2.54 | 4.6 |
+| All push to those who ask | 1.79 | 2.21 | 3.7 | 1.91 | 2.31 | 3.7 |
+| Fast nodes push to those who ask | 1.60 | 1.99 | 3.7 | 1.84 | 2.22 | 3.7 |
+| The same on top of two pushes | 1.49 | 1.98 | 5.0 | 1.61 | 2.07 | 5.0 |
+| Only the publisher pushes | 2.19 | 2.43 | 3.7 | 2.31 | 2.56 | 3.8 |
+
+text asking, the classes between less push-pull
+
+| Less PushPull for every message | Block p99 at 200/100 Mbps nodes, s | Payload p99 at 200/100 Mbps nodes, s | Received at 200/100 Mbps nodes, MB | Block p99 at 100/50 Mbps nodes, s | Payload p99 at 100/50 Mbps nodes, s | Received at 100/50 Mbps nodes, MB |
+|---|---|---|---|---|---|---|
+| All push to those who ask | −0.21 [−0.42, +0.00] | −0.27 [−0.48, −0.07] | −0.7 [−0.8, −0.6] | −0.21 [−0.33, −0.09] | −0.23 [−0.47, +0.00] | −0.9 [−0.9, −0.8] |
+| Fast nodes push to those who ask | −0.40 [−0.55, −0.25] | −0.50 [−0.72, −0.27] | −0.8 [−0.8, −0.7] | −0.28 [−0.38, −0.17] | −0.32 [−0.52, −0.13] | −0.9 [−0.9, −0.8] |
+| The same on top of two pushes | −0.51 [−0.69, −0.33] | −0.51 [−0.74, −0.29] | +0.5 [+0.5, +0.6] | −0.51 [−0.64, −0.38] | −0.47 [−0.67, −0.27] | +0.4 [+0.3, +0.4] |
+| Only the publisher pushes | +0.19 [+0.01, +0.37] | −0.06 [−0.28, +0.16] | −0.7 [−0.8, −0.7] | +0.19 [+0.04, +0.34] | +0.02 [−0.19, +0.23] | −0.8 [−0.9, −0.7] |
+
+text asking, slow nodes push less
+
+| Fast nodes push to those who ask, less all push | Typical | Home proposer | Silent peers |
+|---|---|---|---|
+| Received, MB | −0.1 [−0.2, −0.0] | −0.1 [−0.2, −0.1] | −0.0 [−0.1, −0.0] |
+| Block p99, s | −0.16 [−0.31, −0.01] | −0.16 [−0.36, +0.03] | −0.23 [−0.35, −0.10] |
+| Payload p99, s | −0.12 [−0.26, +0.03] | −0.04 [−0.21, +0.12] | −0.01 [−0.20, +0.18] |
+| Block p99 at operators, s | +0.06 [−0.01, +0.13] | +0.13 [−0.03, +0.29] | +0.06 [−0.01, +0.13] |
+| Payload p99 at operators, s | −0.01 [−0.08, +0.05] | +0.03 [−0.04, +0.11] | +0.00 [−0.12, +0.13] |
+| Block p99 at VPS nodes, s | +0.05 [−0.01, +0.10] | +0.12 [−0.04, +0.28] | +0.04 [−0.03, +0.11] |
+| Payload p99 at VPS nodes, s | +0.01 [−0.05, +0.07] | +0.05 [−0.01, +0.11] | −0.01 [−0.13, +0.10] |
+| Sent by the median home node | −1.4 [−1.5, −1.2] | −1.3 [−1.4, −1.2] | −1.4 [−1.5, −1.3] |
+
+text asking, home proposer less push-pull
+
+| Home proposer, less PushPull for every message | All push to those who ask | Fast nodes push to those who ask | The same on top of two pushes |
+|---|---|---|---|
+| Of the slot's 256 votes, those for its block that home nodes have by 5 s, % | +7.4 [+5.0, +9.9] | +7.2 [+4.9, +9.5] | +7.3 [+4.7, +9.9] |
+| Votes for an older block, % of the slot's 256 votes | −7.4 [−9.9, −5.0] | −7.2 [−9.5, −4.9] | −7.3 [−9.9, −4.7] |
+| Block p90 over all cut-off nodes, s | −0.33 [−0.48, −0.18] | −0.28 [−0.42, −0.15] | −0.34 [−0.47, −0.21] |
+| Received, MB | −0.9 [−1.0, −0.8] | −1.0 [−1.1, −0.9] | +0.1 [+0.1, +0.2] |
+| Block p99, s | −0.18 [−0.35, −0.00] | −0.34 [−0.56, −0.12] | −0.49 [−0.64, −0.34] |
+| Payload p99, s | −0.36 [−0.53, −0.19] | −0.41 [−0.59, −0.23] | −0.46 [−0.66, −0.26] |
+| Block p99 at operators, s | −1.26 [−1.45, −1.08] | −1.13 [−1.28, −0.98] | −1.23 [−1.36, −1.11] |
+
+text asking, silent peers less push-pull
+
+| Less PushPull for every message | Received, MB | Block p99, s | Payload p99, s | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|---|---|---|
+| All push to those who ask | −0.9 [−1.0, −0.9] | −0.20 [−0.31, −0.09] | −0.35 [−0.59, −0.12] | −1.79 [−1.87, −1.70] | −1.80 [−1.94, −1.67] | −1.75 [−1.84, −1.66] | −1.84 [−2.02, −1.66] | −0.32 [−0.54, −0.11] | −0.25 [−0.41, −0.08] |
+| Fast nodes push to those who ask | −1.0 [−1.0, −0.9] | −0.42 [−0.53, −0.32] | −0.36 [−0.55, −0.18] | −1.72 [−1.81, −1.63] | −1.80 [−1.94, −1.66] | −1.71 [−1.84, −1.58] | −1.85 [−2.04, −1.66] | −0.35 [−0.50, −0.21] | −0.40 [−0.59, −0.20] |
+| The same on top of two pushes | +0.1 [−0.0, +0.2] | −0.37 [−0.57, −0.18] | −0.44 [−0.66, −0.22] | −1.72 [−1.84, −1.61] | −1.68 [−1.88, −1.49] | −1.69 [−1.80, −1.57] | −1.77 [−1.96, −1.58] | −0.39 [−0.57, −0.20] | −0.30 [−0.49, −0.12] |
+| Only the publisher pushes | −0.7 [−0.7, −0.6] | +0.06 [−0.06, +0.18] | +0.17 [−0.06, +0.41] | +0.11 [−0.04, +0.27] | +0.11 [−0.12, +0.33] | +0.24 [+0.16, +0.32] | +0.13 [−0.11, +0.37] | +0.11 [−0.04, +0.26] | +0.09 [−0.06, +0.24] |
+
+text asking, home proposer less Gossipsub-Plus
+
+| Home proposer, less Gossipsub-Plus | All push to those who ask | Fast nodes push to those who ask | The same on top of two pushes |
+|---|---|---|---|
+| Of the slot's 256 votes, those for its block that home nodes have by 5 s, % | +0.8 [+0.2, +1.5] | +0.6 [−0.1, +1.3] | +0.7 [−0.2, +1.5] |
+| Votes for an older block, % of the slot's 256 votes | −0.8 [−1.5, −0.2] | −0.6 [−1.3, +0.1] | −0.7 [−1.5, +0.2] |
+| Block p90 over all cut-off nodes, s | −0.02 [−0.16, +0.12] | +0.03 [−0.12, +0.18] | −0.02 [−0.15, +0.10] |
+| Received, MB | −22.9 [−23.1, −22.6] | −23.0 [−23.2, −22.8] | −21.9 [−22.1, −21.6] |
+| Block p99, s | −0.77 [−0.96, −0.58] | −0.93 [−1.16, −0.71] | −1.08 [−1.25, −0.91] |
+| Payload p99, s | −1.77 [−1.92, −1.63] | −1.82 [−1.96, −1.68] | −1.87 [−2.00, −1.75] |
+| Block p99 at operators, s | +0.03 [−0.14, +0.19] | +0.16 [−0.01, +0.33] | +0.06 [−0.06, +0.17] |
+
+text asking, silent peers less Gossipsub-Plus
+
+| Less Gossipsub-Plus | Received, MB | Block p99, s | Payload p99, s | Block p99 at operators, s | Payload p99 there, s | Block p99 at VPS nodes, s | Payload p99 there, s | Block p99 at cut-off VPS nodes, s | Payload p99 there, s |
+|---|---|---|---|---|---|---|---|---|---|
+| All push to those who ask | −20.7 [−21.0, −20.4] | −0.28 [−0.42, −0.14] | −0.93 [−1.10, −0.77] | −0.11 [−0.16, −0.07] | −0.03 [−0.13, +0.07] | −0.09 [−0.13, −0.06] | −0.02 [−0.14, +0.10] | −0.20 [−0.40, −0.01] | +0.12 [−0.10, +0.33] |
+| Fast nodes push to those who ask | −20.7 [−21.0, −20.5] | −0.51 [−0.60, −0.41] | −0.94 [−1.10, −0.79] | −0.05 [−0.12, +0.03] | −0.03 [−0.15, +0.09] | −0.05 [−0.12, +0.02] | −0.03 [−0.15, +0.08] | −0.23 [−0.38, −0.09] | −0.03 [−0.22, +0.15] |
+| The same on top of two pushes | −19.7 [−20.0, −19.4] | −0.46 [−0.66, −0.25] | −1.02 [−1.17, −0.88] | −0.05 [−0.12, +0.02] | +0.09 [−0.09, +0.26] | −0.03 [−0.10, +0.04] | +0.04 [−0.10, +0.19] | −0.27 [−0.43, −0.11] | +0.06 [−0.10, +0.22] |
+
+text asking, silent peers, the classes between less push-pull
+
+| Less PushPull for every message | Block p99 at 200/100 Mbps nodes, s | Payload p99 at 200/100 Mbps nodes, s | Received at 200/100 Mbps nodes, MB | Block p99 at 100/50 Mbps nodes, s | Payload p99 at 100/50 Mbps nodes, s | Received at 100/50 Mbps nodes, MB |
+|---|---|---|---|---|---|---|
+| All push to those who ask | −0.16 [−0.29, −0.03] | −0.30 [−0.52, −0.08] | −0.6 [−0.7, −0.5] | −0.16 [−0.37, +0.06] | −0.35 [−0.56, −0.14] | −0.7 [−0.8, −0.7] |
+| Fast nodes push to those who ask | −0.29 [−0.43, −0.14] | −0.35 [−0.51, −0.19] | −0.6 [−0.7, −0.5] | −0.31 [−0.50, −0.12] | −0.39 [−0.67, −0.10] | −0.8 [−0.8, −0.7] |
+| The same on top of two pushes | −0.32 [−0.48, −0.16] | −0.35 [−0.61, −0.09] | +0.5 [+0.4, +0.6] | −0.42 [−0.55, −0.29] | −0.48 [−0.69, −0.28] | +0.4 [+0.3, +0.5] |
+| Only the publisher pushes | +0.30 [+0.15, +0.44] | +0.04 [−0.23, +0.31] | −0.6 [−0.7, −0.5] | +0.13 [−0.04, +0.31] | +0.12 [−0.06, +0.30] | −0.7 [−0.8, −0.6] |

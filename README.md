@@ -48,6 +48,35 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `bytes-a-slot-6` | [What a node must receive in a post-quantum slot](https://notes.ethereum.org/@cskiraly/pq-slot-bytes), its figures and scripts for the update of 23 December 2026, which adds pq-orbit's largest block and the largest payload, [`bytes-a-slot/`](bytes-a-slot/), 2026-12-23 |
 | `gossipsub-levels` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its logs and tables, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-26 |
 | `gossipsub-levels-2` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, after the note was written anew, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
+| `gossipsub-levels-3` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of nodes that say whether they want pushes, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
+
+## `gossipsub-levels-3`
+
+The figures, all results, the logs and the tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), with 204 more
+simulations of 1,000 nodes, in `wants.tar.xz`. In them, nodes say whether they want pushes or only announcements, or only the publisher
+pushes. [`gossipsub-levels/RESULTS.md`](gossipsub-levels/RESULTS.md) has their results in the section "When nodes say whether they want
+pushes", and the note in its questions and answers. The runs need Wavetank v0.8.0. The folder now holds 804 logs (43 MB). The
+note's Figures 2 to 4 now also show the variant in which the fast nodes ask for pushes. Every earlier log is unchanged. The tag pins no new
+code, and the submodules stay as they were.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, updated 27 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels-3`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels-3}
+}
+```
+
+</details>
 
 ## `gossipsub-levels-2`
 

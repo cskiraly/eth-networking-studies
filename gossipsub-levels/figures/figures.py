@@ -20,6 +20,8 @@ SIZE = {"block": 587029, "payload": 1048576}  # bytes of one message
 ONE_COPY = 587029 + 1048576 + 8 * 44072 + 256 * 2408 + 32 * 2314  # one copy of everything that a home node needs in a slot
 LINK = 50e6 / 8 * 12  # what a home node's downlink carries in a slot
 FOUR = ["Plain", "Plus 800", "PP 800", "PP-all 800"]
+FAST = "PP-all 800, fast nodes ask for pushes"  # in Figures 2 to 4, from the newer runs in wants, on the same networks
+FIVE = FOUR + [FAST]
 STEP = 0.02  # seconds between two points of an arrival curve
 
 
@@ -64,11 +66,16 @@ def data(logs, tables):
         out["kinds"][v] = {k: check("kinds", [head], 1 + i, mean([runs[v, s]["MB " + k] for s in t.SEEDS]), 1) for k, head in t.KINDS.items()}
         out["received"][v] = check("kinds", ["Whole link, median node"], 1 + i, mean([runs[v, s]["MB"] for s in t.SEEDS]), 1)
         out["copies"][v] = {k: check("copies", [f"{t.KINDS[k]}, home nodes that receive pushes"], 1 + i, out["kinds"][v][k] * 1e6 / SIZE[k], 1) for k in SIZE}
+    asked = {(x.situation, x.seed): x for x in read("wants") if t.asking(x) == "fast"}
+    fast = [asked["typical", s] for s in t.SEEDS]
+    typical.update({(FAST, x.seed): x for x in fast})
+    out["kinds"][FAST] = {k: check("wantsfigures", [f"{head}, MB a home node receives in a slot"], 3, mean([t.orbit(x)["MB " + k] for x in fast]), 1) for k, head in t.KINDS.items()}
+    out["received"][FAST] = check("wantsfigures", ["Whole link, median home node, MB"], 3, mean([t.orbit(x)["MB"] for x in fast]), 1)
     grid = [round(i * STEP, 2) for i in range(int(12 / STEP) + 1)]
     out["curves"] = {"seconds": grid}
     for who in ("home", "pools"):
         for kind in SIZE:
-            for v in FOUR:
+            for v in FIVE:
                 times = []  # every network has as many nodes, so the share over all of them is the mean of the networks' shares
                 for s in t.SEEDS:
                     for slot in (2, 3, 4):
@@ -81,7 +88,9 @@ def data(logs, tables):
                         i += 1
                     share.append(round(100 * i / len(times), 2))
                 out["curves"][f"{who} {kind} {v}"] = share
-                if who == "home":  # the shares in time are in a table: the block by 3 s, the payload by 6 s, so 5 s after its release
+                if v == FAST:  # its shares in time are in no table, so this checks the runs by their p99
+                    check("wantsfigures", [f"{kind.capitalize()}, 99 % of the {'home nodes' if who == 'home' else 'operators'} have it after, s"], 3, mean([t.slot_p99(x, [who], kind) for x in fast]), 2)
+                elif who == "home":  # the shares in time are in a table: the block by 3 s, the payload by 6 s, so 5 s after its release
                     check("delivery", [t.NAMES[v]], {"block": 2, "payload": 3}[kind], share[grid.index({"block": 3.0, "payload": 5.0}[kind])], 1)
 
     # a home node proposes, twelve seeds: when the block is there, and the votes for it
@@ -97,6 +106,11 @@ def data(logs, tables):
             by3[who] = check("homeby3s", [f"Block by 3 s at {'home nodes' if who == 'home' else 'operators'} that receive pushes, %"], 1 + i, 100 * sum(x is not None and x <= 3 for x in xs) / len(xs), 1)
         older = check("homeby3s", ["Votes for an older block, % of the slot's 256 votes"], 1 + i, 100 - mean([t.wait_figures(home[v, s])["cast"] for s in t.HOME_SEEDS]), 1)
         out["home"][v] = {"votes": votes, "block": block, "home by 3 s": by3["home"], "operators by 3 s": by3["pools"], "older": older}
+    out["home"][FAST] = {}
+    for who, name, key in (("home", "home nodes", "home by 3 s"), ("pools", "operators", "operators by 3 s")):
+        xs = [x for s in t.HOME_SEEDS for slot in (2, 3, 4) for x in t.arrivals(asked["home", s], slot, ("other", who), "block")[1]]
+        out["home"][FAST][key] = check("wantsby3s", [f"Block by 3 s at {name} that receive pushes, %"], 3, 100 * sum(x is not None and x <= 3 for x in xs) / len(xs), 1)
+    out["home"][FAST]["older"] = check("wantsby3s", ["Votes for an older block, % of the slot's 256 votes"], 3, 100 - mean([t.wait_figures(asked["home", s])["cast"] for s in t.HOME_SEEDS]), 1)
 
     # the two other loads
     out["loads"] = {}
@@ -126,9 +140,9 @@ def data(logs, tables):
 # ---------------------------------------------------------------- the drawings
 
 INK, INK2, GRID, AXIS, SURFACE = "#191919", "#5f5f5f", "#e7e7e7", "#c2c2c2", "#ffffff"
-COLOUR = {"Plain": "#6b6b6b", "Plus 800": "#257de0", "PP 800": "#00b894", "PP-all 800": "#f47230"}
-NAME = {"Plain": "Plain gossipsub", "Plus 800": "Gossipsub-Plus", "PP 800": "PushPull, block and payload", "PP-all 800": "PushPull, every message"}
-ROW = {**NAME, "PP 800": "PushPull,\nblock and payload", "PP-all 800": "PushPull,\nevery message"}  # in two lines, for the axis of the bars
+COLOUR = {"Plain": "#6b6b6b", "Plus 800": "#257de0", "PP 800": "#00b894", "PP-all 800": "#f47230", FAST: "#a3195b"}
+NAME = {"Plain": "Plain gossipsub", "Plus 800": "Gossipsub-Plus", "PP 800": "PushPull, block and payload", "PP-all 800": "PushPull, every message", FAST: "PushPull, every message, fast nodes ask for pushes"}
+ROW = {**NAME, "PP 800": "PushPull,\nblock and payload", "PP-all 800": "PushPull,\nevery message", FAST: "PushPull, fast nodes\nask for pushes"}  # in two lines, for the axis of the bars
 KIND = {"payload": ("Payload", "#4a35b0"), "block": ("Block", "#9887ef"), "votes": ("Votes", "#d28e05"), "columns": ("Columns", "#f5c04a"), "ptc": ("Payload votes", "#c2c2c2")}
 
 
@@ -190,9 +204,9 @@ def plot():
     save(fig, "fig1")
 
     # Figure 2: what a home node receives
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.8, 2.7), gridspec_kw={"width_ratios": [1, 1.12]})
-    fig.subplots_adjust(left=0.165, right=0.985, top=0.76, bottom=0.17, wspace=0.1)
-    bars(a, [ROW[v] for v in FOUR], [d["received"][v] for v in FOUR], [COLOUR[v] for v in FOUR], [f"{d['received'][v]:.1f}" for v in FOUR])
+    fig, (a, b) = plt.subplots(1, 2, figsize=(7.8, 3.1), gridspec_kw={"width_ratios": [1, 1.12]})
+    fig.subplots_adjust(left=0.175, right=0.985, top=0.79, bottom=0.15, wspace=0.1)
+    bars(a, [ROW[v] for v in FIVE], [d["received"][v] for v in FIVE], [COLOUR[v] for v in FIVE], [f"{d['received'][v]:.1f}" for v in FIVE])
     a.set_xlim(0, 92)
     a.set_xticks([0, 25, 50, 75])
     a.axvline(d["link"], color=INK2, linewidth=1.3, linestyle=(0, (6, 4)), zorder=1)
@@ -201,7 +215,7 @@ def plot():
     a.annotate("needed: 2.7", (d["one copy"], 1), xycoords=("data", "axes fraction"), xytext=(0, 3), textcoords="offset points", fontsize=8, color=INK2, ha="left")
     a.annotate("the link carries 75", (d["link"], 1), xycoords=("data", "axes fraction"), xytext=(0, 3), textcoords="offset points", fontsize=8, color=INK2, ha="center")
     a.set_xlabel("MB per slot")
-    for i, v in enumerate(FOUR):
+    for i, v in enumerate(FIVE):
         if v == "Plain":
             continue
         x = 0
@@ -211,7 +225,7 @@ def plot():
             x += w
     b.text(0.2, 0, f"{sum(d['kinds']['Plain'].values()):.0f} MB, beyond this scale", va="center", fontsize=8, color=INK2)
     b.set_yticks([])
-    b.set_ylim(3.55, -0.55)
+    b.set_ylim(4.55, -0.55)
     b.set_xlim(0, 26)
     b.set_xticks([0, 5, 10, 15, 20, 25])
     b.grid(axis="x", color=GRID, linewidth=0.8, zorder=0)
@@ -223,16 +237,16 @@ def plot():
     save(fig, "fig2")
 
     # Figure 3: when the block and the payload arrive
-    fig, axes = plt.subplots(2, 2, figsize=(7.8, 5.0), sharey=True, sharex="col")
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.86, bottom=0.095, wspace=0.07, hspace=0.24)
+    fig, axes = plt.subplots(2, 2, figsize=(7.8, 5.25), sharey=True, sharex="col")
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.825, bottom=0.09, wspace=0.07, hspace=0.24)
     sec = d["curves"]["seconds"]
     for r, (who, name) in enumerate((("home", "Home nodes (50/25 Mbps)"), ("pools", "Operators (10 Gbps)"))):
         for c, kind in enumerate(("block", "payload")):
             ax = axes[r][c]
-            for v in FOUR:
-                ax.plot(sec, d["curves"][f"{who} {kind} {v}"], color=COLOUR[v], linewidth=2, solid_capstyle="round", label=NAME[v], zorder=3)
+            for v in FIVE:
+                ax.plot(sec, d["curves"][f"{who} {kind} {v}"], color=COLOUR[v], linewidth=2, linestyle=(0, (3.2, 1.3)) if v == FAST else "-", solid_capstyle="round", label=NAME[v], zorder=3)
             if kind == "block":
-                ax.axvline(3, color=INK2, linewidth=1.3, linestyle=(0, (6, 4)), zorder=1)
+                ax.axvline(3, color=INK2, linewidth=1, linestyle=(0, (1, 2)), zorder=1)
                 ax.annotate("3 s: voters\nstop waiting", (3, 60), xytext=(5, 0), textcoords="offset points", fontsize=8, color=INK2, va="center")
             ax.set_title(f"{name}: {kind}")
             ax.set_ylim(0, 101)
@@ -244,15 +258,17 @@ def plot():
     axes[1][0].set_xlabel("Seconds from the start of the slot")
     axes[1][1].set_xlabel("Seconds from the payload's release")
     fig.supylabel("Nodes that have it", fontsize=9, color=INK2, x=0.006)
-    fig.legend(*axes[0][0].get_legend_handles_labels(), loc="upper left", bbox_to_anchor=(0.075, 0.985), ncol=4, frameon=False, fontsize=9, handlelength=1.5, columnspacing=1.6)
+    lines, names = axes[0][0].get_legend_handles_labels()
+    fig.legend(lines[:4], names[:4], loc="upper left", bbox_to_anchor=(0.075, 0.99), ncol=4, frameon=False, fontsize=9, handlelength=1.5, columnspacing=1.6)
+    fig.legend(lines[4:], names[4:], loc="upper left", bbox_to_anchor=(0.075, 0.945), frameon=False, fontsize=9, handlelength=1.9)
     save(fig, "fig3")
 
     # Figure 4: a home node proposes
-    three = FOUR[1:]
-    fig, axes = plt.subplots(1, 3, figsize=(7.8, 2.05), sharey=True)
-    fig.subplots_adjust(left=0.165, right=0.985, top=0.74, bottom=0.12, wspace=0.13)
+    rows = FIVE[1:]
+    fig, axes = plt.subplots(1, 3, figsize=(7.8, 2.45), sharey=True)
+    fig.subplots_adjust(left=0.175, right=0.985, top=0.78, bottom=0.1, wspace=0.13)
     for ax, (key, title, top, digits) in zip(axes, (("home by 3 s", "Home nodes with\nthe block by 3 s", 100, 0), ("operators by 3 s", "Operators with\nthe block by 3 s", 100, 0), ("older", "Votes for an\nolder block", 10, 1))):
-        bars(ax, [ROW[v] for v in three], [d["home"][v][key] for v in three], [COLOUR[v] for v in three], [f"{d['home'][v][key]:.{digits}f} %" for v in three])
+        bars(ax, [ROW[v] for v in rows], [d["home"][v][key] for v in rows], [COLOUR[v] for v in rows], [f"{d['home'][v][key]:.{digits}f} %" for v in rows])
         ax.set_xlim(0, top * 1.27)
         ax.set_xticks([0, top / 2, top], ["0", f"{top // 2}", f"{top} %"])
         ax.set_title(title)

@@ -5,12 +5,13 @@ usage: python3 tables.py LOGS                 prints every table
        python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
        python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
 
-LOGS holds thirteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+LOGS holds fourteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
 pushes with a home proposer), loads (the two other loads), adoption (networks
 where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
 idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
 (Gossipsub-Plus without the publisher's wait, and plain gossipsub with it; the runs to compare them with are in orbit), twelveslots (PQ-Orbit's slot, twelve slots a run:
-three orders of requests, and the measured window) and measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window). Tables whose name starts with "text" hold figures
+three orders of requests, and the measured window), measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window) and wants
+(PQ-Orbit's slot where nodes say whether they want pushes, and where only the publisher pushes; three situations, twelve seeds each). Tables whose name starts with "text" hold figures
 that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
 
 A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
@@ -677,10 +678,91 @@ def adoption_tables(logs):
     return {"adoption": table(head, rows, ""), "classes": table(["Followers less others, MB"] + [x[3] for x in cases], each, "")}
 
 
+# ---------------------------------------------------------------- nodes that say whether they want pushes
+
+ASKING = {"Plus": "Gossipsub-Plus", "PP": "PushPull for every message", "every": "All push to those who ask", "fast": "Fast nodes push to those who ask", "besides": "The same on top of two pushes",
+          "publisher": "Only the publisher pushes"}
+ASKED = ("every", "fast", "besides")
+
+
+def asking(log):
+    """Which of the six variants a log ran, from its settings."""
+    e = log.env
+    if log.variant == "Plus 800":
+        return "Plus"
+    said, fast = (e.get("SMSG_PP_WANT", ""), e.get("SMSG_PP_WANT_ALL", ""), e.get("SMSG_PP_OTHERS", ""), e["SMSG_PP_R"]), "pools,vps"
+    known = {("", "", "", "2"): "PP", ("", "", "", "0"): "publisher", (fast, "", "", "2"): "every", (fast, fast, "", "2"): "fast", (fast, fast, "share", "2"): "besides"}
+    if log.variant != "PP-all 800" or said not in known:
+        stop(f"{log.path}: {log.variant}, {said}")
+    return known[said]
+
+
+def asking_figures(log):
+    m = {}
+    for c in CLASSES:
+        m["MB", c] = median_mb(log, c)
+        m["sent", c] = sum(int(one(rf"^upload \[{c} \d+\] median KB: all (\d+) =", log.slots[s], f"{log.path}, slot {s}, upload of {c}")) for s in (2, 3, 4)) / 3e3
+        for k in ("block", "payload"):
+            m[k, c] = slot_p99(log, [c], k)
+    x = orbit(log)
+    if x["block never"] + x["payload never"] + x["cutvps block never"] + x["cutvps payload never"]:
+        stop(f"{log.path}: a node never got the block or the payload")
+    m["block", "cut"], m["payload", "cut"] = x["cutvps block p99"], x["cutvps payload p99"]
+    if log.situation == "home":
+        times = [SLOT if v is None else v for s in (2, 3, 4) for c in CLASSES for v in arrivals(log, s, ("cut", c), "block")[1]]
+        m["cut block p90"], m["votes"], m["older"] = sorted(times)[math.ceil(0.9 * len(times)) - 1], x["home votes %"], 100 - wait_figures(log)["cast"]
+    return m
+
+
+def wants_tables(logs):
+    f, runs = {}, {}
+    for x in logs:
+        key = x.situation, asking(x), x.seed
+        if key in f:
+            stop(f"{x.path}: a second run of {key}")
+        f[key], runs[key] = asking_figures(x), x
+    twelve = {"typical": [1024 * i for i in range(1, 13)], "home": HOME_SEEDS, "silent": [1024 * i for i in range(1, 13)]}
+    if set(f) != {(sit, v, s) for sit in twelve for v in ASKING if (sit, v) != ("home", "publisher") for s in twelve[sit]}:
+        stop("not the 204 runs of nodes that say whether they want pushes")
+    mean = lambda sit, v, k, d: f"{sum(f[sit, v, s][k] for s in twelve[sit]) / 12:.{d}f}"
+    less = lambda sit, a, b, k, d: signed([f[sit, a, s][k] - f[sit, b, s][k] for s in twelve[sit]], d)
+    home = [(("MB", "home"), "Received, MB", 1), (("block", "home"), "Block p99, s", 2), (("payload", "home"), "Payload p99, s", 2)]
+    fast = [(("block", "pools"), "Block p99 at operators, s", 2), (("payload", "pools"), "Payload p99 there, s", 2), (("block", "vps"), "Block p99 at VPS nodes, s", 2), (("payload", "vps"), "Payload p99 there, s", 2)]
+    cut = [(("block", "cut"), "Block p99 at cut-off VPS nodes, s", 2), (("payload", "cut"), "Payload p99 there, s", 2)]
+    traffic = [((k, c), f"{head} by the median {who}", 1) for c, who in (("pools", "operator"), ("vps", "VPS node"), ("home", "home node")) for k, head in (("MB", "Received"), ("sent", "Sent"))]
+    between = [((k, c), f"{head} at {SPEEDS[c]}{unit}", d) for c in ("upper", "mid") for k, head, unit, d in (("block", "Block p99", ", s", 2), ("payload", "Payload p99", ", s", 2), ("MB", "Received", ", MB", 1))]
+    votes = [("votes", "Of the slot's 256 votes, those for its block that home nodes have by 5 s, %", 1), ("older", "Votes for an older block, % of the slot's 256 votes", 1), ("cut block p90", "Block p90 over all cut-off nodes, s", 2)]
+    rows = lambda sit, heads, vs, b=None: table([f"Less {ASKING[b]}" if b else SITS[sit]] + [h for _, h, _ in heads], [[ASKING[v]] + [less(sit, v, b, k, d) if b else mean(sit, v, k, d) for k, _, d in heads] for v in vs])
+    five = [v for v in ASKING if v != "publisher"]
+    out = {"wants": rows("typical", home + fast, ASKING), "wantsdiff": rows("typical", home + fast, [*ASKED, "publisher"], "PP"), "wantstraffic": rows("typical", traffic, ASKING),
+           "wantshome": table(["Home proposer"] + [ASKING[v] for v in five], [[h] + [mean("home", v, k, d) for v in five] for k, h, d in votes + home + fast[:1]]),
+           "wantssilent": rows("silent", home + fast + cut, ASKING)}
+    # the same runs in the measures of the note's Figures 2 to 4: PQ-Orbit's six seeds, and the twelve with a home proposer
+    three = ("Plus", "PP", "fast")
+    six = {(v, s): {**orbit(runs["typical", v, s]), **f["typical", v, s]} for v in three for s in SEEDS}
+    of_six = lambda k, d: [f"{sum(six[v, s][k] for s in SEEDS) / len(SEEDS):.{d}f}" for v in three]
+    out["wantsfigures"] = table(["Typical, the six networks of the other tables"] + [ASKING[v] for v in three],
+                                [[f"{h}, MB a home node receives in a slot"] + of_six("MB " + k, 1) for k, h in KINDS.items()] + [["Whole link, median home node, MB"] + of_six("MB", 1)]
+                                + [[f"{h}, 99 % of the {who} have it after, s"] + of_six((k, c), 2) for k, h in (("block", "Block"), ("payload", "Payload")) for c, who in (("home", "home nodes"), ("pools", "operators"))])
+    by3 = lambda v, c: 100 * sum(y is not None and y <= 3 for s in HOME_SEEDS for slot in (2, 3, 4) for y in arrivals(runs["home", v, s], slot, ("other", c), "block")[1]) / (12 * 3 * CLASSES[c] * 9 // 10)
+    out["wantsby3s"] = table(["Home proposer"] + [ASKING[v] for v in three], [[f"Block by 3 s at {n} that receive pushes, %"] + [f"{by3(v, c):.1f}" for v in three] for c, n in (("home", "home nodes"), ("pools", "operators"))]
+                             + [["Votes for an older block, % of the slot's 256 votes"] + [mean("home", v, "older", 1) for v in three]])
+    out["text asking, less Gossipsub-Plus"] = rows("typical", fast, ASKED, "Plus")
+    out["text asking, cut-off VPS nodes"], out["text asking, cut-off VPS nodes less push-pull"] = rows("typical", cut, ASKING), rows("typical", cut, [*ASKED, "publisher"], "PP")
+    out["text asking, the classes between"], out["text asking, the classes between less push-pull"] = rows("typical", between, ASKING), rows("typical", between, [*ASKED, "publisher"], "PP")
+    out["text asking, slow nodes push less"] = table(["Fast nodes push to those who ask, less all push"] + [SITS[x] for x in twelve],
+                                                     [[f"{h.replace(' there', ' at VPS nodes' if k[1] == 'vps' else ' at operators')}"] + [less(x, "fast", "every", k, d) for x in twelve] for k, h, d in home + fast + traffic[-1:]])
+    for b in ("PP", "Plus"):
+        out[f"text asking, home proposer less {'push-pull' if b == 'PP' else 'Gossipsub-Plus'}"] = table([f"Home proposer, less {ASKING[b]}"] + [ASKING[v] for v in ASKED], [[h] + [less("home", v, b, k, d) for v in ASKED] for k, h, d in votes + home + fast[:1]])
+        out[f"text asking, silent peers less {'push-pull' if b == 'PP' else 'Gossipsub-Plus'}"] = rows("silent", home + fast + cut, [*ASKED, "publisher"] if b == "PP" else ASKED, b)
+    out["text asking, silent peers, the classes between less push-pull"] = rows("silent", between, [*ASKED, "publisher"], "PP")
+    return out
+
+
 # ----------------------------------------------------------------
 
 PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
-         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables)}
+         "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables), "wants": (204, wants_tables)}
 BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window")}  # groups whose tables need the runs of others
 
 
