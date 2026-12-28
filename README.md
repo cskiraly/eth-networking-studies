@@ -50,6 +50,34 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `gossipsub-levels-2` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, after the note was written anew, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
 | `gossipsub-levels-3` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of nodes that say whether they want pushes, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
 | `gossipsub-levels-4` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of networks where push-pull comes in step by step, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
+| `gossipsub-levels-5` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of payloads of 2 and 4 MB, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
+
+## `gossipsub-levels-5`
+
+The figures, all results, the logs and the tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), with 45 more
+simulations of 1,000 nodes, `sizes.tar.xz`. They have payloads of 2 and 4 MB, with plain gossipsub, Gossipsub-Plus and push-pull for every
+message, and the last two run with two request windows. [`gossipsub-levels/RESULTS.md`](gossipsub-levels/RESULTS.md) has their results in the
+section "Larger payloads". The note and its figures didn't change. The new push-pull runs need Wavetank v0.9.0. The folder now holds 1293 logs
+(66 MB). Every earlier log is unchanged. The tag pins no new code, and the submodules stay as they were.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, updated 27 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels-5`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels-5}
+}
+```
+
+</details>
 
 ## `gossipsub-levels-4`
 

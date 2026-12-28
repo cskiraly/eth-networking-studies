@@ -24,6 +24,7 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
 | `flag.tar.xz` | 156 runs of PQ-Orbit's slot where 0, 10, 50, 90 or 100 % of the nodes have push-pull and say that they take announcements, and the others run plain gossipsub or Gossipsub-Plus, twelve seeds |
 | `whosays.tar.xz` | 144 runs of the same beside Gossipsub-Plus, with three choices of who says it, twelve other seeds |
 | `cases.tar.xz` | 120 runs of Gossipsub-Plus and of the third of these choices, where the nodes below 500 Mbps say it: 72 with a home proposer, 24 of them with the two other choices, and 48 with silent peers, twelve seeds each |
+| `sizes.tar.xz` | 45 runs of PQ-Orbit's slot with payloads of 2.03 and 4.05 MB, each with two request windows, and of plain gossipsub at the usual 1,048,576 B, three seeds. The other runs at that size to compare them with are in `whosays.tar.xz` |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
 | `RESULTS.md` | the setup and all results |
 | `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
@@ -33,9 +34,9 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
     for f in *.tar.xz; do tar xf $f; done
     python3 tables.py logs
 
-The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, `wants.tar.xz` from one just before v0.8.0, `pullwindow.tar.xz` from v0.8.0, `flag.tar.xz`, `whosays.tar.xz` and `cases.tar.xz` from two just before v0.9.0, and all others from one just before v0.6.0. Seven binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
+The first line of a log has all settings of the run. The runs come from [Wavetank](https://github.com/cskiraly/wavetank-simulator), `adoption.tar.xz` from v0.6.0's code, `twelveslots.tar.xz` from a development version just before v0.7.0, `wants.tar.xz` from one just before v0.8.0, `pullwindow.tar.xz` from v0.8.0, `flag.tar.xz`, `whosays.tar.xz`, `cases.tar.xz` and `sizes.tar.xz` from two just before v0.9.0, and all others from one just before v0.6.0. Seven binaries therefore appear in the logs. The document says what changed between them ("Reproducing the runs").
 
-Wavetank v0.9.0 can repeat the runs. v0.8.0 can repeat all but `flag.tar.xz`, `whosays.tar.xz` and `cases.tar.xz`, and v0.6.0 has no settings for these, `wants.tar.xz` and `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait and those with twelve slots, take the settings from the first line of a log.
+Wavetank v0.9.0 can repeat the runs. v0.8.0 can repeat all but `flag.tar.xz`, `whosays.tar.xz`, `cases.tar.xz` and the push-pull runs of `sizes.tar.xz`, and v0.6.0 has no settings for these, `wants.tar.xz` and `twelveslots.tar.xz`. For PQ-Orbit's slot, start from the scenario files in its `scenarios/pq-orbit/`; the section "PQ-Orbit's slot" of its `docs/scenarios.md` lists what to set for the other variants and situations. For the two other loads, the other numbers of pushes, the runs on the publisher's wait, those with twelve slots and those with larger payloads, take the settings from the first line of a log.
 
 Two runs of one seed have the same network and the same scheduled senders. They differ a little in times and bytes, and what arrives when can change which block a vote is for and which aggregates are sent.
 
