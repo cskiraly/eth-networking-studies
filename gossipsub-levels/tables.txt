@@ -1121,3 +1121,83 @@ text sizes, late home nodes and repeated requests
 | 4.05 MB | PushPull for every message | 3,200 ms | 12.7 | 16.0 | 0.91 | 2,536 of 2,570 | 255 |
 | 4.05 MB | The same, fast nodes keep their pushes | 800 ms | 0.7 | 134.8 | 0.52 | 4,264 of 4,318 | 387 |
 | 4.05 MB | The same, fast nodes keep their pushes | 3,200 ms | 13.1 | 19.0 | 0.92 | 2,610 of 2,636 | 244 |
+
+sizesmore
+
+| Latencies | Peers | Protocol | Home nodes with the payload in time, of 100: mean (lowest to highest slot) | Their payload p99, s | They have the block by 3 s, % | Votes by 5 s, % | Received, MB |
+|---|---|---|---|---|---|---|---|
+| Usual | all answer | Gossipsub-Plus | 17.8 (14 to 23) | 11.00 | 92.4 | 99.8 | 69.2 |
+| Usual | all answer | PushPull for every message | 99.1 (97 to 100) | 4.83 | 100.0 | 100.0 | 13.5 |
+| Usual | one in ten silent | Gossipsub-Plus | 21.2 (18 to 25) | 11.00 | 95.2 | 99.9 | 67.2 |
+| Usual | one in ten silent | PushPull for every message | 98.1 (94 to 100) | 5.21 | 99.6 | 100.0 | 12.5 |
+| Longer | all answer | Gossipsub-Plus | 13.7 (10 to 17) | 11.00 | 91.7 | 99.5 | 63.1 |
+| Longer | all answer | PushPull for every message | 74.2 (37 to 96) | 7.67 | 84.9 | 90.3 | 18.0 |
+| Longer | one in ten silent | Gossipsub-Plus | 16.0 (11 to 22) | 11.00 | 90.8 | 99.2 | 62.2 |
+| Longer | one in ten silent | PushPull for every message | 68.8 (38 to 92) | 7.76 | 78.7 | 86.9 | 17.2 |
+
+text sizesmore, home nodes with the payload in time, slots 2/3/4 of each network
+
+Usual, all answer, Gossipsub-Plus: 22/15/23, 17/15/14, 16/20/18
+Usual, all answer, PushPull for every message: 100/100/100, 99/97/98, 98/100/100
+Usual, one in ten silent, Gossipsub-Plus: 25/19/20, 24/23/18, 23/19/20
+Usual, one in ten silent, PushPull for every message: 98/97/100, 94/100/100, 96/99/99
+Longer, all answer, Gossipsub-Plus: 16/11/12, 15/15/15, 12/17/10
+Longer, all answer, PushPull for every message: 70/85/96, 62/81/64, 37/86/87
+Longer, one in ten silent, Gossipsub-Plus: 22/16/15, 11/16/13, 17/16/18
+Longer, one in ten silent, PushPull for every message: 38/92/73, 46/90/73, 43/84/80
+
+text sizesmore, every class
+
+| Latencies | Peers | Protocol | Figure | Operators | VPS nodes | 200/100 Mbps nodes | 100/50 Mbps nodes | Home nodes |
+|---|---|---|---|---|---|---|---|---|
+| Usual | all answer | Gossipsub-Plus | Received, MB | 58.2 | 29.5 | 36.6 | 51.5 | 69.2 |
+| Usual | all answer | Gossipsub-Plus | Block p99, s | 1.44 | 1.64 | 1.65 | 1.64 | 3.40 |
+| Usual | all answer | Gossipsub-Plus | Payload p99, s | 2.81 | 2.82 | 2.83 | 4.63 | 11.00 |
+| Usual | all answer | PushPull for every message | Received, MB | 17.1 | 11.1 | 11.0 | 10.9 | 13.5 |
+| Usual | all answer | PushPull for every message | Block p99, s | 2.06 | 2.03 | 2.07 | 2.16 | 2.22 |
+| Usual | all answer | PushPull for every message | Payload p99, s | 3.69 | 3.91 | 3.90 | 4.19 | 4.83 |
+| Usual | one in ten silent | Gossipsub-Plus | Received, MB | 58.3 | 29.3 | 35.7 | 51.3 | 67.2 |
+| Usual | one in ten silent | Gossipsub-Plus | Block p99, s | 1.65 | 1.82 | 1.87 | 1.80 | 3.38 |
+| Usual | one in ten silent | Gossipsub-Plus | Payload p99, s | 2.72 | 3.03 | 3.10 | 4.56 | 11.00 |
+| Usual | one in ten silent | PushPull for every message | Received, MB | 16.1 | 10.4 | 10.8 | 11.0 | 12.5 |
+| Usual | one in ten silent | PushPull for every message | Block p99, s | 2.34 | 2.41 | 2.54 | 2.58 | 2.55 |
+| Usual | one in ten silent | PushPull for every message | Payload p99, s | 3.69 | 4.10 | 4.48 | 4.28 | 5.21 |
+| Longer | all answer | Gossipsub-Plus | Received, MB | 62.5 | 33.2 | 37.5 | 50.9 | 63.1 |
+| Longer | all answer | Gossipsub-Plus | Block p99, s | 2.41 | 2.73 | 2.83 | 2.84 | 3.44 |
+| Longer | all answer | Gossipsub-Plus | Payload p99, s | 4.26 | 4.67 | 4.65 | 5.09 | 11.00 |
+| Longer | all answer | PushPull for every message | Received, MB | 19.6 | 13.7 | 14.0 | 14.2 | 18.0 |
+| Longer | all answer | PushPull for every message | Block p99, s | 3.92 | 4.11 | 4.20 | 4.00 | 4.36 |
+| Longer | all answer | PushPull for every message | Payload p99, s | 5.89 | 6.27 | 6.29 | 6.78 | 7.67 |
+| Longer | one in ten silent | Gossipsub-Plus | Received, MB | 61.4 | 33.2 | 37.0 | 49.8 | 62.2 |
+| Longer | one in ten silent | Gossipsub-Plus | Block p99, s | 2.50 | 3.14 | 3.11 | 3.31 | 3.59 |
+| Longer | one in ten silent | Gossipsub-Plus | Payload p99, s | 4.58 | 4.93 | 5.34 | 5.32 | 11.00 |
+| Longer | one in ten silent | PushPull for every message | Received, MB | 19.4 | 13.1 | 13.3 | 13.8 | 17.2 |
+| Longer | one in ten silent | PushPull for every message | Block p99, s | 4.20 | 4.42 | 4.44 | 4.43 | 4.37 |
+| Longer | one in ten silent | PushPull for every message | Payload p99, s | 6.43 | 6.90 | 7.00 | 7.34 | 7.76 |
+
+text sizesmore, connections without the flag at the end of slots 1/2/3/4, of 100,000
+
+Usual, all answer, seed 13312: 0/0/0/0
+Usual, all answer, seed 14336: 0/0/0/0
+Usual, all answer, seed 15360: 0/0/0/0
+Usual, one in ten silent, seed 13312: 0/0/0/0
+Usual, one in ten silent, seed 14336: 0/0/0/0
+Usual, one in ten silent, seed 15360: 0/0/0/0
+Longer, all answer, seed 13312: 0/0/0/0
+Longer, all answer, seed 14336: 0/0/1/0
+Longer, all answer, seed 15360: 0/0/0/2
+Longer, one in ten silent, seed 13312: 0/0/1/0
+Longer, one in ten silent, seed 14336: 0/0/0/1
+Longer, one in ten silent, seed 15360: 0/0/1/0
+
+text sizesagain, three runs on two versions
+
+| Longer latencies, all answer, PushPull for every message | Home nodes with the payload in time, of 100: mean (lowest to highest slot) | Their payload p99, s | They have the block by 3 s, % | Votes by 5 s, % | Received, MB |
+|---|---|---|---|---|---|
+| The version that ran | 74.2 (37 to 96) | 7.67 | 84.9 | 90.3 | 18.0 |
+| Wavetank v0.9.0 | 74.6 (35 to 89) | 7.45 | 82.6 | 89.1 | 17.6 |
+
+text sizesagain, home nodes with the payload in time, slots 2/3/4 of each network
+
+The version that ran: 70/85/96, 62/81/64, 37/86/87
+Wavetank v0.9.0: 88/82/89, 45/87/85, 35/89/71

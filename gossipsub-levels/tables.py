@@ -5,7 +5,7 @@ usage: python3 tables.py LOGS                 prints every table
        python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
        python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
 
-LOGS holds nineteen folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+LOGS holds twenty-one folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
 pushes with a home proposer), loads (the two other loads), adoption (networks
 where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
 idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
@@ -13,8 +13,9 @@ idontwant (the same at today's sizes, with IDONTWANT for small messages too), wi
 three orders of requests, and the measured window), measured (the measured window in the two other loads; the runs to compare them with are in loads, every and window), wants
 (PQ-Orbit's slot where nodes say whether they want pushes, and where only the publisher pushes; three situations, twelve seeds each), pullwindow (two request windows with push-pull
 for every message at today's sizes), flag (PQ-Orbit's slot where only some nodes have push-pull and say that they take announcements; the others run plain gossipsub or Gossipsub-Plus),
-whosays (the same beside Gossipsub-Plus, with three choices of who says it), cases (one of these choices with a home proposer and with silent peers) and sizes (payloads of
-2.03 and 4.05 MB with two request windows, and plain gossipsub at 1 MiB; the other runs at 1 MiB to compare them with are in whosays). Tables whose name starts with "text" hold figures
+whosays (the same beside Gossipsub-Plus, with three choices of who says it), cases (one of these choices with a home proposer and with silent peers), sizes (payloads of
+2.03 and 4.05 MB with two request windows, and plain gossipsub at 1 MiB; the other runs at 1 MiB to compare them with are in whosays), sizesmore (4.05 MB at two latencies, with
+and without silent peers) and sizesagain (three of these runs on another version of the simulator). Tables whose name starts with "text" hold figures
 that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
 
 A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
@@ -39,12 +40,43 @@ def stop(text):
 
 # ---------------------------------------------------------------- one log
 
+FLAGS = 10  # a run counts if at most so many of its 100,000 connections lack the flag at each slot's end, and no other check failed
+LACKS = re.compile(r"node \d+: knows of a peer that it has the push-pull extension false, the peer has it true$")
+CHECKS = re.compile(r"messages of \d+ B sent and \d+ arrivals, want|left at another time than|^SMSG_SG_KINDS: |^SMSG_ORDER_DUMP: |^SMSG_EXPIRE: |^SEGMENT_XC_DUMP: |^K1: \d+ \(node, topic\) pairs|^message \d+: "
+                    r"|messages published by the slot's end|deliveries of messages outside the workload|packets between partitions due within a window, \d+ delivered late \(want"
+                    r"|: the (?:subnets'|tiers'|tiers' vote) pairs \d+ \(by the cutoff|no pair delivered|dropped at a full subscription buffer|its router is wrong in|uses the push-pull extension"
+                    r"|knows of a peer that it has the push-pull extension|still holds the push-pull extension|peer IDs known, want|the kinds have \d+ requests, the class|a topic of no kind|^timeline: "
+                    r"|TIMEOUT: message|RPCs over 512 KiB were written whole|streamed reads checked \d+ RPCs, \d+ differ|written in place after they were shared")  # what the simulator's checks say when they fail a run and let it go on
+
+
+def lacking(path, text):
+    """For a run that the simulator failed: at each slot's end, the connections on which a node didn't know that its peer takes announcements. It stops if anything else failed."""
+    lines = text.split("\n")
+    body = [re.sub(r"^\s*\w+\.go:\d+:\s*", "", x).strip() for x in lines]
+    slots, n = [], 0
+    for x in body:
+        n += bool(LACKS.match(x))
+        if m := re.match(r"push-pull extension: (\d+) of (\d+) nodes have it and know it of (\d+) of their (\d+) connections; (\d+) errors$", x):
+            if m[1] != m[2] or m[3] != m[4] or int(m[5]) != n:
+                stop(f"{path}: {n} connections without the flag, and the report says {x}")
+            slots.append(n)
+            n = 0
+    ends = [x for x in lines if x.startswith("--- FAIL")]
+    if (any(CHECKS.search(x) and not LACKS.match(x) for x in body) or any(x.startswith("panic") for x in lines) or not re.search(r"^cell\.sh: exit=1 ", text, re.M)
+            or len(ends) != 1 or not ends[0].startswith("--- FAIL: TestSmallMessages (") or len(slots) != 4 or n or not 0 < max(slots) <= FLAGS):
+        stop(f"{path}: the simulation failed")
+    return slots
+
+
 class Log:
-    def __init__(self, path):
+    def __init__(self, path, flags=False):
         self.path = path
         text = open(path, errors="replace").read()
+        self.lacking = [0, 0, 0, 0]
         if "cell.sh: exit=0 " not in text or not re.search(r"^--- PASS", text, re.M):
-            stop(f"{path}: the simulation failed")
+            if not flags:
+                stop(f"{path}: the simulation failed")
+            self.lacking = lacking(path, text)
         first = text.split("\n", 1)[0].split(" env: ", 1)[1]
         self.env = dict(re.findall(r"([A-Z][A-Z0-9_]*)=(.*?)(?= [A-Z][A-Z0-9_]*=|$)", first))
         self.seed = int(self.env["SEGMENT_SEED"])
@@ -77,6 +109,8 @@ class Log:
             return "anton"
         marks = {"silent": "SMSG_SILENT_PCT" in e, "longer": "SEGMENT_LATENCY_SCALE" in e, "missed": "slots=1,5" in e["SMSG_BG"], "home": "proposer:home" in self.kinds["block"]}
         got = [k for k, v in marks.items() if v]
+        if got == ["silent", "longer"]:
+            return "silent and longer"
         if len(got) > 1:
             stop(f"{self.path}: more than one of {got}")
         return got[0] if got else "typical" if "SMSG_CUTOFF_PCT" in e else "nobody"
@@ -812,7 +846,7 @@ class Steps:
                 stop(f"{x.path}: the nodes with push-pull aren't those of the seed's other runs")
             told = [re.findall(r"push-pull extension: (\d+) of 1000 nodes have it and know it of \d+ of their \d+ connections; (\d+) errors", t) for t in x.slots.values()]
             says = step(x, window)[1]
-            if any(t != ([] if says in ("", "unknown") else [(str({"all": 1000, "slower": 300}.get(says, 10 * share)), "0")]) for t in told):
+            if any(t != ([] if says in ("", "unknown") else [(str({"all": 1000, "slower": 300}.get(says, 10 * share)), str(n))]) for t, n in zip(told, x.lacking + [0] * (len(told) - 4))):
                 stop(f"{x.path}: other nodes than the settings name have said the flag: {told}")
 
     def nodes(self, arm, seed, who):
@@ -959,48 +993,71 @@ SIZES = {1048576: ("800",), 2030000: ("800", "1600"), 4050000: ("800", "3200")} 
 SIZED = {PLAIN: "Plain gossipsub", PLUS: "Gossipsub-Plus", OWN: "PushPull for every message", SLOWER: "The same, fast nodes keep their pushes"}
 
 
+class Whole:
+    """The figures over every node of a class, the cut-off ones too, in slots 2 to 4 of each network: of the home nodes, 100. R holds the Steps of each group of runs."""
+
+    def __init__(self, R, seeds):
+        self.R, self.seeds = R, seeds
+
+    def slots(self, g, a, kind):
+        """The home nodes' (node, message) pairs in time, and all pairs, for each slot of each network."""
+        return [tuple(map(sum, zip(*(in_time(self.R[g].runs[a, s], n, (w, "home"), kind) for w in ("other", "cut"))))) for s in self.seeds for n in (2, 3, 4)]
+
+    def share(self, g, a, kind):
+        got = self.slots(g, a, kind)
+        return f"{100 * sum(x for x, _ in got) / sum(y for _, y in got):.1f}"
+
+    def nodes(self, g, a, c, s):
+        """The nodes of a class, slot by slot: (its link's bytes, when it had the block, and the payload after its release)."""
+        return [[v for g in slot for v in g] for slot in zip(*(self.R[g].nodes(a, s, (w, c)) for w in ("other", "cut")))]
+
+    def late(self, g, a, c, k):
+        """The p99 time of a run, over the nodes of the three slots, as the mean of the three networks. A node that never has the message counts with the end of the slot."""
+        return over([p99([v[k] for slot in self.nodes(g, a, c, s) for v in slot]) for s in self.seeds])
+
+    def bytes_in(self, g, a, c):
+        return over([sum(median([v[0] for v in slot]) for slot in self.nodes(g, a, c, s)) / 3e6 for s in self.seeds], 1)
+
+    def home(self, g, a):
+        """The home nodes with the payload in time, their payload's 99 % time, the shares that have the block and the votes in time, and the bytes."""
+        n = [x for x, _ in self.slots(g, a, "payload")]
+        return [f"{sum(n) / 9:.1f} ({min(n)} to {max(n)})", self.late(g, a, "home", 2), self.share(g, a, "block"), self.share(g, a, "votes"), self.bytes_in(g, a, "home")]
+
+    def classes(self, g, a):
+        return [[h] + [f(c) for c in CLASSES] for h, f in (("Received, MB", lambda c: self.bytes_in(g, a, c)), ("Block p99, s", lambda c: self.late(g, a, c, 1)), ("Payload p99, s", lambda c: self.late(g, a, c, 2)))]
+
+
+HOMES = ["Home nodes with the payload in time, of 100: mean (lowest to highest slot)", "Their payload p99, s", "They have the block by 3 s, %", "Votes by 5 s, %", "Received, MB"]
+UP = [AT[c][0].upper() + AT[c][1:] for c in CLASSES]
+
+
+def payload_of(x):
+    """The payload's bytes, the same in the settings and in the report."""
+    size = int(re.search(r" bytes=(\d+) ", x.kinds["payload"])[1])
+    if re.findall(r"background kind payload: 1 topics, 1 messages a topic a slot of (\d+) B", open(x.path, errors="replace").read()) != [str(size)]:
+        stop(f"{x.path}: a payload of another size than in the settings")
+    return size
+
+
 def sizes_tables(logs, whosays):
     """Payloads of three sizes. All figures here are over every node of a class, the cut-off ones too: of the home nodes, 100. Slots 2 to 4 of three networks."""
     seeds, groups = STEP_SEEDS["who"][:3], {}
     for x in logs + [x for x in whosays if x.seed in STEP_SEEDS["who"][:3] and step(x) in (PLUS, OWN, SLOWER)]:
-        size = int(re.search(r" bytes=(\d+) ", x.kinds["payload"])[1])
-        if x.situation != "typical" or re.findall(r"background kind payload: 1 topics, 1 messages a topic a slot of (\d+) B", open(x.path, errors="replace").read()) != [str(size)]:
-            stop(f"{x.path}: another situation, or a payload of another size than in the settings")
-        groups.setdefault((size, "800" if x.variant == "Plain" else x.variant.split()[1]), []).append(x)
+        if x.situation != "typical":
+            stop(f"{x.path}: another situation")
+        groups.setdefault((payload_of(x), "800" if x.variant == "Plain" else x.variant.split()[1]), []).append(x)
     if set(groups) != {(b, w) for b, ws in SIZES.items() for w in ws}:
         stop(f"payloads and windows {sorted(groups)}")
     R = {(b, w): Steps(xs, seeds, [PLUS, OWN, SLOWER] + [PLAIN] * (w == "800"), f"payloads of {b} B with a window of {w} ms", w) for (b, w), xs in groups.items()}
     rows = [(b, a, w) for b, ws in SIZES.items() for a in SIZED for w in (ws[:1] if a == PLAIN else ws)]
     mb = lambda b: f"{b / 1e6:.2f} MB"
     ms = lambda a, w: "–" if a == PLAIN else f"{int(w):,} ms"
-    both = lambda c: (("other", c), ("cut", c))
-
-    def slots(b, a, w, kind):
-        """The home nodes' (node, message) pairs in time, and all pairs, for each slot of each network."""
-        return [tuple(map(sum, zip(*(in_time(R[b, w].runs[a, s], n, who, kind) for who in both("home"))))) for s in seeds for n in (2, 3, 4)]
-
-    def share(b, a, w, kind):
-        got = slots(b, a, w, kind)
-        return f"{100 * sum(x for x, _ in got) / sum(y for _, y in got):.1f}"
-
-    def nodes(b, a, w, c, s):
-        """The nodes of a class, slot by slot: (its link's bytes, when it had the block, and the payload after its release)."""
-        return [[v for g in slot for v in g] for slot in zip(*(R[b, w].nodes(a, s, who) for who in both(c)))]
-
-    def late(b, a, w, c, k):
-        """The p99 time of a run, over the nodes of the three slots, as the mean of the three networks. A node that never has the message counts with the end of the slot."""
-        return over([p99([v[k] for slot in nodes(b, a, w, c, s) for v in slot]) for s in seeds])
-
-    def bytes_in(b, a, w, c):
-        return over([sum(median([v[0] for v in slot]) for slot in nodes(b, a, w, c, s)) / 3e6 for s in seeds], 1)
-
-    count = {r: [x for x, _ in slots(*r, "payload")] for r in rows}
-    out = {"sizes": table(["Payload", "Protocol", "Window", "Home nodes with the payload in time, of 100: mean (lowest to highest slot)", "Their payload p99, s", "They have the block by 3 s, %", "Votes by 5 s, %", "Received, MB"],
-                          [[mb(b), SIZED[a], ms(a, w), f"{sum(count[b, a, w]) / 9:.1f} ({min(count[b, a, w])} to {max(count[b, a, w])})", late(b, a, w, "home", 2), share(b, a, w, "block"), share(b, a, w, "votes"), bytes_in(b, a, w, "home")] for b, a, w in rows])}
-    out["sizesclasses"] = table(["Payload p99 after its release, s", "Protocol"] + [AT[c][0].upper() + AT[c][1:] for c in CLASSES], [[mb(b), SIZED[a]] + [late(b, a, w, c, 2) for c in CLASSES] for b, a, w in rows if w == "800"])
+    W = Whole(R, seeds)
+    count = {(b, a, w): [x for x, _ in W.slots((b, w), a, "payload")] for b, a, w in rows}
+    out = {"sizes": table(["Payload", "Protocol", "Window", *HOMES], [[mb(b), SIZED[a], ms(a, w)] + W.home((b, w), a) for b, a, w in rows])}
+    out["sizesclasses"] = table(["Payload p99 after its release, s", "Protocol", *UP], [[mb(b), SIZED[a]] + [W.late((b, w), a, c, 2) for c in CLASSES] for b, a, w in rows if w == "800"])
     out["text sizes, home nodes with the payload in time, slots 2/3/4 of each network"] = "\n".join(f"{mb(b)}, {SIZED[a]}, {ms(a, w)}: " + ", ".join("/".join(map(str, count[b, a, w][i:i + 3])) for i in (0, 3, 6)) for b, a, w in rows)
-    out["text sizes, every class"] = table(["Payload", "Protocol", "Window", "Figure"] + [AT[c][0].upper() + AT[c][1:] for c in CLASSES],
-        [[mb(b), SIZED[a], ms(a, w), h] + [f(c) for c in CLASSES] for b, a, w in rows for h, f in (("Received, MB", lambda c: bytes_in(b, a, w, c)), ("Block p99, s", lambda c: late(b, a, w, c, 1)), ("Payload p99, s", lambda c: late(b, a, w, c, 2)))])
+    out["text sizes, every class"] = table(["Payload", "Protocol", "Window", "Figure", *UP], [[mb(b), SIZED[a], ms(a, w), *x] for b, a, w in rows for x in W.classes((b, w), a)])
     lines = []
     for b, a, w in [r for r in rows if r[0] != 1048576 and r[1] in (OWN, SLOWER)]:
         again, slow, large, asked = [], 0, 0, 0
@@ -1021,12 +1078,54 @@ def sizes_tables(logs, whosays):
     return out
 
 
+MORE = {"typical": ("Usual", "all answer"), "silent": ("Usual", "one in ten silent"), "longer": ("Longer", "all answer"), "silent and longer": ("Longer", "one in ten silent")}
+
+
+def draws(log):
+    """The digests that say which network, links, senders and times a run has."""
+    return one(r"pairing digests \([^)]*\): ([^\n]*)$", open(log.path, errors="replace").read(), f"{log.path}, its draws")
+
+
+def sizesmore_tables(logs, before):
+    """A payload of 4.05 MB with a window of 800 ms, at two latencies, with and without silent peers. The figures are those of the table of sizes."""
+    seeds, first, groups = STEP_SEEDS["who"][:3], [x for x in before if payload_of(x) == 4050000 and x.variant in ("Plus 800", "PP-all 800") and step(x) in (PLUS, OWN)], {}
+    for x in logs:
+        if payload_of(x) != 4050000 or x.situation not in MORE:
+            stop(f"{x.path}: another payload or situation")
+        groups.setdefault(x.situation, []).append(x)
+    W = Whole({k: Steps(xs, seeds, [PLUS, OWN], f"a payload of 4.05 MB, {k}") for k, xs in [*((k, groups.get(k, [])) for k in MORE), ("first", first)]}, seeds)
+    for s in seeds:
+        of = {k: {draws(R.runs[a, s]) for a in (PLUS, OWN)} for k, R in W.R.items()}
+        if any(len(v) != 1 for v in of.values()) or not of["first"] == of["typical"] == of["silent"] or of["longer"] != of["silent and longer"]:
+            stop(f"seed {s}: the runs with a payload of 4.05 MB have other draws")
+    rows = [(k, a) for k in MORE for a in (PLUS, OWN)]
+    out = {"sizesmore": table(["Latencies", "Peers", "Protocol", *HOMES], [[*MORE[k], SIZED[a]] + W.home(k, a) for k, a in rows])}
+    out["text sizesmore, home nodes with the payload in time, slots 2/3/4 of each network"] = "\n".join(
+        f"{', '.join(MORE[k])}, {SIZED[a]}: " + ", ".join("/".join(str(x) for x, _ in W.slots(k, a, "payload")[i:i + 3]) for i in (0, 3, 6)) for k, a in rows)
+    out["text sizesmore, every class"] = table(["Latencies", "Peers", "Protocol", "Figure", *UP], [[*MORE[k], SIZED[a], *x] for k, a in rows for x in W.classes(k, a)])
+    out["text sizesmore, connections without the flag at the end of slots 1/2/3/4, of 100,000"] = "\n".join(
+        f"{', '.join(MORE[k])}, seed {s}: " + "/".join(map(str, W.R[k].runs[OWN, s].lacking)) for k in MORE for s in seeds)
+    return out
+
+
+def sizesagain_tables(logs, before):
+    """Three runs of sizesmore, push-pull at the longer latencies with peers that all answer, on another version of the simulator."""
+    seeds, first = STEP_SEEDS["who"][:3], [x for x in before if x.situation == "longer" and step(x) == OWN]
+    if any(x.situation != "longer" or payload_of(x) != 4050000 for x in logs):
+        stop("other runs than three of sizesmore")
+    W = Whole({k: Steps(xs, seeds, [OWN], f"push-pull at 4.05 MB with longer latencies, {k}") for k, xs in (("first", first), ("again", logs))}, seeds)
+    if any(draws(W.R["first"].runs[OWN, s]) != draws(W.R["again"].runs[OWN, s]) or W.R["first"].runs[OWN, s].env != W.R["again"].runs[OWN, s].env for s in seeds):
+        stop("the repeated runs have other settings or draws")
+    return {"text sizesagain, three runs on two versions": table(["Longer latencies, all answer, PushPull for every message", *HOMES], [[h] + W.home(k, OWN) for k, h in (("first", "The version that ran"), ("again", "Wavetank v0.9.0"))]),
+            "text sizesagain, home nodes with the payload in time, slots 2/3/4 of each network": "\n".join(f"{h}: " + ", ".join("/".join(str(x) for x, _ in W.slots(k, OWN, "payload")[i:i + 3]) for i in (0, 3, 6)) for k, h in (("first", "The version that ran"), ("again", "Wavetank v0.9.0")))}
+
+
 # ----------------------------------------------------------------
 
 PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
          "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables), "wants": (204, wants_tables),
-         "pullwindow": (24, pullwindow_tables), "flag": (156, flag_tables), "whosays": (144, whosays_tables), "cases": (120, cases_tables), "sizes": (45, sizes_tables)}
-BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window"), "sizes": ("whosays",)}  # groups whose tables need the runs of others
+         "pullwindow": (24, pullwindow_tables), "flag": (156, flag_tables), "whosays": (144, whosays_tables), "cases": (120, cases_tables), "sizes": (45, sizes_tables), "sizesmore": (24, sizesmore_tables), "sizesagain": (3, sizesagain_tables)}
+BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window"), "sizes": ("whosays",), "sizesmore": ("sizes",), "sizesagain": ("sizesmore",)}  # groups whose tables need the runs of others
 
 
 def main(args):
@@ -1042,7 +1141,7 @@ def main(args):
         if not os.path.isdir(folder):
             print(f"no folder {folder}: its tables are left out")
             continue
-        logs = [Log(os.path.join(folder, x)) for x in sorted(os.listdir(folder)) if x.endswith(".log")]
+        logs = [Log(os.path.join(folder, x), part in ("sizesmore", "sizesagain")) for x in sorted(os.listdir(folder)) if x.endswith(".log")]
         if len(logs) != n:
             stop(f"{len(logs)} logs in {folder}, want {n}")
         read[part] = logs
