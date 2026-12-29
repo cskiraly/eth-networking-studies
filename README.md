@@ -52,6 +52,34 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `gossipsub-levels-4` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of networks where push-pull comes in step by step, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-27 |
 | `gossipsub-levels-5` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of payloads of 2 and 4 MB, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
 | `gossipsub-levels-6` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of 4 MB payloads with silent peers and longer latencies, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
+| `gossipsub-levels-7` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with two hours of Gossipsub-Plus on a live devnet, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
+
+## `gossipsub-levels-7`
+
+The figures, all results, the logs and the tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), with the first
+measurements on a live network. `gossipsub-levels/live/` has what two Prysm nodes with Gossipsub-Plus and two with plain gossipsub received
+and requested on orb-devnet-1 in two separate hours, the patch that they ran, and the simulation of the same nodes.
+[`gossipsub-levels/RESULTS.md`](gossipsub-levels/RESULTS.md) has the results in the section "On a live devnet", and its limits now say what the
+simulated links and nodes leave out. The note and its figures didn't change, and neither did any log of the earlier simulations.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, updated 27 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels-7`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels-7}
+}
+```
+
+</details>
 
 ## `gossipsub-levels-6`
 

@@ -1,0 +1,118 @@
+diff -ruN a/fifo.go b/fifo.go
+--- a/fifo.go	1970-01-01 01:00:00.000000000 +0100
++++ b/fifo.go	2026-12-29 20:19:49.451673081 +0100
+@@ -0,0 +1,26 @@
++package simnet
++
++// fifo is one plain queue for all flows. A packet that doesn't fit within limit bytes is dropped.
++type fifo struct {
++	packets      []*Packet
++	bytes, limit int
++}
++
++func (q *fifo) Enqueue(p *Packet) {
++	if q.bytes+len(p.buf) > q.limit {
++		return
++	}
++	q.packets = append(q.packets, p)
++	q.bytes += len(p.buf)
++}
++
++func (q *fifo) Dequeue() (*Packet, bool) {
++	if len(q.packets) == 0 {
++		return nil, false
++	}
++	p := q.packets[0]
++	q.packets[0] = nil
++	q.packets = q.packets[1:]
++	q.bytes -= len(p.buf)
++	return p, true
++}
+diff -ruN a/fifo_test.go b/fifo_test.go
+--- a/fifo_test.go	1970-01-01 01:00:00.000000000 +0100
++++ b/fifo_test.go	2026-12-29 20:19:49.453824117 +0100
+@@ -0,0 +1,20 @@
++package simnet
++
++import "testing"
++
++func TestFIFO(t *testing.T) {
++	q := &fifo{limit: 2500}
++	a, b, c := &Packet{buf: make([]byte, 1500)}, &Packet{buf: make([]byte, 1000)}, &Packet{buf: make([]byte, 1)}
++	for _, p := range []*Packet{a, b, c} { // c doesn't fit
++		q.Enqueue(p)
++	}
++	for _, want := range []*Packet{a, b, nil} {
++		if p, ok := q.Dequeue(); p != want || ok != (want != nil) {
++			t.Fatalf("got %v %v", p, ok)
++		}
++	}
++	q.Enqueue(c)
++	if p, _ := q.Dequeue(); p != c || q.bytes != 0 {
++		t.Fatal("the queue doesn't take packets again once it has room")
++	}
++}
+diff -ruN a/simlink.go b/simlink.go
+--- a/simlink.go	2026-12-29 20:19:49.446752496 +0100
++++ b/simlink.go	2026-12-29 20:19:49.461361765 +0100
+@@ -20,6 +20,10 @@
+ 	// FlowBucketCount sets the number of flow buckets for FQ-CoDel. If zero
+ 	// defaults to DefaultFlowBucketCount
+ 	FlowBucketCount int
++
++	// FIFO replaces FQ-CoDel by one plain queue that holds this much time of
++	// traffic at BitsPerSecond and drops what doesn't fit. Zero keeps FQ-CoDel.
++	FIFO time.Duration
+ }
+ 
+ // Simlink simulates a bidirectional network link with variable latency,
+@@ -55,7 +59,7 @@
+ 		linkSettings.Downlink.FlowBucketCount = DefaultFlowBucketCount
+ 	}
+ 
+-	return &Simlink{
++	l := &Simlink{
+ 		up: newLinkDriver(
+ 			target, interval,
+ 			linkSettings.Uplink.MTU,
+@@ -73,6 +77,12 @@
+ 			closeSignal,
+ 		),
+ 	}
++	for d, s := range map[*linkDriver]LinkSettings{l.up: linkSettings.Uplink, l.down: linkSettings.Downlink} {
++		if s.FIFO > 0 {
++			d.q = &fifo{limit: int(s.FIFO.Seconds()*float64(s.BitsPerSecond)/8) + s.MTU}
++		}
++	}
++	return l
+ }
+ 
+ func (l *Simlink) Start(wg *sync.WaitGroup) {
+@@ -80,9 +90,14 @@
+ 	l.down.Start(wg)
+ }
+ 
++type packetQueue interface {
++	Enqueue(*Packet)
++	Dequeue() (*Packet, bool)
++}
++
+ type linkDriver struct {
+ 	newPacket     chan *Packet
+-	q             fqCoDel
++	q             packetQueue
+ 	rateLink      *RateLink
+ 	closeSignal   chan struct{}
+ 	pendingPacket *Packet
+@@ -95,9 +110,10 @@
+ 	mtu int, bandwidth int,
+ 	receiver PacketReceiver,
+ 	closeSignal chan struct{}) *linkDriver {
++	q := newFqCoDel(target, interval, quantum, flowCount)
+ 	return &linkDriver{
+ 		newPacket:   make(chan *Packet, 32),
+-		q:           newFqCoDel(target, interval, quantum, flowCount),
++		q:           &q,
+ 		closeSignal: closeSignal,
+ 		rateLink:    NewRateLink(bandwidth, mtu, receiver),
+ 	}

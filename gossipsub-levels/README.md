@@ -27,6 +27,7 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
 | `sizes.tar.xz` | 45 runs of PQ-Orbit's slot with payloads of 2.03 and 4.05 MB, each with two request windows, and of plain gossipsub at the usual 1,048,576 B, three seeds. The other runs at that size to compare them with are in `whosays.tar.xz` |
 | `sizesmore.tar.xz` | 24 runs of the same slot with a payload of 4.05 MB, for Gossipsub-Plus and push-pull for every message, with the usual and with longer latencies, with and without silent peers, three seeds. In five of them a check of the simulator failed, and their logs end with `FAIL`. `RESULTS.md` says why they count |
 | `sizesagain.tar.xz` | 3 of these 24 runs again, on Wavetank v0.9.0: push-pull with longer latencies and without silent peers. One of them ends with `FAIL`, by the same check |
+| `live/` | two hours of Gossipsub-Plus on a live devnet beside plain gossipsub, block by block, the patch to Prysm that the nodes ran, and the simulation of the same nodes, with its own [README](live/README.md) |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
 | `RESULTS.md` | the setup and all results |
 | `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
