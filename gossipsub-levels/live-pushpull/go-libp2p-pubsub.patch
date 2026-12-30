@@ -1,0 +1,1359 @@
+From c23fee1d05fc2067a40f86257112b7924108f629 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Sun, 27 Dec 2026 11:17:16 +0100
+Subject: [PATCH 1/6] gossipsub: forget a peer's extensions when a stream of
+ any version closes
+
+The first RPC of a peer is recorded as its declaration of extensions,
+whatever the version of its stream, but the record was removed only when a
+stream of v1.3 closed. A peer that came back with v1.3 after a stream of an
+older version then counted as one that had declared no extension. Its real
+declaration was ignored and punished as a repeated one. The records of
+peers with older versions were also never freed.
+
+(cherry picked from commit d77f233e29d3a8900e6e85c8dff08f0a94b04814)
+---
+ extensions_reconnect_test.go | 91 ++++++++++++++++++++++++++++++++++++
+ gossipsub.go                 |  6 +--
+ 2 files changed, 94 insertions(+), 3 deletions(-)
+ create mode 100644 extensions_reconnect_test.go
+
+diff --git a/extensions_reconnect_test.go b/extensions_reconnect_test.go
+new file mode 100644
+index 0000000..ee9390b
+--- /dev/null
++++ b/extensions_reconnect_test.go
+@@ -0,0 +1,91 @@
++package pubsub
++
++import (
++	"context"
++	"io"
++	"testing"
++	"time"
++
++	pb "github.com/libp2p/go-libp2p-pubsub/pb"
++	"github.com/libp2p/go-libp2p/core/network"
++	"github.com/libp2p/go-libp2p/core/peer"
++	"github.com/libp2p/go-libp2p/core/protocol"
++	"github.com/libp2p/go-msgio"
++	"google.golang.org/protobuf/proto"
++)
++
++// A peer that comes back with a newer version of gossipsub declares its extensions for the first
++// time. Its earlier stream, of a version without extensions, must not count as a declaration.
++func TestExtensionsAfterReconnectWithNewerVersion(t *testing.T) {
++	for _, first := range []protocol.ID{GossipSubID_v12, GossipSubID_v13} {
++		t.Run(string(first), func(t *testing.T) {
++			synctestTest(t, func(t *testing.T) {
++				ctx, cancel := context.WithCancel(context.Background())
++				defer cancel()
++				hosts := getDefaultHosts(t, 2)
++				psub := getGossipsub(ctx, hosts[0],
++					WithTestExtension(TestExtensionConfig{}),
++					WithPeerScore(
++						&PeerScoreParams{
++							AppSpecificScore:       func(peer.ID) float64 { return 0 },
++							BehaviourPenaltyWeight: -1,
++							BehaviourPenaltyDecay:  ScoreParameterDecay(time.Minute),
++							DecayInterval:          DefaultDecayInterval,
++							DecayToZero:            DefaultDecayToZero,
++						},
++						&PeerScoreThresholds{
++							GossipThreshold:   -100,
++							PublishThreshold:  -500,
++							GraylistThreshold: -1000,
++						}))
++				gs := psub.rt.(*GossipSubRouter)
++				id := hosts[1].ID()
++				known := func() (ext PeerExtensions, ok bool) {
++					done := make(chan struct{})
++					psub.eval <- func() { ext, ok = gs.extensions.peerExtensions[id]; close(done) }
++					<-done
++					return ext, ok
++				}
++
++				// The peer takes our stream too, so that it has a score.
++				hosts[1].SetStreamHandler(GossipSubID_v12, func(s network.Stream) { io.Copy(io.Discard, s) })
++				connect(t, hosts[0], hosts[1])
++				yes := true
++				say := func(version protocol.ID) func() {
++					s, err := hosts[1].NewStream(ctx, hosts[0].ID(), version)
++					if err != nil {
++						t.Fatal(err)
++					}
++					rpc := &pb.RPC{Control: &pb.ControlMessage{}}
++					if version == GossipSubID_v13 {
++						rpc.Control.Extensions = &pb.ControlExtensions{TestExtension: &yes}
++					} else {
++						rpc.Control.Ihave = []*pb.ControlIHave{{}}
++					}
++					b, err := proto.Marshal(rpc)
++					if err != nil {
++						t.Fatal(err)
++					}
++					if err := msgio.NewVarintWriter(s).WriteMsg(b); err != nil {
++						t.Fatal(err)
++					}
++					time.Sleep(time.Second)
++					return func() { s.Close(); time.Sleep(time.Second) }
++				}
++
++				closeFirst := say(first)
++				closeFirst()
++				if _, ok := known(); ok {
++					t.Errorf("the state of a peer without a stream is still there")
++				}
++				say(GossipSubID_v13)
++				if ext, _ := known(); !ext.TestExtension {
++					t.Errorf("the extension that the peer declared is not known")
++				}
++				if score := gs.score.Score(id); score < 0 {
++					t.Errorf("the peer's first declaration was punished: score %v", score)
++				}
++			})
++		})
++	}
++}
+diff --git a/gossipsub.go b/gossipsub.go
+index 4874a61..d4c20a9 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -891,9 +891,9 @@ func (gs *GossipSubRouter) OnClosedIncomingStream(pid peer.ID, proto protocol.ID
+ 	if gs.gate != nil {
+ 		gs.gate.OnClosedIncomingStream(pid, proto)
+ 	}
+-	if gs.feature(GossipSubFeatureExtensions, proto) {
+-		gs.extensions.OnClosedIncomingStream(pid, proto)
+-	}
++	// For streams of every version, because a peer's first RPC is recorded as its declaration even
++	// when the version has no extensions.
++	gs.extensions.OnClosedIncomingStream(pid, proto)
+ }
+ 
+ func (gs *GossipSubRouter) OnNewOutboundStream(p peer.ID, proto protocol.ID, helloPacket *RPC) *RPC {
+-- 
+2.43.0
+
+
+From dd3d2744f77bb7f5cf76962fea0366c97dd72a66 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 23:20:52 +0100
+Subject: [PATCH 2/6] gossipsub: let peers say that they take announcements in
+ place of pushes
+
+A router that forwards by push-pull relies on its peers to request a
+message that it only announces. So far all nodes had to switch it on
+together.
+
+Add a field to the Extensions control message of gossipsub v1.3, with
+which a router says that it takes announcements (TakeAnnouncements), and
+a parameter that limits push-pull to the peers that have said it
+(PushPullByExtension). The router pushes to its other mesh peers as
+before, and those pushes count towards PushPullPeers.
+---
+ extensions.go     | 11 +++++++
+ gossipsub.go      | 23 +++++++++++++++
+ pb/rpc.pb.go      | 16 +++++++++--
+ pb/rpc.proto      |  3 ++
+ push_pull.go      |  9 +++++-
+ push_pull_test.go | 73 +++++++++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 131 insertions(+), 4 deletions(-)
+
+diff --git a/extensions.go b/extensions.go
+index 406289b..e4d58a8 100644
+--- a/extensions.go
++++ b/extensions.go
+@@ -13,6 +13,7 @@ import (
+ type PeerExtensions struct {
+ 	TestExtension   bool
+ 	PartialMessages bool
++	PushPull        bool // the peer takes announcements in place of pushes (TakeAnnouncements)
+ }
+ 
+ type TestExtensionConfig struct {
+@@ -44,6 +45,7 @@ func peerExtensionsFromRPC(rpc *RPC) PeerExtensions {
+ 	if hasPeerExtensions(rpc) {
+ 		out.TestExtension = rpc.Control.Extensions.GetTestExtension()
+ 		out.PartialMessages = rpc.Control.Extensions.GetPartialMessages()
++		out.PushPull = rpc.Control.Extensions.GetPushPull()
+ 	}
+ 	return out
+ }
+@@ -67,6 +69,15 @@ func (pe *PeerExtensions) ExtendRPC(rpc *RPC) *RPC {
+ 		}
+ 		rpc.Control.Extensions.PartialMessages = &pe.PartialMessages
+ 	}
++	if pe.PushPull {
++		if rpc.Control == nil {
++			rpc.Control = &pubsub_pb.ControlMessage{}
++		}
++		if rpc.Control.Extensions == nil {
++			rpc.Control.Extensions = &pubsub_pb.ControlExtensions{}
++		}
++		rpc.Control.Extensions.PushPull = &pe.PushPull
++	}
+ 	return rpc
+ }
+ 
+diff --git a/gossipsub.go b/gossipsub.go
+index d4c20a9..ecefe54 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -290,8 +290,23 @@ type GossipSubParams struct {
+ 	// PushPullPeers is the number of mesh peers to which the router pushes a message with PushPull. It
+ 	// pushes to one less for each mesh peer that has sent an IDONTWANT for the message.
+ 	PushPullPeers int
++
++	// PushPullByExtension limits push-pull to the peers that have said with an extension that they take
++	// announcements in place of pushes. The router pushes to its other mesh peers as before, and each of
++	// them that lacks the message counts towards PushPullPeers. So the nodes of a network can switch
++	// push-pull on at different times.
++	PushPullByExtension bool
++
++	// TakeAnnouncements tells the peers with an extension that the router takes announcements in place
++	// of pushes. It says how the router receives, and nothing about how it forwards. It needs an
++	// IWantWindow, and a MaxIHaveMessages of at least PushPullIHaves, on which the peers may count.
++	TakeAnnouncements bool
+ }
+ 
++// PushPullIHaves is the number of RPCs with an IHAVE that a router with TakeAnnouncements accepts from a
++// peer in a heartbeat, at least.
++const PushPullIHaves = 512
++
+ func (params *GossipSubParams) validate() error {
+ 	if !(params.HistoryGossip <= params.HistoryLength) {
+ 		return fmt.Errorf("param HistoryGossip=%d must be less than or equal to HistoryLength=%d", params.HistoryGossip, params.HistoryLength)
+@@ -314,6 +329,13 @@ func (params *GossipSubParams) validate() error {
+ 		return fmt.Errorf("params IWantWindow=%s and PushPullPeers=%d must be positive with PushPull", params.IWantWindow, params.PushPullPeers)
+ 	}
+ 
++	if params.PushPullByExtension && params.PushPull == nil {
++		return fmt.Errorf("param PushPullByExtension needs PushPull")
++	}
++	if params.TakeAnnouncements && (params.IWantWindow <= 0 || params.MaxIHaveMessages < PushPullIHaves) {
++		return fmt.Errorf("param TakeAnnouncements needs a positive IWantWindow, not %s, and a MaxIHaveMessages of at least %d, not %d", params.IWantWindow, PushPullIHaves, params.MaxIHaveMessages)
++	}
++
+ 	// Bootstrappers set D=D_lo=D_hi=D_out=0
+ 	// See https://github.com/libp2p/specs/blob/master/pubsub/gossipsub/gossipsub-v1.1.md#recommendations-for-network-operators
+ 	if params.D == 0 && params.Dlo == 0 && params.Dhi == 0 && params.Dout == 0 {
+@@ -684,6 +706,7 @@ func WithGossipSubParams(cfg GossipSubParams) Option {
+ 		gs.params = cfg
+ 		gs.connect = make(chan connectInfo, cfg.MaxPendingConnections)
+ 		gs.mcache = NewMessageCache(cfg.HistoryGossip, cfg.HistoryLength)
++		gs.extensions.myExtensions.PushPull = cfg.TakeAnnouncements
+ 
+ 		return nil
+ 	}
+diff --git a/pb/rpc.pb.go b/pb/rpc.pb.go
+index d3925f2..a106e21 100644
+--- a/pb/rpc.pb.go
++++ b/pb/rpc.pb.go
+@@ -1,7 +1,7 @@
+ // Code generated by protoc-gen-go. DO NOT EDIT.
+ // versions:
+ // 	protoc-gen-go v1.36.6
+-// 	protoc        v7.34.1
++// 	protoc        v3.21.12
+ // source: rpc.proto
+ 
+ package pubsub_pb
+@@ -524,6 +524,8 @@ type ControlExtensions struct {
+ 	// Experimental extensions must use field numbers larger than 0x200000 to be
+ 	// encoded with 4 bytes
+ 	TestExtension *bool `protobuf:"varint,6492434,opt,name=testExtension" json:"testExtension,omitempty"`
++	// The sender takes an announcement in place of a push (TakeAnnouncements).
++	PushPull      *bool `protobuf:"varint,244516817,opt,name=pushPull" json:"pushPull,omitempty"`
+ 	unknownFields protoimpl.UnknownFields
+ 	sizeCache     protoimpl.SizeCache
+ }
+@@ -572,6 +574,13 @@ func (x *ControlExtensions) GetTestExtension() bool {
+ 	return false
+ }
+ 
++func (x *ControlExtensions) GetPushPull() bool {
++	if x != nil && x.PushPull != nil {
++		return *x.PushPull
++	}
++	return false
++}
++
+ type PeerInfo struct {
+ 	state            protoimpl.MessageState `protogen:"open.v1"`
+ 	PeerID           []byte                 `protobuf:"bytes,1,opt,name=peerID" json:"peerID,omitempty"`
+@@ -854,11 +863,12 @@ const file_rpc_proto_rawDesc = "" +
+ 	"\x10ControlIDontWant\x12\x1e\n" +
+ 	"\n" +
+ 	"messageIDs\x18\x01 \x03(\tR\n" +
+-	"messageIDs\"f\n" +
++	"messageIDs\"\x85\x01\n" +
+ 	"\x11ControlExtensions\x12(\n" +
+ 	"\x0fpartialMessages\x18\n" +
+ 	" \x01(\bR\x0fpartialMessages\x12'\n" +
+-	"\rtestExtension\x18\x92\xa2\x8c\x03 \x01(\bR\rtestExtension\"N\n" +
++	"\rtestExtension\x18\x92\xa2\x8c\x03 \x01(\bR\rtestExtension\x12\x1d\n" +
++	"\bpushPull\x18я\xcct \x01(\bR\bpushPull\"N\n" +
+ 	"\bPeerInfo\x12\x16\n" +
+ 	"\x06peerID\x18\x01 \x01(\fR\x06peerID\x12*\n" +
+ 	"\x10signedPeerRecord\x18\x02 \x01(\fR\x10signedPeerRecord\"\x0f\n" +
+diff --git a/pb/rpc.proto b/pb/rpc.proto
+index c21b936..0b78488 100644
+--- a/pb/rpc.proto
++++ b/pb/rpc.proto
+@@ -85,6 +85,9 @@ message ControlExtensions {
+   // Experimental extensions must use field numbers larger than 0x200000 to be
+   // encoded with 4 bytes
+   optional bool testExtension = 6492434;
++
++  // The sender takes an announcement in place of a push (TakeAnnouncements).
++  optional bool pushPull = 244516817;
+ }
+ 
+ message PeerInfo {
+diff --git a/push_pull.go b/push_pull.go
+index 9da1309..d293ceb 100644
+--- a/push_pull.go
++++ b/push_pull.go
+@@ -32,7 +32,14 @@ func (gs *GossipSubRouter) announceInstead(msg *Message, tosend map[peer.ID]stru
+ 		// to follow the rules.
+ 		_, candidate := tosend[p]
+ 		_, direct := gs.direct[p]
+-		if candidate && !direct && gs.feature(GossipSubFeatureIdontwant, gs.peers[p]) {
++		if !candidate || direct {
++			continue
++		}
++		if gs.params.PushPullByExtension && !gs.extensions.peerExtensions[p].PushPull {
++			push--
++			continue
++		}
++		if gs.feature(GossipSubFeatureIdontwant, gs.peers[p]) {
+ 			peers = append(peers, p)
+ 		}
+ 	}
+diff --git a/push_pull_test.go b/push_pull_test.go
+index cb227f0..4e4354d 100644
+--- a/push_pull_test.go
++++ b/push_pull_test.go
+@@ -90,6 +90,21 @@ func TestPushPull(t *testing.T) {
+ 			gs.params.IDontWantMessageThreshold = len(msg) + 1
+ 		}},
+ 		"own message": {msg: msg, own: true, pushed: 7},
++		"nobody takes announcements": {msg: msg, pushed: 6, nothing: nodes{0}, before: func(gs *GossipSubRouter, peers []*fakePeer) {
++			takeAnnouncements(gs)
++		}},
++		"all but one take announcements": {msg: msg, pushed: 2, announce: 4, copyTo: nodes{1}, nothing: nodes{0}, before: func(gs *GossipSubRouter, peers []*fakePeer) {
++			takeAnnouncements(gs, peers[2:]...)
++		}},
++		"one takes announcements": {msg: msg, pushed: 5, announce: 1, copyTo: nodes{2, 3, 4, 5, 6}, nothing: nodes{0}, before: func(gs *GossipSubRouter, peers []*fakePeer) {
++			takeAnnouncements(gs, peers[1])
++		}},
++		"one takes announcements and the others have it": {msg: msg, pushed: 0, announce: 1, nothing: nodes{0, 2, 3, 4, 5, 6}, before: func(gs *GossipSubRouter, peers []*fakePeer) {
++			takeAnnouncements(gs, peers[1])
++			for _, f := range peers[2:] {
++				f.dontWant(msg)
++			}
++		}},
+ 	} {
+ 		t.Run(name, func(t *testing.T) {
+ 			synctestTest(t, func(t *testing.T) {
+@@ -126,6 +141,64 @@ func TestPushPull(t *testing.T) {
+ 	}
+ }
+ 
++// takeAnnouncements limits push-pull to the peers that say that they take announcements, which are these.
++func takeAnnouncements(gs *GossipSubRouter, peers ...*fakePeer) {
++	gs.params.PushPullByExtension = true
++	for _, f := range peers {
++		gs.extensions.peerExtensions[f.ID()] = PeerExtensions{PushPull: true}
++	}
++}
++
++func TestPushPullExtension(t *testing.T) {
++	synctestTest(t, func(t *testing.T) {
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		hosts := getDefaultHosts(t, 3)
++		time.Sleep(time.Millisecond) // identify starts to listen for new protocols
++		plus := GossipSubPlusParams()
++		plus.MaxIHaveMessages = PushPullIHaves
++		takes := plus
++		takes.TakeAnnouncements = true
++		router := getGossipsub(ctx, hosts[0], WithGossipSubParams(plus))
++		for i, params := range map[int]GossipSubParams{1: plus, 2: takes} {
++			if _, err := getGossipsub(ctx, hosts[i], WithGossipSubParams(params)).Subscribe("test"); err != nil {
++				t.Fatal(err)
++			}
++		}
++		connect(t, hosts[0], hosts[1])
++		connect(t, hosts[0], hosts[2])
++		time.Sleep(time.Second)
++		withGSRouter(router, func(gs *GossipSubRouter) {
++			for i, want := range map[int]bool{1: false, 2: true} {
++				if ext, ok := gs.extensions.peerExtensions[hosts[i].ID()]; !ok || ext.PushPull != want {
++					t.Errorf("node %d: takes announcements: %t (known: %t), want %t", i, ext.PushPull, ok, want)
++				}
++			}
++		})
++	})
++}
++
++func TestTakeAnnouncementsNeedsLimits(t *testing.T) {
++	params := GossipSubPlusParams()
++	params.TakeAnnouncements = true
++	if err := params.validate(); err == nil {
++		t.Error("expected an error for the default MaxIHaveMessages")
++	}
++	params.MaxIHaveMessages = PushPullIHaves
++	if err := params.validate(); err != nil {
++		t.Error(err)
++	}
++	params.IWantWindow = 0
++	if err := params.validate(); err == nil {
++		t.Error("expected an error without an IWantWindow")
++	}
++	params = GossipSubPlusParams()
++	params.PushPullByExtension = true
++	if err := params.validate(); err == nil {
++		t.Error("expected an error for PushPullByExtension without PushPull")
++	}
++}
++
+ func TestPushPullAnswersRequests(t *testing.T) {
+ 	synctestTest(t, func(t *testing.T) {
+ 		ctx, cancel := context.WithCancel(context.Background())
+-- 
+2.43.0
+
+
+From a9a7297f126b7792102583a8605353fcb7b84d1c Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 23:36:43 +0100
+Subject: [PATCH 3/6] gossipsub: add a delay before sending to chosen peers,
+ for experiments
+
+With SendDelay a router waits before it pushes or announces a message to a
+peer, as a node would that got the message later, and sends nothing if the
+peer has sent an IDONTWANT in the meantime. An experiment can then place
+nodes that get every message at once at the distances of a real network.
+---
+ gossipsub.go      | 28 ++++++++++++++++++++++++++++
+ push_pull_test.go | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 66 insertions(+)
+
+diff --git a/gossipsub.go b/gossipsub.go
+index ecefe54..c5e7768 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -301,6 +301,11 @@ type GossipSubParams struct {
+ 	// of pushes. It says how the router receives, and nothing about how it forwards. It needs an
+ 	// IWantWindow, and a MaxIHaveMessages of at least PushPullIHaves, on which the peers may count.
+ 	TakeAnnouncements bool
++
++	// SendDelay is for experiments: the router waits so long before it pushes or announces a message to a
++	// peer, as a node would that got the message later. It then sends nothing if the peer has sent an
++	// IDONTWANT for the message in the meantime. It serves requests at once. Nil: no delays.
++	SendDelay func(p peer.ID, topic string, id string) time.Duration
+ }
+ 
+ // PushPullIHaves is the number of RPCs with an IHAVE that a router with TakeAnnouncements accepts from a
+@@ -1548,10 +1553,33 @@ func (gs *GossipSubRouter) PublishBatch(messages []*Message, opts *BatchPublishO
+ 
+ func (gs *GossipSubRouter) Publish(msg *Message) {
+ 	for p, rpc := range gs.rpcs(msg) {
++		if gs.params.SendDelay != nil {
++			if d := gs.params.SendDelay(p, msg.GetTopic(), gs.p.idGen.ID(msg)); d > 0 {
++				gs.sendLater(p, rpc, computeChecksum(gs.p.idGen.ID(msg)), d)
++				continue
++			}
++		}
+ 		gs.sendRPC(p, rpc, false)
+ 	}
+ }
+ 
++// sendLater sends the RPC with a message or its announcement after the delay, if the peer still lacks the
++// message and is still connected.
++func (gs *GossipSubRouter) sendLater(p peer.ID, rpc *RPC, csum checksum, d time.Duration) {
++	time.AfterFunc(d, func() {
++		send := func() {
++			_, connected := gs.peers[p]
++			if _, unwanted := gs.unwanted[p][csum]; connected && !unwanted {
++				gs.sendRPC(p, rpc, false)
++			}
++		}
++		select {
++		case gs.p.eval <- send:
++		case <-gs.p.ctx.Done():
++		}
++	})
++}
++
+ func (gs *GossipSubRouter) rpcs(msg *Message) iter.Seq2[peer.ID, *RPC] {
+ 	return func(yield func(peer.ID, *RPC) bool) {
+ 		from := msg.ReceivedFrom
+diff --git a/push_pull_test.go b/push_pull_test.go
+index 4e4354d..9db94ae 100644
+--- a/push_pull_test.go
++++ b/push_pull_test.go
+@@ -149,6 +149,44 @@ func takeAnnouncements(gs *GossipSubRouter, peers ...*fakePeer) {
+ 	}
+ }
+ 
++func TestSendDelay(t *testing.T) {
++	synctestTest(t, func(t *testing.T) {
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		ps, peers := newPushPullNode(ctx, t)
++		const msg = "large"
++		withGSRouter(ps, func(gs *GossipSubRouter) {
++			takeAnnouncements(gs, peers[1])
++			late := map[peer.ID]bool{peers[1].ID(): true, peers[2].ID(): true, peers[3].ID(): true}
++			gs.params.SendDelay = func(p peer.ID, topic string, id string) time.Duration {
++				if topic != "test" || id != msg {
++					t.Errorf("asked about %q in %q", id, topic)
++				}
++				if late[p] {
++					return time.Second
++				}
++				return 0
++			}
++		})
++		peers[0].push(msg)
++		time.Sleep(500 * time.Millisecond)
++		peers[3].dontWant(msg)
++		got := func(want string) {
++			t.Helper()
++			var b strings.Builder
++			for _, f := range peers {
++				b.WriteString([]string{"-", "p", "a"}[f.copies(msg)+2*f.gossipAbout(msg)])
++			}
++			if b.String() != want {
++				t.Errorf("peers got %s, want %s (p: push, a: announcement)", b.String(), want)
++			}
++		}
++		got("----ppp")
++		time.Sleep(time.Second)
++		got("-ap-ppp")
++	})
++}
++
+ func TestPushPullExtension(t *testing.T) {
+ 	synctestTest(t, func(t *testing.T) {
+ 		ctx, cancel := context.WithCancel(context.Background())
+-- 
+2.43.0
+
+
+From a56bddb182e93aa52dda081f63f90a1368ae430b Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:37:54 +0100
+Subject: [PATCH 4/6] gossipsub: remember which peers have a message that is
+ held back
+
+An application can ignore a message until it can validate it, and publish
+it later. By then the router has forgotten who sent it, and IDONTWANTs
+count for three heartbeats only, so it sent the message to peers that had
+had it for a long time. A node that catches up can fill its uplink so.
+
+With HolderTTL, the router remembers the peers that have shown that they
+have a message, by a copy, an IHAVE or an IDONTWANT, until it forwards the
+message. It neither pushes nor announces the message to them, and answers
+their requests as before.
+---
+ gossipsub.go    |  26 ++++++++
+ holders.go      | 162 ++++++++++++++++++++++++++++++++++++++++++++++++
+ holders_test.go | 141 +++++++++++++++++++++++++++++++++++++++++
+ push_pull.go    |   6 +-
+ 4 files changed, 333 insertions(+), 2 deletions(-)
+ create mode 100644 holders.go
+ create mode 100644 holders_test.go
+
+diff --git a/gossipsub.go b/gossipsub.go
+index c5e7768..0c6bda3 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -250,6 +250,14 @@ type GossipSubParams struct {
+ 	// IDONTWANT is cleared when it's older than the TTL.
+ 	IDontWantMessageTTL int
+ 
++	// HolderTTL is the time for which the router remembers the peers that have shown that they have a
++	// message, by a copy, an IHAVE or an IDONTWANT, as long as it hasn't forwarded the message itself. It
++	// then neither pushes nor announces the message to them, but still answers their requests. An
++	// application may hold a message back, for example until it can validate it, and publish it later:
++	// HolderTTL should cover the longest such wait. If it is zero, the router skips only the peer that it
++	// got the message from, and those whose IDONTWANT is younger than IDontWantMessageTTL.
++	HolderTTL time.Duration
++
+ 	// IWantWindow is the time that a peer gets to deliver a message requested through IWANT before
+ 	// the router requests the message from another peer. With a window, the router stores the
+ 	// announcements of the messages it needs, and requests each message from one announcer at a time.
+@@ -762,6 +770,7 @@ type GossipSubRouter struct {
+ 	requests     *requestTracker // nil without an IWantWindow
+ 	ownMessages  *ownMessages    // nil without an OwnGossipWait
+ 	ihaves       *ihaveCounter   // nil without PushPull
++	holders      *holders        // nil without a HolderTTL
+ 	tagTracer    *tagTracer
+ 	gate         *peerGater
+ 
+@@ -827,6 +836,10 @@ func (gs *GossipSubRouter) Attach(p *PubSub) {
+ 		gs.ihaves = newIHaveCounter(gs.params.HeartbeatInterval)
+ 		_ = WithRawTracer(gs.ihaves)(p)
+ 	}
++	if gs.params.HolderTTL > 0 {
++		gs.holders = newHolders(gs)
++		_ = WithRawTracer(gs.holders)(p)
++	}
+ 
+ 	gs.tracer = p.tracer
+ 
+@@ -1039,6 +1052,9 @@ func (gs *GossipSubRouter) AcceptFrom(p peer.ID) AcceptStatus {
+ func (gs *GossipSubRouter) Preprocess(from peer.ID, msgs []*Message) {
+ 	if from != gs.p.host.ID() {
+ 		gs.requests.arrived(msgs)
++		for _, msg := range msgs {
++			gs.holders.add(from, gs.p.idGen.ID(msg), false)
++		}
+ 	}
+ 
+ 	tmids := make(map[string][]string)
+@@ -1146,6 +1162,7 @@ func (gs *GossipSubRouter) handleIHave(p peer.ID, ctl *pb.ControlMessage) []*pb.
+ 			}
+ 
+ 			gs.ownMessages.shown(mid)
++			gs.holders.add(p, mid, false)
+ 			if gs.p.seenMessage(mid) {
+ 				continue
+ 			}
+@@ -1198,6 +1215,8 @@ func (gs *GossipSubRouter) handleIWant(p peer.ID, ctl *pb.ControlMessage) []*pb.
+ 	ihave := make(map[string]*pb.Message)
+ 	for _, iwant := range ctl.GetIwant() {
+ 		for _, mid := range iwant.GetMessageIDs() {
++			gs.holders.remove(p, mid)
++
+ 			// Check if that peer has sent IDONTWANT before, if so don't send them the message
+ 			if _, ok := gs.unwanted[p][computeChecksum(mid)]; ok {
+ 				continue
+@@ -1430,6 +1449,7 @@ mainIDWLoop:
+ 				}
+ 			}
+ 			unwanted[computeChecksum(mid)] = gs.params.IDontWantMessageTTL
++			gs.holders.add(p, mid, true)
+ 			gs.ownMessages.shown(mid)
+ 		}
+ 	}
+@@ -1643,6 +1663,10 @@ func (gs *GossipSubRouter) rpcs(msg *Message) iter.Seq2[peer.ID, *RPC] {
+ 
+ 		delete(tosend, from)
+ 		delete(tosend, peer.ID(msg.GetFrom()))
++		maps.DeleteFunc(tosend, func(p peer.ID, _ struct{}) bool {
++			has, _ := gs.holders.has(p, gs.p.idGen.ID(msg))
++			return has
++		})
+ 		if gs.iSupportSendingPartial(topic) {
+ 			// Skip sending full messages to the peers that requested partial messages
+ 			maps.DeleteFunc(tosend, func(pid peer.ID, _ struct{}) bool { return gs.peerRequestsPartial(pid, topic) })
+@@ -1650,6 +1674,7 @@ func (gs *GossipSubRouter) rpcs(msg *Message) iter.Seq2[peer.ID, *RPC] {
+ 
+ 		push := rpcWithMessages(msg.Message)
+ 		announce := gs.announceInstead(msg, tosend)
++		gs.holders.forget(gs.p.idGen.ID(msg))
+ 		for pid := range tosend {
+ 			out := push
+ 			if slices.Contains(announce, pid) {
+@@ -1957,6 +1982,7 @@ func (gs *GossipSubRouter) heartbeat() {
+ 
+ 	// clean up IDONTWANT counters
+ 	gs.clearIDontWantCounters()
++	gs.holders.expire()
+ 
+ 	// apply IWANT request penalties
+ 	gs.applyIwantPenalties()
+diff --git a/holders.go b/holders.go
+new file mode 100644
+index 0000000..e485cbc
+--- /dev/null
++++ b/holders.go
+@@ -0,0 +1,162 @@
++package pubsub
++
++import (
++	"sync"
++	"time"
++
++	"github.com/libp2p/go-libp2p/core/peer"
++)
++
++// maxHeldMessages is the number of messages for which the router remembers that a peer has them.
++const maxHeldMessages = 1024
++
++// holders remembers which peers have a message that the router hasn't forwarded yet. The router usually
++// forwards a message as soon as it is validated, but the application can hold it back, for example until it
++// has the data to validate it, and publish it later. By then many peers have it.
++//
++// A peer shows that it has a message when it sends a copy, announces it (IHAVE) or doesn't want it
++// (IDONTWANT). A peer that claims this falsely keeps the message from itself.
++type holders struct {
++	noopRawTracer
++	gs  *GossipSubRouter
++	ttl time.Duration
++
++	sync.Mutex
++	messages map[string]*heldMessage
++	// number of messages that each peer is remembered for
++	held map[peer.ID]int
++}
++
++type heldMessage struct {
++	expires time.Time
++	peers   map[peer.ID]bool // true if the peer has sent an IDONTWANT
++}
++
++func newHolders(gs *GossipSubRouter) *holders {
++	return &holders{
++		gs:       gs,
++		ttl:      gs.params.HolderTTL,
++		messages: make(map[string]*heldMessage),
++		held:     make(map[peer.ID]int),
++	}
++}
++
++// add notes that p has the message, unless the router has forwarded it already.
++func (h *holders) add(p peer.ID, mid string, idontwant bool) {
++	if h == nil || h.gs.p.deliveredMessages.Has(mid) {
++		return
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	m, ok := h.messages[mid]
++	if ok {
++		if before, ok := m.peers[p]; ok {
++			m.peers[p] = before || idontwant
++			return
++		}
++	}
++	if h.held[p] >= maxHeldMessages {
++		return
++	}
++	if !ok {
++		m = &heldMessage{expires: time.Now().Add(h.ttl), peers: make(map[peer.ID]bool)}
++		h.messages[mid] = m
++	}
++	m.peers[p] = idontwant
++	h.held[p]++
++}
++
++// has tells whether p has shown that it has the message, and whether it did so with an IDONTWANT.
++func (h *holders) has(p peer.ID, mid string) (has, idontwant bool) {
++	if h == nil {
++		return false, false
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	if m, ok := h.messages[mid]; ok {
++		idontwant, has = m.peers[p]
++	}
++	return has, idontwant
++}
++
++// remove notes that p lacks the message after all, because it requests it.
++func (h *holders) remove(p peer.ID, mid string) {
++	if h == nil {
++		return
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	if m, ok := h.messages[mid]; ok {
++		if _, ok := m.peers[p]; ok {
++			delete(m.peers, p)
++			h.release(p)
++		}
++	}
++}
++
++// forget drops what is known of a message that the router has forwarded, or never will.
++func (h *holders) forget(mid string) {
++	if h == nil {
++		return
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	if m, ok := h.messages[mid]; ok {
++		h.drop(mid, m)
++	}
++}
++
++// expire drops the messages that the router has remembered for its HolderTTL. Called at the heartbeat.
++func (h *holders) expire() {
++	if h == nil {
++		return
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	now := time.Now()
++	for mid, m := range h.messages {
++		if !now.Before(m.expires) {
++			h.drop(mid, m)
++		}
++	}
++}
++
++func (h *holders) drop(mid string, m *heldMessage) {
++	for p := range m.peers {
++		h.release(p)
++	}
++	delete(h.messages, mid)
++}
++
++func (h *holders) release(p peer.ID) {
++	h.held[p]--
++	if h.held[p] == 0 {
++		delete(h.held, p)
++	}
++}
++
++var _ RawTracer = (*holders)(nil)
++
++// DuplicateMessage is called for each copy that comes after the first one.
++func (h *holders) DuplicateMessage(msg *Message) {
++	if msg.ReceivedFrom != h.gs.p.host.ID() {
++		h.add(msg.ReceivedFrom, h.gs.p.idGen.ID(msg), false)
++	}
++}
++
++// RejectMessage drops an invalid message. One that is ignored can still be published later.
++func (h *holders) RejectMessage(msg *Message, reason string) {
++	if reason == RejectValidationFailed {
++		h.forget(h.gs.p.idGen.ID(msg))
++	}
++}
+diff --git a/holders_test.go b/holders_test.go
+new file mode 100644
+index 0000000..6032dcb
+--- /dev/null
++++ b/holders_test.go
+@@ -0,0 +1,141 @@
++package pubsub
++
++import (
++	"context"
++	"fmt"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/libp2p/go-libp2p/core/peer"
++
++	pb "github.com/libp2p/go-libp2p-pubsub/pb"
++)
++
++func (f *fakePeer) request(mid string) {
++	f.send(&pb.RPC{Control: &pb.ControlMessage{Iwant: []*pb.ControlIWant{{MessageIDs: []string{mid}}}}})
++}
++
++// holdBack lets the node ignore all messages until it returns true.
++func holdBack(t *testing.T, ps *PubSub) *atomic.Bool {
++	t.Helper()
++	var ready atomic.Bool
++	if err := ps.RegisterTopicValidator("test", func(_ context.Context, p peer.ID, _ *Message) ValidationResult {
++		if ready.Load() {
++			return ValidationAccept
++		}
++		return ValidationIgnore
++	}); err != nil {
++		t.Fatal(err)
++	}
++	return &ready
++}
++
++// A node holds a message back and publishes it ten heartbeats later. It doesn't send it to the peers that have
++// shown in one of four ways that they have it, but it answers a request from one of them.
++func TestHolders(t *testing.T) {
++	wait := 10 * GossipSubHeartbeatInterval
++	for name, tc := range map[string]struct {
++		ttl  time.Duration
++		want [6]int // copies to the first sender, a second sender, an announcer, a peer with an IDONTWANT, one that requests, and one that is silent
++	}{
++		"not remembered": {0, [6]int{1, 1, 1, 1, 1, 1}},
++		"remembered":     {20 * GossipSubHeartbeatInterval, [6]int{0, 0, 0, 0, 1, 1}},
++		"expired":        {5 * GossipSubHeartbeatInterval, [6]int{1, 1, 1, 1, 1, 1}},
++	} {
++		t.Run(name, func(t *testing.T) {
++			synctestTest(t, func(t *testing.T) {
++				ctx, cancel := context.WithCancel(context.Background())
++				defer cancel()
++				params := GossipSubPlusParams()
++				params.HolderTTL = tc.ttl
++				ps, peers := newNodeWithFakePeers(ctx, t, 6, WithGossipSubParams(params))
++				ready := holdBack(t, ps)
++
++				peers[0].push("large")
++				time.Sleep(20 * time.Millisecond)
++				peers[1].push("large")
++				peers[2].announce("large")
++				peers[3].dontWant("large")
++				peers[4].dontWant("large")
++				time.Sleep(wait)
++				ready.Store(true)
++				if err := ps.Publish("test", []byte("large")); err != nil {
++					t.Fatal(err)
++				}
++				time.Sleep(20 * time.Millisecond)
++				peers[4].request("large")
++				time.Sleep(20 * time.Millisecond)
++				for i, f := range peers {
++					want := tc.want[i]
++					if i == 4 && tc.ttl != 20*GossipSubHeartbeatInterval {
++						want++ // the push, and the answer to the request
++					}
++					if n := f.copies("large"); n != want {
++						t.Errorf("%d copies to peer %d, want %d", n, i, want)
++					}
++				}
++				withGSRouter(ps, func(gs *GossipSubRouter) {
++					if h := gs.holders; h != nil && len(h.messages)+len(h.held) != 0 {
++						t.Errorf("still remembered: %d messages, %d peers", len(h.messages), len(h.held))
++					}
++				})
++			})
++		})
++	}
++}
++
++// A request that comes while the message is held back takes back what the peer has shown before.
++func TestHoldersRequest(t *testing.T) {
++	synctestTest(t, func(t *testing.T) {
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		params := GossipSubPlusParams()
++		params.HolderTTL = time.Minute
++		ps, peers := newNodeWithFakePeers(ctx, t, 2, WithGossipSubParams(params))
++		for _, f := range peers {
++			f.announce("large")
++		}
++		time.Sleep(20 * time.Millisecond)
++		peers[0].request("large")
++		time.Sleep(20 * time.Millisecond)
++		if err := ps.Publish("test", []byte("large")); err != nil {
++			t.Fatal(err)
++		}
++		time.Sleep(20 * time.Millisecond)
++		if a, b := peers[0].copies("large"), peers[1].copies("large"); a != 1 || b != 0 {
++			t.Errorf("%d copies to the peer that requested the message and %d to the other one, want 1 and 0", a, b)
++		}
++	})
++}
++
++// The memory is limited for each peer, and it ends with an invalid message.
++func TestHoldersLimit(t *testing.T) {
++	synctestTest(t, func(t *testing.T) {
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		params := GossipSubPlusParams()
++		params.HolderTTL = time.Minute
++		ps, peers := newNodeWithFakePeers(ctx, t, 2, WithGossipSubParams(params))
++		if err := ps.RegisterTopicValidator("test", func(context.Context, peer.ID, *Message) ValidationResult { return ValidationReject }); err != nil {
++			t.Fatal(err)
++		}
++		peers[0].push("invalid")
++		var ids []string
++		for i := range 2 * maxHeldMessages {
++			ids = append(ids, fmt.Sprint(i))
++		}
++		peers[1].announce(ids...)
++		time.Sleep(20 * time.Millisecond)
++		check := func(want int) {
++			withGSRouter(ps, func(gs *GossipSubRouter) {
++				if n := len(gs.holders.messages); n != want || gs.holders.held[peers[1].ID()] != want || gs.holders.held[peers[0].ID()] != 0 {
++					t.Errorf("%d messages, %v by peer, want %d", n, gs.holders.held, want)
++				}
++			})
++		}
++		check(maxHeldMessages)
++		time.Sleep(params.HolderTTL + params.HeartbeatInterval)
++		check(0)
++	})
++}
+diff --git a/push_pull.go b/push_pull.go
+index d293ceb..db919df 100644
+--- a/push_pull.go
++++ b/push_pull.go
+@@ -21,10 +21,12 @@ func (gs *GossipSubRouter) announceInstead(msg *Message, tosend map[peer.ID]stru
+ 
+ 	// A mesh peer that has sent an IDONTWANT has the message and can pass it on, so it saves a push.
+ 	push := gs.params.PushPullPeers
+-	csum := computeChecksum(gs.p.idGen.ID(msg))
++	mid := gs.p.idGen.ID(msg)
++	csum := computeChecksum(mid)
+ 	var peers []peer.ID
+ 	for p := range gs.mesh[topic] {
+-		if _, ok := gs.unwanted[p][csum]; ok {
++		_, unwanted := gs.unwanted[p][csum]
++		if _, idontwant := gs.holders.has(p, mid); unwanted || idontwant {
+ 			push--
+ 			continue
+ 		}
+-- 
+2.43.0
+
+
+From 77eda5b6a112f91f3fd9c2cc589919f9bf576fa5 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:38:47 +0100
+Subject: [PATCH 5/6] gossipsub: forward a message that a peer has, also when
+ the node publishes it
+
+The router treats each message that the application publishes as the
+node's own: with push-pull it pushes it to the whole mesh, with flood
+publishing to all peers, and with OwnGossipWait it leaves it out of the
+gossip at first. That is right as long as no other node has the message.
+
+But the application also publishes messages that it got from a peer and
+held back until it could validate them. With HolderTTL the router knows
+that a peer has such a message, so forward it like one that has just
+arrived.
+---
+ gossipsub.go      | 19 ++++++++---
+ holders.go        | 13 +++++++
+ holders_test.go   | 86 +++++++++++++++++++++++++++++++++++++++++++++++
+ push_pull.go      |  2 +-
+ push_pull_test.go |  5 ++-
+ 5 files changed, 118 insertions(+), 7 deletions(-)
+
+diff --git a/gossipsub.go b/gossipsub.go
+index 0c6bda3..7aad3ad 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -253,9 +253,10 @@ type GossipSubParams struct {
+ 	// HolderTTL is the time for which the router remembers the peers that have shown that they have a
+ 	// message, by a copy, an IHAVE or an IDONTWANT, as long as it hasn't forwarded the message itself. It
+ 	// then neither pushes nor announces the message to them, but still answers their requests. An
+-	// application may hold a message back, for example until it can validate it, and publish it later:
+-	// HolderTTL should cover the longest such wait. If it is zero, the router skips only the peer that it
+-	// got the message from, and those whose IDONTWANT is younger than IDontWantMessageTTL.
++	// application may hold a message back, for example until it can validate it, and publish it later. If
++	// a peer has the message by then, the router forwards it, without its rules for the node's own
++	// messages. HolderTTL should cover the longest such wait. If it is zero, the router skips only the
++	// peer that it got the message from, and those whose IDONTWANT is younger than IDontWantMessageTTL.
+ 	HolderTTL time.Duration
+ 
+ 	// IWantWindow is the time that a peer gets to deliver a message requested through IWANT before
+@@ -1600,12 +1601,20 @@ func (gs *GossipSubRouter) sendLater(p peer.ID, rpc *RPC, csum checksum, d time.
+ 	})
+ }
+ 
++// published tells whether the message comes from this node, so that no other node has it yet. A message
++// that the node publishes although a peer has it isn't its own: the application got it earlier, from a peer
++// or in another way, and has held it back.
++func (gs *GossipSubRouter) published(msg *Message) bool {
++	return msg.ReceivedFrom == gs.p.host.ID() && !gs.holders.any(gs.p.idGen.ID(msg))
++}
++
+ func (gs *GossipSubRouter) rpcs(msg *Message) iter.Seq2[peer.ID, *RPC] {
+ 	return func(yield func(peer.ID, *RPC) bool) {
+ 		from := msg.ReceivedFrom
+ 		topic := msg.GetTopic()
+ 
+-		own := gs.ownMessages != nil && from == gs.p.host.ID()
++		published := gs.published(msg)
++		own := gs.ownMessages != nil && published
+ 		if own {
+ 			gs.ownMessages.hold(msg)
+ 		} else {
+@@ -1620,7 +1629,7 @@ func (gs *GossipSubRouter) rpcs(msg *Message) iter.Seq2[peer.ID, *RPC] {
+ 			return
+ 		}
+ 
+-		if gs.floodPublish && from == gs.p.host.ID() {
++		if gs.floodPublish && published {
+ 			for p := range tmap {
+ 				_, direct := gs.direct[p]
+ 				if direct || gs.score.Score(p) >= gs.publishThreshold {
+diff --git a/holders.go b/holders.go
+index e485cbc..d42ec74 100644
+--- a/holders.go
++++ b/holders.go
+@@ -83,6 +83,19 @@ func (h *holders) has(p peer.ID, mid string) (has, idontwant bool) {
+ 	return has, idontwant
+ }
+ 
++// any tells whether any peer has shown that it has the message.
++func (h *holders) any(mid string) bool {
++	if h == nil {
++		return false
++	}
++
++	h.Lock()
++	defer h.Unlock()
++
++	m, ok := h.messages[mid]
++	return ok && len(m.peers) > 0
++}
++
+ // remove notes that p lacks the message after all, because it requests it.
+ func (h *holders) remove(p peer.ID, mid string) {
+ 	if h == nil {
+diff --git a/holders_test.go b/holders_test.go
+index 6032dcb..033e2b6 100644
+--- a/holders_test.go
++++ b/holders_test.go
+@@ -139,3 +139,89 @@ func TestHoldersLimit(t *testing.T) {
+ 		check(0)
+ 	})
+ }
++
++// A message that a peer has isn't the node's own when the node publishes it: the router forwards it by
++// push-pull, and the peer that has it gets nothing.
++func TestPublishHeldBack(t *testing.T) {
++	const msg = "large"
++	for name, tc := range map[string]struct {
++		before           func(f *fakePeer)
++		pushed, announce int
++	}{
++		"own":            {nil, 7, 0},
++		"sent before":    {func(f *fakePeer) { f.push(msg) }, 2, 4},
++		"announced":      {func(f *fakePeer) { f.announce(msg) }, 2, 4}, // the node got it in another way
++		"with IDONTWANT": {func(f *fakePeer) { f.dontWant(msg) }, 1, 5}, // the peer passes it on, as with a message from a peer
++	} {
++		t.Run(name, func(t *testing.T) {
++			synctestTest(t, func(t *testing.T) {
++				ctx, cancel := context.WithCancel(context.Background())
++				defer cancel()
++				ps, peers := newPushPullNode(ctx, t, func(params *GossipSubParams) { params.HolderTTL = time.Minute })
++				ready := holdBack(t, ps)
++				if tc.before != nil {
++					tc.before(peers[0])
++					time.Sleep(10 * GossipSubHeartbeatInterval)
++				}
++				ready.Store(true)
++				if err := ps.Publish("test", []byte(msg)); err != nil {
++					t.Fatal(err)
++				}
++				time.Sleep(20 * time.Millisecond)
++				var pushed, announced int
++				for _, f := range peers {
++					pushed += f.copies(msg)
++					announced += f.gossipAbout(msg)
++				}
++				if pushed != tc.pushed || announced != tc.announce {
++					t.Errorf("%d pushes and %d announcements, want %d and %d", pushed, announced, tc.pushed, tc.announce)
++				}
++				if tc.before != nil && peers[0].copies(msg)+peers[0].gossipAbout(msg) > 0 {
++					t.Error("the message went to the peer that has it")
++				}
++				withGSRouter(ps, func(gs *GossipSubRouter) {
++					if _, held := gs.ownMessages.held[msg]; held != (tc.before == nil) {
++						t.Errorf("left out of the gossip like an own message: %t", held)
++					}
++				})
++			})
++		})
++	}
++}
++
++// With flood publishing a router sends its own messages to all peers, and those that it held back to its mesh.
++func TestFloodPublishHeldBack(t *testing.T) {
++	synctestTest(t, func(t *testing.T) {
++		ctx, cancel := context.WithCancel(context.Background())
++		defer cancel()
++		params := DefaultGossipSubParams()
++		params.HolderTTL = time.Minute
++		ps, peers := newNodeWithFakePeers(ctx, t, 4, WithGossipSubParams(params), WithFloodPublish(true))
++		ready := holdBack(t, ps)
++		peers[3].push("held back")
++		time.Sleep(20 * time.Millisecond)
++		ready.Store(true)
++		withGSRouter(ps, func(gs *GossipSubRouter) {
++			for i, f := range peers {
++				if delete(gs.mesh["test"], f.ID()); i == 0 {
++					gs.mesh["test"][f.ID()] = struct{}{}
++				}
++			}
++		})
++		for _, data := range []string{"own", "held back"} {
++			if err := ps.Publish("test", []byte(data)); err != nil {
++				t.Fatal(err)
++			}
++		}
++		time.Sleep(20 * time.Millisecond)
++		for i, f := range peers {
++			want := 0
++			if i == 0 {
++				want = 1
++			}
++			if own, held := f.copies("own"), f.copies("held back"); own != 1 || held != want {
++				t.Errorf("peer %d: %d copies of the own message and %d of the one that was held back", i, own, held)
++			}
++		}
++	})
++}
+diff --git a/push_pull.go b/push_pull.go
+index db919df..1f8c656 100644
+--- a/push_pull.go
++++ b/push_pull.go
+@@ -15,7 +15,7 @@ func (gs *GossipSubRouter) announceInstead(msg *Message, tosend map[peer.ID]stru
+ 	topic, size := msg.GetTopic(), len(msg.GetData())
+ 	if gs.params.PushPull == nil || !gs.params.PushPull(topic, size) ||
+ 		size < gs.params.IDontWantMessageThreshold || // nodes send no IDONTWANT for it
+-		msg.ReceivedFrom == gs.p.host.ID() { // no other node has it yet
++		gs.published(msg) {
+ 		return nil
+ 	}
+ 
+diff --git a/push_pull_test.go b/push_pull_test.go
+index 9db94ae..a997084 100644
+--- a/push_pull_test.go
++++ b/push_pull_test.go
+@@ -14,10 +14,13 @@ import (
+ 
+ // newPushPullNode returns a router that uses push-pull for messages of at least 5 bytes, and seven fake
+ // peers that are all in its mesh.
+-func newPushPullNode(ctx context.Context, t *testing.T) (*PubSub, []*fakePeer) {
++func newPushPullNode(ctx context.Context, t *testing.T, change ...func(*GossipSubParams)) (*PubSub, []*fakePeer) {
+ 	params := GossipSubPushPullParams(func(topic string, size int) bool { return topic == "test" && size >= 5 })
+ 	params.IDontWantMessageThreshold = 5
+ 	params.MaxIHaveMessages = 100
++	for _, f := range change {
++		f(&params)
++	}
+ 	ps, peers := newNodeWithFakePeers(ctx, t, 7, WithGossipSubParams(params))
+ 	withGSRouter(ps, func(gs *GossipSubRouter) {
+ 		for _, f := range peers {
+-- 
+2.43.0
+
+
+From f746af478d8fb5b92f8c73eab5c6a3a41351f79b Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:39:11 +0100
+Subject: [PATCH 6/6] gossipsub: add a limit on the broken promises that count
+ at a heartbeat
+
+The router follows one message of each IWANT and lowers the peer's score
+if it hasn't come within IWantFollowupTime. When every message is
+announced and requested on its own, each late message counts. Forty
+answers that come after four seconds then cost a peer as much as forty
+heartbeats of false announcements, though the router's own full uplink can
+have delayed them.
+
+With MaxBrokenPromises set to one, late answers count once for each peer
+and heartbeat, as if the peer had announced the messages of a heartbeat
+together. Promises that are still open can break at the next heartbeat, so
+a peer that never answers loses its place as fast as before.
+---
+ gossipsub.go     | 15 ++++++++++--
+ requests_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 72 insertions(+), 2 deletions(-)
+
+diff --git a/gossipsub.go b/gossipsub.go
+index 7aad3ad..7820f74 100644
+--- a/gossipsub.go
++++ b/gossipsub.go
+@@ -242,6 +242,13 @@ type GossipSubParams struct {
+ 	// the router may apply bahavioural penalties.
+ 	IWantFollowupTime time.Duration
+ 
++	// MaxBrokenPromises limits how many broken promises of a peer count at one heartbeat. The router
++	// follows one message of each IWANT. If peers announce every message on its own, as with PushPull, each
++	// late message counts, and a delay of a few seconds can cost an honest peer its place in the mesh. With
++	// a limit of one, a delay counts once for each heartbeat over which its promises break, as if the
++	// messages had been announced together at each heartbeat. Zero means no limit.
++	MaxBrokenPromises int
++
+ 	// IDONTWANT is only sent for messages larger than the threshold. This should be greater than
+ 	// D_high * the size of the message id. Otherwise, the attacker can do the amplication attack by sending
+ 	// small messages while the receiver replies back with larger IDONTWANT messages.
+@@ -2279,8 +2286,12 @@ func (gs *GossipSubRouter) clearIDontWantCounters() {
+ 
+ func (gs *GossipSubRouter) applyIwantPenalties() {
+ 	for p, count := range gs.gossipTracer.GetBrokenPromises() {
+-		gs.logger.Info("peer didn't follow up in IWANT requests; adding penalty", "peer", p, "requestCount", count)
+-		gs.score.AddPenalty(p, count)
++		counted := count
++		if limit := gs.params.MaxBrokenPromises; limit > 0 {
++			counted = min(count, limit)
++		}
++		gs.score.AddPenalty(p, counted)
++		gs.logger.Info("peer didn't follow up in IWANT requests; adding penalty", "peer", p, "requestCount", count, "counted", counted, "score", gs.score.Score(p))
+ 	}
+ }
+ 
+diff --git a/requests_test.go b/requests_test.go
+index 34cfe1c..b95b51e 100644
+--- a/requests_test.go
++++ b/requests_test.go
+@@ -849,3 +849,62 @@ func TestRequestsInNetwork(t *testing.T) {
+ 		}
+ 	})
+ }
++
++// Late answers count at most once for each peer and heartbeat, but the promises that are still open can break at
++// the next one. So a peer that never answers loses score as fast as one that announces a message at each heartbeat.
++func TestMaxBrokenPromises(t *testing.T) {
++	for name, tc := range map[string]struct {
++		limit    int
++		answer   bool // after 4 s; otherwise never
++		announce []time.Duration
++		want     float64
++	}{
++		"no limit, late":  {0, true, make([]time.Duration, 40), 40},
++		"limit, late":     {1, true, make([]time.Duration, 40), 1},
++		"limit of three":  {3, true, make([]time.Duration, 40), 3},
++		"limit, never":    {1, false, make([]time.Duration, 40), 1},
++		"two heartbeats":  {1, false, []time.Duration{0, 0, time.Second, time.Second}, 2},
++		"three of a peer": {1, false, []time.Duration{0, time.Second, 2 * time.Second}, 3},
++	} {
++		t.Run(name, func(t *testing.T) {
++			synctestTest(t, func(t *testing.T) {
++				ctx, cancel := context.WithCancel(context.Background())
++				defer cancel()
++				params := requestParams()
++				params.MaxIHaveMessages = PushPullIHaves
++				params.MaxBrokenPromises = tc.limit
++				// the router requests all messages at once, and each request is an RPC of its own
++				ps, peers := newNodeWithFakePeers(ctx, t, 2, WithGossipSubParams(params), WithPeerOutboundQueueSize(100), WithPeerScore(
++					&PeerScoreParams{
++						AppSpecificScore:       func(peer.ID) float64 { return 0 },
++						BehaviourPenaltyWeight: -1,
++						BehaviourPenaltyDecay:  0.999999,
++						DecayInterval:          time.Hour,
++						DecayToZero:            0.01,
++					},
++					&PeerScoreThresholds{GossipThreshold: -1e9, PublishThreshold: -1e9, GraylistThreshold: -1e9}))
++				start := time.Now()
++				var ids []string
++				for i, at := range tc.announce {
++					time.Sleep(time.Until(start.Add(at)))
++					ids = append(ids, fmt.Sprintf("late-%d", i))
++					peers[0].announce(ids[i])
++				}
++				if tc.answer {
++					time.Sleep(time.Until(start.Add(4*time.Second + 100*time.Millisecond)))
++					peers[0].push(ids...)
++				}
++				time.Sleep(time.Until(start.Add(10 * time.Second)))
++				withGSRouter(ps, func(gs *GossipSubRouter) {
++					gs.score.Lock()
++					defer gs.score.Unlock()
++					for i, want := range []float64{tc.want, 0} {
++						if n := gs.score.peerStats[peers[i].ID()].behaviourPenalty; n != want {
++							t.Errorf("the penalty of peer %d is %.0f, want %.0f", i, n, want)
++						}
++					}
++				})
++			})
++		})
++	}
++}
+-- 
+2.43.0
+

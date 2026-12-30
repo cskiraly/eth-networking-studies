@@ -1,0 +1,1463 @@
+From 8281f0d8dc05461986b1168e72f1ede2dcd2de5d Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 17:06:16 +0100
+Subject: [PATCH 01/10] Add a hidden flag that switches on Gossipsub-Plus
+
+--gossipsub-plus makes the node request a message from one announcing
+peer at a time, spread its gossip over the heartbeat interval and keep its
+own messages out of the gossip until they are pushed. The rules are local
+to the node. --gossipsub-plus-window sets the time that a peer gets to
+answer a request, 800 ms by default. Without the flag the parameters
+don't change.
+
+The rules are in the gossipsub-plus branch of a fork of
+go-libp2p-pubsub, which go.mod now points to. deps.bzl still names the
+upstream release, so this builds with go build and not yet with Bazel.
+---
+ beacon-chain/p2p/parameter_test.go | 22 ++++++++++++++++++++++
+ beacon-chain/p2p/pubsub.go         |  5 +++++
+ config/features/config.go          | 14 ++++++++++++++
+ config/features/flags.go           | 13 +++++++++++++
+ go.mod                             |  2 ++
+ go.sum                             |  2 ++
+ 6 files changed, 58 insertions(+)
+
+diff --git a/beacon-chain/p2p/parameter_test.go b/beacon-chain/p2p/parameter_test.go
+index 824b7d2502..ea0173289f 100644
+--- a/beacon-chain/p2p/parameter_test.go
++++ b/beacon-chain/p2p/parameter_test.go
+@@ -2,7 +2,9 @@ package p2p
+ 
+ import (
+ 	"testing"
++	"time"
+ 
++	"github.com/OffchainLabs/prysm/v7/config/features"
+ 	"github.com/OffchainLabs/prysm/v7/config/params"
+ 	"github.com/OffchainLabs/prysm/v7/testing/assert"
+ 	pubsub "github.com/libp2p/go-libp2p-pubsub"
+@@ -46,3 +48,23 @@ func TestMiscParameters(t *testing.T) {
+ 	setPubSubParameters()
+ 	assert.Equal(t, rSubD, 8, "rSubD")
+ }
++
++func TestGossipsubPlusParameters(t *testing.T) {
++	params.SetupTestConfigCleanup(t)
++
++	off := pubsubGossipParam()
++	assert.Equal(t, time.Duration(0), off.IWantWindow)
++	assert.Equal(t, 0, off.GossipSteps)
++	assert.Equal(t, 0, off.OwnGossipWait)
++
++	resetCfg := features.InitWithReset(&features.Flags{GossipsubPlus: true, GossipsubPlusWindow: 300 * time.Millisecond})
++	defer resetCfg()
++	on := pubsubGossipParam()
++	assert.Equal(t, 300*time.Millisecond, on.IWantWindow)
++	assert.Equal(t, 16, on.GossipSteps)
++	assert.Equal(t, 10, on.OwnGossipWait)
++
++	// The flag changes nothing but the parameters of the rules.
++	on.IWantWindow, on.OfferTTL, on.MaxOffersPerPeer, on.GossipSteps, on.OwnGossipWait = off.IWantWindow, off.OfferTTL, off.MaxOffersPerPeer, off.GossipSteps, off.OwnGossipWait
++	assert.DeepEqual(t, off, on)
++}
+diff --git a/beacon-chain/p2p/pubsub.go b/beacon-chain/p2p/pubsub.go
+index bbed8118b0..ce4a8645e6 100644
+--- a/beacon-chain/p2p/pubsub.go
++++ b/beacon-chain/p2p/pubsub.go
+@@ -9,6 +9,7 @@ import (
+ 	"github.com/OffchainLabs/prysm/v7/beacon-chain/p2p/encoder"
+ 	p2ptypes "github.com/OffchainLabs/prysm/v7/beacon-chain/p2p/types"
+ 	"github.com/OffchainLabs/prysm/v7/cmd/beacon-chain/flags"
++	"github.com/OffchainLabs/prysm/v7/config/features"
+ 	"github.com/OffchainLabs/prysm/v7/config/params"
+ 	cltel "github.com/OffchainLabs/prysm/v7/monitoring/telemetry/cl"
+ 	orbittel "github.com/OffchainLabs/prysm/v7/monitoring/telemetry/orbit"
+@@ -213,6 +214,10 @@ func parsePeersEnr(peers []string) ([]peer.AddrInfo, error) {
+ // creates a custom gossipsub parameter set.
+ func pubsubGossipParam() pubsub.GossipSubParams {
+ 	gParams := pubsub.DefaultGossipSubParams()
++	if cfg := features.Get(); cfg.GossipsubPlus {
++		gParams = pubsub.GossipSubPlusParams()
++		gParams.IWantWindow = cfg.GossipsubPlusWindow
++	}
+ 	gParams.Dlo = gossipSubDlo
+ 	gParams.D = gossipSubD
+ 	gParams.Dhi = gossipSubDhi
+diff --git a/config/features/config.go b/config/features/config.go
+index 52274e8d21..12b15e65b9 100644
+--- a/config/features/config.go
++++ b/config/features/config.go
+@@ -56,6 +56,7 @@ type Flags struct {
+ 	ReorgLatePayloads                   bool // ReorgLatePayloads enables reorging late payloads in the beacon node.
+ 	SubmitBlacklistedBuilderBids        bool // SubmitBlacklistedBuilderBids skips the circuit breaker check when submitting a signed execution payload bid.
+ 	DisableBuilderRelayCircuitBreaker   bool // DisableBuilderRelayCircuitBreaker stops the circuit breaker from tracking and banning direct connection endpoints.
++	GossipsubPlus                       bool // GossipsubPlus switches on the rules of Gossipsub-Plus.
+ 	RejectAttesterSlashings             bool // RejectAttesterSlashings treats blocks containing attester slashings as invalid, never packs them and ignores them over gossip, from the configured AttesterSlashingsDisabledEpoch.
+ 
+ 	// Logging related toggles.
+@@ -98,6 +99,9 @@ type Flags struct {
+ 	// changed on disk. This feature is for advanced use cases only.
+ 	KeystoreImportDebounceInterval time.Duration
+ 
++	// GossipsubPlusWindow is the time that a peer gets to answer a request before the node requests the message from another peer. Used with GossipsubPlus.
++	GossipsubPlusWindow time.Duration
++
+ 	// AggregateIntervals specifies the time durations at which we aggregate attestations preparing for forkchoice.
+ 	AggregateIntervals [3]time.Duration
+ 
+@@ -337,6 +341,16 @@ func ConfigureBeaconChain(ctx *cli.Context) error {
+ 		logEnabled(disableBuilderRelayCircuitBreaker)
+ 		cfg.DisableBuilderRelayCircuitBreaker = true
+ 	}
++	if ctx.Bool(gossipsubPlus.Name) {
++		window := ctx.Duration(gossipsubPlusWindow.Name)
++		if window <= 0 {
++			return fmt.Errorf("--%s must be positive, not %s", gossipsubPlusWindow.Name, window)
++		}
++		logEnabled(gossipsubPlus)
++		cfg.GossipsubPlus = true
++		cfg.GossipsubPlusWindow = window
++	}
++
+ 	cfg.RejectAttesterSlashings = true
+ 	if ctx.IsSet(rejectAttesterSlashings.Name) && !ctx.Bool(rejectAttesterSlashings.Name) {
+ 		logDisabled(rejectAttesterSlashings)
+diff --git a/config/features/flags.go b/config/features/flags.go
+index 8eaf89b3f9..99ef53d9b4 100644
+--- a/config/features/flags.go
++++ b/config/features/flags.go
+@@ -56,6 +56,17 @@ var (
+ 		Usage: `(Danger): Writes the wallet password to the wallet directory on completing Prysm web onboarding.
+ 	We recommend against this flag unless you are an advanced user.`,
+ 	}
++	gossipsubPlus = &cli.BoolFlag{
++		Name:   "gossipsub-plus",
++		Usage:  "(Experimental): Follows the rules of Gossipsub-Plus: requests a message from one announcing peer at a time, spreads the gossip over the heartbeat interval, and keeps own messages out of the gossip until they are pushed. The rules are local to the node.",
++		Hidden: true,
++	}
++	gossipsubPlusWindow = &cli.DurationFlag{
++		Name:   "gossipsub-plus-window",
++		Usage:  "(Experimental): The time that a peer gets to answer a request before the node requests the message from another peer. Used only with --gossipsub-plus. It should cover the round trip and the transmission of the largest messages.",
++		Value:  800 * time.Millisecond,
++		Hidden: true,
++	}
+ 	aggregateFirstInterval = &cli.DurationFlag{
+ 		Name:   "aggregate-first-interval",
+ 		Usage:  "(Advanced): Specifies the first interval in which attestations are aggregated in the slot (typically unnaggregated attestations are aggregated in this interval).",
+@@ -297,6 +308,8 @@ var BeaconChainFlags = combinedFlags([]cli.Flag{
+ 	saveInvalidBlockTempFlag,
+ 	saveInvalidBlobTempFlag,
+ 	disableGRPCConnectionLogging,
++	gossipsubPlus,
++	gossipsubPlusWindow,
+ 	HoleskyTestnet,
+ 	SepoliaTestnet,
+ 	HoodiTestnet,
+diff --git a/go.mod b/go.mod
+index 1d8efbd7a4..29c5b8682a 100644
+--- a/go.mod
++++ b/go.mod
+@@ -325,3 +325,5 @@ tool (
+ 	go.uber.org/mock/mockgen
+ 	gotest.tools/gotestsum
+ )
++
++replace github.com/libp2p/go-libp2p-pubsub => github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf
+diff --git a/go.sum b/go.sum
+index 0c5a3ea35b..ef12b4c0ce 100644
+--- a/go.sum
++++ b/go.sum
+@@ -159,6 +159,8 @@ github.com/crate-crypto/go-kzg-4844 v1.1.0 h1:EN/u9k2TF6OWSHrCCDBBU6GLNMq88OspHH
+ github.com/crate-crypto/go-kzg-4844 v1.1.0/go.mod h1:JolLjpSff1tCCJKaJx4psrlEdlXuJEC996PL3tTAFks=
+ github.com/creack/pty v1.1.7/go.mod h1:lj5s0c3V2DBrqTV7llrYr5NG6My20zk30Fl46Y7DoTY=
+ github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
++github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf h1:S4ASwhvaG16YAt5my9jyp6QWpn1TAQ/TgYBftkZkNCA=
++github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf/go.mod h1:LTTmHItXCcoDc9KYIw7RmjfpwPA7WQuFEy8+MLv3E8E=
+ github.com/cyberdelia/templates v0.0.0-20141128023046-ca7fffd4298c/go.mod h1:GyV+0YP4qX0UQ7r2MoYZ+AvYDp12OF5yg4q8rGnyNh4=
+ github.com/d4l3k/messagediff v1.2.1 h1:ZcAIMYsUg0EAp9X+tt8/enBE/Q8Yd5kzPynLyKptt9U=
+ github.com/d4l3k/messagediff v1.2.1/go.mod h1:Oozbb1TVXFac9FtSIxHBMnBCq2qeH/2KkEQxENCrlLo=
+-- 
+2.43.0
+
+
+From e7229e61ec6ddb4d7468c9c07b57f3153c5f7c15 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 17:06:16 +0100
+Subject: [PATCH 02/10] Count gossip copies in bytes and log when large
+ messages arrive
+
+The tracer counts duplicates in messages only. It now also counts the
+bytes of delivered and duplicate messages, and the message IDs that IHAVE
+and IWANT carry, which the existing counters take as one per control
+message.
+
+At debug level it logs every copy of a block, an execution payload
+envelope or a data column sidecar with its message ID and arrival time,
+so that two nodes can be compared message by message.
+---
+ beacon-chain/p2p/BUILD.bazel           |  1 +
+ beacon-chain/p2p/monitoring.go         | 20 ++++++++
+ beacon-chain/p2p/pubsub_tracer.go      | 68 ++++++++++++++++++++++++++
+ beacon-chain/p2p/pubsub_tracer_test.go | 39 +++++++++++++++
+ 4 files changed, 128 insertions(+)
+ create mode 100644 beacon-chain/p2p/pubsub_tracer_test.go
+
+diff --git a/beacon-chain/p2p/BUILD.bazel b/beacon-chain/p2p/BUILD.bazel
+index 3c2d0dcec8..e1137efbe7 100644
+--- a/beacon-chain/p2p/BUILD.bazel
++++ b/beacon-chain/p2p/BUILD.bazel
+@@ -146,6 +146,7 @@ go_test(
+         "pubsub_filter_test.go",
+         "pubsub_fuzz_test.go",
+         "pubsub_test.go",
++        "pubsub_tracer_test.go",
+         "rpc_topic_mappings_test.go",
+         "sender_test.go",
+         "service_test.go",
+diff --git a/beacon-chain/p2p/monitoring.go b/beacon-chain/p2p/monitoring.go
+index 0b0708bee7..f8e29b4a60 100644
+--- a/beacon-chain/p2p/monitoring.go
++++ b/beacon-chain/p2p/monitoring.go
+@@ -123,6 +123,26 @@ var (
+ 		Help: "The number of messages received for delivery of a particular topic",
+ 	},
+ 		[]string{"topic"})
++	pubsubMessageDeliverSize = promauto.NewCounterVec(prometheus.CounterOpts{
++		Name: "p2p_pubsub_deliver_bytes_total",
++		Help: "The total size in bytes, as compressed on the wire, of the messages received for delivery of a particular topic",
++	},
++		[]string{"topic"})
++	pubsubMessageDuplicateSize = promauto.NewCounterVec(prometheus.CounterOpts{
++		Name: "p2p_pubsub_duplicate_bytes_total",
++		Help: "The total size in bytes, as compressed on the wire, of the duplicate messages received for a particular topic",
++	},
++		[]string{"topic"})
++	pubsubAnnouncedIDs = promauto.NewCounterVec(prometheus.CounterOpts{
++		Name: "p2p_pubsub_ihave_ids_total",
++		Help: "The number of message IDs announced through IHAVE, received or sent, for a particular topic",
++	},
++		[]string{"direction", "topic"})
++	pubsubRequestedIDs = promauto.NewCounterVec(prometheus.CounterOpts{
++		Name: "p2p_pubsub_iwant_ids_total",
++		Help: "The number of message IDs requested through IWANT, received or sent",
++	},
++		[]string{"direction"})
+ 	pubsubMessageUndeliverable = promauto.NewCounterVec(prometheus.CounterOpts{
+ 		Name: "p2p_pubsub_undeliverable_total",
+ 		Help: "The number of messages received which weren't able to be delivered of a particular topic",
+diff --git a/beacon-chain/p2p/pubsub_tracer.go b/beacon-chain/p2p/pubsub_tracer.go
+index 3cc30f8ea6..55c79b48c7 100644
+--- a/beacon-chain/p2p/pubsub_tracer.go
++++ b/beacon-chain/p2p/pubsub_tracer.go
+@@ -1,6 +1,8 @@
+ package p2p
+ 
+ import (
++	"encoding/hex"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -9,6 +11,7 @@ import (
+ 	"github.com/libp2p/go-libp2p/core/peer"
+ 	"github.com/libp2p/go-libp2p/core/protocol"
+ 	"github.com/prometheus/client_golang/prometheus"
++	"github.com/sirupsen/logrus"
+ 	"google.golang.org/protobuf/proto"
+ )
+ 
+@@ -110,12 +113,14 @@ func (g *gossipTracer) Prune(p peer.ID, topic string) {
+ 
+ // ValidateMessage .
+ func (g *gossipTracer) ValidateMessage(msg *pubsub.Message) {
++	logArrival(msg, false)
+ 	pubsubMessageValidate.WithLabelValues(*msg.Topic).Inc()
+ }
+ 
+ // DeliverMessage .
+ func (g *gossipTracer) DeliverMessage(msg *pubsub.Message) {
+ 	pubsubMessageDeliver.WithLabelValues(*msg.Topic).Inc()
++	pubsubMessageDeliverSize.WithLabelValues(*msg.Topic).Add(float64(len(msg.Data)))
+ }
+ 
+ // RejectMessage .
+@@ -126,6 +131,8 @@ func (g *gossipTracer) RejectMessage(msg *pubsub.Message, reason string) {
+ // DuplicateMessage .
+ func (g *gossipTracer) DuplicateMessage(msg *pubsub.Message) {
+ 	pubsubMessageDuplicate.WithLabelValues(*msg.Topic).Inc()
++	pubsubMessageDuplicateSize.WithLabelValues(*msg.Topic).Add(float64(len(msg.Data)))
++	logArrival(msg, true)
+ }
+ 
+ // UndeliverableMessage .
+@@ -143,6 +150,12 @@ func (g *gossipTracer) ThrottlePeer(p peer.ID) {
+ func (g *gossipTracer) RecvRPC(rpc *pubsub.RPC) {
+ 	from := rpc.From()
+ 	g.setMetricFromRPC(recv, pubsubRPCSubRecv, pubsubRPCPubRecv, pubsubRPCPubRecvSize, pubsubRPCRecv, rpc)
++	for topic, ids := range announcedIDs(rpc) {
++		if g.allowedTopics.CanSubscribe(topic) {
++			pubsubAnnouncedIDs.WithLabelValues("recv", topic).Add(float64(ids))
++		}
++	}
++	pubsubRequestedIDs.WithLabelValues("recv").Add(float64(requestedIDs(rpc)))
+ 
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
+@@ -175,6 +188,61 @@ func (g *gossipTracer) RecvRPC(rpc *pubsub.RPC) {
+ // SendRPC .
+ func (g *gossipTracer) SendRPC(rpc *pubsub.RPC, p peer.ID) {
+ 	g.setMetricFromRPC(send, pubsubRPCSubSent, pubsubRPCPubSent, pubsubRPCPubSentSize, pubsubRPCSent, rpc)
++	for topic, ids := range announcedIDs(rpc) {
++		pubsubAnnouncedIDs.WithLabelValues("sent", topic).Add(float64(ids))
++	}
++	pubsubRequestedIDs.WithLabelValues("sent").Add(float64(requestedIDs(rpc)))
++}
++
++// logArrival logs the arrival of a copy of a block, an execution payload envelope or a data column sidecar. The time
++// of the entry is that of the arrival, and the ID is the same on every node.
++func logArrival(msg *pubsub.Message, duplicate bool) {
++	if msg.Local || !hasLoggedArrivals(msg.GetTopic()) {
++		return
++	}
++	log.WithFields(logrus.Fields{
++		"id":        hex.EncodeToString([]byte(msg.ID)),
++		"topic":     msg.GetTopic(),
++		"bytes":     len(msg.Data),
++		"peer":      msg.ReceivedFrom.String(),
++		"duplicate": duplicate,
++		"unixMilli": time.Now().UnixMilli(),
++	}).Debug("Gossip message arrived")
++}
++
++// hasLoggedArrivals tells whether the topic is one of those with the large messages, of which there are few in a slot.
++func hasLoggedArrivals(topic string) bool {
++	parts := strings.Split(topic, "/")
++	if len(parts) < 4 {
++		return false
++	}
++	name := parts[3]
++	return name == GossipBlockMessage || name == GossipExecutionPayloadEnvelopeMessage ||
++		strings.HasPrefix(name, GossipDataColumnSidecarMessage+"_")
++}
++
++// announcedIDs counts the message IDs that the RPC announces through IHAVE, by topic.
++func announcedIDs(rpc *pubsub.RPC) map[string]int {
++	if rpc.Control == nil || len(rpc.Control.Ihave) == 0 {
++		return nil
++	}
++	ids := make(map[string]int, len(rpc.Control.Ihave))
++	for _, ihave := range rpc.Control.Ihave {
++		ids[ihave.GetTopicID()] += len(ihave.GetMessageIDs())
++	}
++	return ids
++}
++
++// requestedIDs counts the message IDs that the RPC requests through IWANT.
++func requestedIDs(rpc *pubsub.RPC) int {
++	if rpc.Control == nil {
++		return 0
++	}
++	ids := 0
++	for _, iwant := range rpc.Control.Iwant {
++		ids += len(iwant.GetMessageIDs())
++	}
++	return ids
+ }
+ 
+ // SendRPCCompleted .
+diff --git a/beacon-chain/p2p/pubsub_tracer_test.go b/beacon-chain/p2p/pubsub_tracer_test.go
+new file mode 100644
+index 0000000000..04b10808e5
+--- /dev/null
++++ b/beacon-chain/p2p/pubsub_tracer_test.go
+@@ -0,0 +1,39 @@
++package p2p
++
++import (
++	"testing"
++
++	"github.com/OffchainLabs/prysm/v7/testing/assert"
++	pubsub "github.com/libp2p/go-libp2p-pubsub"
++	pb "github.com/libp2p/go-libp2p-pubsub/pb"
++)
++
++func TestTracerCountsMessageIDs(t *testing.T) {
++	block, column := "block", "column"
++	rpc := &pubsub.RPC{RPC: pb.RPC{Control: &pb.ControlMessage{
++		Ihave: []*pb.ControlIHave{
++			{TopicID: &block, MessageIDs: []string{"a", "b"}},
++			{TopicID: &column, MessageIDs: []string{"c"}},
++			{TopicID: &block, MessageIDs: []string{"d"}},
++		},
++		Iwant: []*pb.ControlIWant{{MessageIDs: []string{"a"}}, {MessageIDs: []string{"b", "c"}}},
++	}}}
++	assert.DeepEqual(t, map[string]int{block: 3, column: 1}, announcedIDs(rpc))
++	assert.Equal(t, 3, requestedIDs(rpc))
++
++	assert.Equal(t, 0, len(announcedIDs(&pubsub.RPC{})))
++	assert.Equal(t, 0, requestedIDs(&pubsub.RPC{}))
++}
++
++func TestTracerLogsLargeMessagesOnly(t *testing.T) {
++	for topic, want := range map[string]bool{
++		"/eth2/01020304/beacon_block/ssz_snappy":           true,
++		"/eth2/01020304/execution_payload/ssz_snappy":      true,
++		"/eth2/01020304/data_column_sidecar_17/ssz_snappy": true,
++		"/eth2/01020304/execution_payload_bid/ssz_snappy":  false,
++		"/eth2/01020304/beacon_attestation_0/ssz_snappy":   false,
++		"beacon_block": false,
++	} {
++		assert.Equal(t, want, hasLoggedArrivals(topic), topic)
++	}
++}
+-- 
+2.43.0
+
+
+From ab062b9575e2a0ab6c51a433895726d714115613 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 17:48:04 +0100
+Subject: [PATCH 03/10] Log the message IDs that a node requests
+
+The IWANT counter doesn't tell which messages were requested, because a
+request carries no topic. The IDs in the log are those of the arrival log,
+so the requests of each block can be counted.
+---
+ beacon-chain/p2p/pubsub_tracer.go      | 20 ++++++++++++++++++++
+ beacon-chain/p2p/pubsub_tracer_test.go | 18 ++++++++++++++++++
+ 2 files changed, 38 insertions(+)
+
+diff --git a/beacon-chain/p2p/pubsub_tracer.go b/beacon-chain/p2p/pubsub_tracer.go
+index 55c79b48c7..a59d5d451e 100644
+--- a/beacon-chain/p2p/pubsub_tracer.go
++++ b/beacon-chain/p2p/pubsub_tracer.go
+@@ -192,6 +192,7 @@ func (g *gossipTracer) SendRPC(rpc *pubsub.RPC, p peer.ID) {
+ 		pubsubAnnouncedIDs.WithLabelValues("sent", topic).Add(float64(ids))
+ 	}
+ 	pubsubRequestedIDs.WithLabelValues("sent").Add(float64(requestedIDs(rpc)))
++	logRequest(rpc, p)
+ }
+ 
+ // logArrival logs the arrival of a copy of a block, an execution payload envelope or a data column sidecar. The time
+@@ -210,6 +211,25 @@ func logArrival(msg *pubsub.Message, duplicate bool) {
+ 	}).Debug("Gossip message arrived")
+ }
+ 
++// logRequest logs the message IDs that the RPC requests through IWANT. The topic isn't part of a request: joining the
++// IDs with those of the arrivals gives the requests of each block.
++func logRequest(rpc *pubsub.RPC, p peer.ID) {
++	if requestedIDs(rpc) == 0 || !log.Logger.IsLevelEnabled(logrus.DebugLevel) {
++		return
++	}
++	var ids []string
++	for _, iwant := range rpc.Control.Iwant {
++		for _, id := range iwant.GetMessageIDs() {
++			ids = append(ids, hex.EncodeToString([]byte(id)))
++		}
++	}
++	log.WithFields(logrus.Fields{
++		"ids":       ids,
++		"peer":      p.String(),
++		"unixMilli": time.Now().UnixMilli(),
++	}).Debug("Gossip messages requested")
++}
++
+ // hasLoggedArrivals tells whether the topic is one of those with the large messages, of which there are few in a slot.
+ func hasLoggedArrivals(topic string) bool {
+ 	parts := strings.Split(topic, "/")
+diff --git a/beacon-chain/p2p/pubsub_tracer_test.go b/beacon-chain/p2p/pubsub_tracer_test.go
+index 04b10808e5..a677dfdc57 100644
+--- a/beacon-chain/p2p/pubsub_tracer_test.go
++++ b/beacon-chain/p2p/pubsub_tracer_test.go
+@@ -6,6 +6,8 @@ import (
+ 	"github.com/OffchainLabs/prysm/v7/testing/assert"
+ 	pubsub "github.com/libp2p/go-libp2p-pubsub"
+ 	pb "github.com/libp2p/go-libp2p-pubsub/pb"
++	"github.com/sirupsen/logrus"
++	logTest "github.com/sirupsen/logrus/hooks/test"
+ )
+ 
+ func TestTracerCountsMessageIDs(t *testing.T) {
+@@ -37,3 +39,19 @@ func TestTracerLogsLargeMessagesOnly(t *testing.T) {
+ 		assert.Equal(t, want, hasLoggedArrivals(topic), topic)
+ 	}
+ }
++
++func TestTracerLogsRequests(t *testing.T) {
++	level := logrus.GetLevel()
++	logrus.SetLevel(logrus.DebugLevel)
++	defer logrus.SetLevel(level)
++	hook := logTest.NewGlobal()
++
++	logRequest(&pubsub.RPC{}, "peer")
++	assert.Equal(t, 0, len(hook.AllEntries()))
++
++	logRequest(&pubsub.RPC{RPC: pb.RPC{Control: &pb.ControlMessage{
++		Iwant: []*pb.ControlIWant{{MessageIDs: []string{"a"}}, {MessageIDs: []string{"b", "c"}}},
++	}}}, "peer")
++	assert.Equal(t, 1, len(hook.AllEntries()))
++	assert.DeepEqual(t, []string{"61", "62", "63"}, hook.LastEntry().Data["ids"].([]string))
++}
+-- 
+2.43.0
+
+
+From cbe2508dfa835248ae415cfa7e165fd0dcd9f994 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 20:04:30 +0100
+Subject: [PATCH 04/10] Log when peers announce blocks and payloads
+
+The counter of announced IDs doesn't tell whether an announcement came
+before or after the message itself. The log gives the ID, the peer and the
+time, to be compared with the arrivals.
+---
+ beacon-chain/p2p/pubsub_tracer.go      | 25 +++++++++++++++++++++++++
+ beacon-chain/p2p/pubsub_tracer_test.go | 22 ++++++++++++++++++++++
+ 2 files changed, 47 insertions(+)
+
+diff --git a/beacon-chain/p2p/pubsub_tracer.go b/beacon-chain/p2p/pubsub_tracer.go
+index a59d5d451e..be0f8afee9 100644
+--- a/beacon-chain/p2p/pubsub_tracer.go
++++ b/beacon-chain/p2p/pubsub_tracer.go
+@@ -156,6 +156,7 @@ func (g *gossipTracer) RecvRPC(rpc *pubsub.RPC) {
+ 		}
+ 	}
+ 	pubsubRequestedIDs.WithLabelValues("recv").Add(float64(requestedIDs(rpc)))
++	logAnnouncements(rpc, from)
+ 
+ 	g.mu.Lock()
+ 	defer g.mu.Unlock()
+@@ -230,6 +231,30 @@ func logRequest(rpc *pubsub.RPC, p peer.ID) {
+ 	}).Debug("Gossip messages requested")
+ }
+ 
++// logAnnouncements logs the message IDs of blocks and execution payload envelopes that a peer announces through IHAVE,
++// so that their times can be compared with those of the arrivals.
++func logAnnouncements(rpc *pubsub.RPC, from peer.ID) {
++	if rpc.Control == nil || !log.Logger.IsLevelEnabled(logrus.DebugLevel) {
++		return
++	}
++	for _, ihave := range rpc.Control.Ihave {
++		topic := ihave.GetTopicID()
++		if !hasLoggedArrivals(topic) || strings.Contains(topic, GossipDataColumnSidecarMessage) {
++			continue
++		}
++		ids := make([]string, 0, len(ihave.GetMessageIDs()))
++		for _, id := range ihave.GetMessageIDs() {
++			ids = append(ids, hex.EncodeToString([]byte(id)))
++		}
++		log.WithFields(logrus.Fields{
++			"ids":       ids,
++			"topic":     topic,
++			"peer":      from.String(),
++			"unixMilli": time.Now().UnixMilli(),
++		}).Debug("Gossip messages announced")
++	}
++}
++
+ // hasLoggedArrivals tells whether the topic is one of those with the large messages, of which there are few in a slot.
+ func hasLoggedArrivals(topic string) bool {
+ 	parts := strings.Split(topic, "/")
+diff --git a/beacon-chain/p2p/pubsub_tracer_test.go b/beacon-chain/p2p/pubsub_tracer_test.go
+index a677dfdc57..2da2b07772 100644
+--- a/beacon-chain/p2p/pubsub_tracer_test.go
++++ b/beacon-chain/p2p/pubsub_tracer_test.go
+@@ -55,3 +55,25 @@ func TestTracerLogsRequests(t *testing.T) {
+ 	assert.Equal(t, 1, len(hook.AllEntries()))
+ 	assert.DeepEqual(t, []string{"61", "62", "63"}, hook.LastEntry().Data["ids"].([]string))
+ }
++
++func TestTracerLogsAnnouncements(t *testing.T) {
++	level := logrus.GetLevel()
++	logrus.SetLevel(logrus.DebugLevel)
++	defer logrus.SetLevel(level)
++	hook := logTest.NewGlobal()
++
++	logAnnouncements(&pubsub.RPC{}, "peer")
++	assert.Equal(t, 0, len(hook.AllEntries()))
++
++	block := "/eth2/01020304/beacon_block/ssz_snappy"
++	column := "/eth2/01020304/data_column_sidecar_17/ssz_snappy"
++	vote := "/eth2/01020304/beacon_attestation_0/ssz_snappy"
++	logAnnouncements(&pubsub.RPC{RPC: pb.RPC{Control: &pb.ControlMessage{Ihave: []*pb.ControlIHave{
++		{TopicID: &column, MessageIDs: []string{"a"}},
++		{TopicID: &block, MessageIDs: []string{"b", "c"}},
++		{TopicID: &vote, MessageIDs: []string{"d"}},
++	}}}}, "peer")
++	assert.Equal(t, 1, len(hook.AllEntries()))
++	assert.DeepEqual(t, []string{"62", "63"}, hook.LastEntry().Data["ids"].([]string))
++	assert.Equal(t, block, hook.LastEntry().Data["topic"].(string))
++}
+-- 
+2.43.0
+
+
+From 8fc093ce39a1f514b073c1ed6837365a067f1d8b Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 23:21:04 +0100
+Subject: [PATCH 05/10] Add hidden flags for push-pull towards the peers that
+ take announcements
+
+--gossipsub-pushpull forwards by push-pull to the peers that have said that
+they take announcements, --gossipsub-take-announcements says it, and
+--gossipsub-static-peers-in-mesh lets the peers given with --peer join the
+mesh. With --gossipsub-plus a node now accepts 512 RPCs with an IHAVE from a
+peer in a heartbeat, so that nodes that differ only in push-pull can be
+compared.
+---
+ beacon-chain/p2p/parameter_test.go | 17 +++++++++++++++++
+ beacon-chain/p2p/pubsub.go         | 10 +++++++++-
+ config/features/config.go          | 19 +++++++++++++++++++
+ config/features/flags.go           | 18 ++++++++++++++++++
+ go.mod                             |  2 +-
+ go.sum                             |  4 ----
+ 6 files changed, 64 insertions(+), 6 deletions(-)
+
+diff --git a/beacon-chain/p2p/parameter_test.go b/beacon-chain/p2p/parameter_test.go
+index ea0173289f..80a52f5006 100644
+--- a/beacon-chain/p2p/parameter_test.go
++++ b/beacon-chain/p2p/parameter_test.go
+@@ -64,7 +64,24 @@ func TestGossipsubPlusParameters(t *testing.T) {
+ 	assert.Equal(t, 16, on.GossipSteps)
+ 	assert.Equal(t, 10, on.OwnGossipWait)
+ 
++	assert.Equal(t, 512, on.MaxIHaveMessages)
++	assert.Equal(t, false, on.TakeAnnouncements)
++	assert.Equal(t, true, on.PushPull == nil)
++
+ 	// The flag changes nothing but the parameters of the rules.
++	on.MaxIHaveMessages = off.MaxIHaveMessages
+ 	on.IWantWindow, on.OfferTTL, on.MaxOffersPerPeer, on.GossipSteps, on.OwnGossipWait = off.IWantWindow, off.OfferTTL, off.MaxOffersPerPeer, off.GossipSteps, off.OwnGossipWait
+ 	assert.DeepEqual(t, off, on)
++
++	features.Init(&features.Flags{GossipsubPlus: true, GossipsubPlusWindow: 300 * time.Millisecond, GossipsubTakeAnnouncements: true})
++	takes := pubsubGossipParam()
++	assert.Equal(t, true, takes.TakeAnnouncements)
++	assert.Equal(t, true, takes.PushPull == nil)
++
++	features.Init(&features.Flags{GossipsubPlus: true, GossipsubPlusWindow: 300 * time.Millisecond, GossipsubPushPull: true})
++	pushPull := pubsubGossipParam()
++	assert.Equal(t, false, pushPull.TakeAnnouncements)
++	assert.Equal(t, true, pushPull.PushPull("a topic", 1))
++	assert.Equal(t, 2, pushPull.PushPullPeers)
++	assert.Equal(t, true, pushPull.PushPullByExtension)
+ }
+diff --git a/beacon-chain/p2p/pubsub.go b/beacon-chain/p2p/pubsub.go
+index ce4a8645e6..8b948cdb71 100644
+--- a/beacon-chain/p2p/pubsub.go
++++ b/beacon-chain/p2p/pubsub.go
+@@ -180,7 +180,7 @@ func (s *Service) pubsubOptions() []pubsub.Option {
+ 		pubsub.WithRawTracer(&gossipTracer{host: s.host, allowedTopics: filt}),
+ 	}
+ 
+-	if len(s.cfg.StaticPeers) > 0 {
++	if len(s.cfg.StaticPeers) > 0 && !features.Get().GossipsubStaticPeersInMesh {
+ 		directPeersAddrInfos, err := parsePeersEnr(s.cfg.StaticPeers)
+ 		if err != nil {
+ 			log.WithError(err).Error("Could not add direct peer option")
+@@ -217,6 +217,14 @@ func pubsubGossipParam() pubsub.GossipSubParams {
+ 	if cfg := features.Get(); cfg.GossipsubPlus {
+ 		gParams = pubsub.GossipSubPlusParams()
+ 		gParams.IWantWindow = cfg.GossipsubPlusWindow
++		// All nodes with the rules accept as many announcements, so that nodes that differ only in push-pull can be compared.
++		gParams.MaxIHaveMessages = pubsub.PushPullIHaves
++		gParams.TakeAnnouncements = cfg.GossipsubTakeAnnouncements
++		if cfg.GossipsubPushPull {
++			gParams.PushPull = func(string, int) bool { return true }
++			gParams.PushPullPeers = pubsub.GossipSubPushPullParams(nil).PushPullPeers
++			gParams.PushPullByExtension = true
++		}
+ 	}
+ 	gParams.Dlo = gossipSubDlo
+ 	gParams.D = gossipSubD
+diff --git a/config/features/config.go b/config/features/config.go
+index 12b15e65b9..758ad9bcab 100644
+--- a/config/features/config.go
++++ b/config/features/config.go
+@@ -57,6 +57,9 @@ type Flags struct {
+ 	SubmitBlacklistedBuilderBids        bool // SubmitBlacklistedBuilderBids skips the circuit breaker check when submitting a signed execution payload bid.
+ 	DisableBuilderRelayCircuitBreaker   bool // DisableBuilderRelayCircuitBreaker stops the circuit breaker from tracking and banning direct connection endpoints.
+ 	GossipsubPlus                       bool // GossipsubPlus switches on the rules of Gossipsub-Plus.
++	GossipsubPushPull                   bool // GossipsubPushPull forwards by push-pull to the peers that take announcements. Used with GossipsubPlus.
++	GossipsubTakeAnnouncements          bool // GossipsubTakeAnnouncements tells the peers that the node takes announcements in place of pushes. Used with GossipsubPlus.
++	GossipsubStaticPeersInMesh          bool // GossipsubStaticPeersInMesh lets static peers join the mesh, in place of being direct peers.
+ 	RejectAttesterSlashings             bool // RejectAttesterSlashings treats blocks containing attester slashings as invalid, never packs them and ignores them over gossip, from the configured AttesterSlashingsDisabledEpoch.
+ 
+ 	// Logging related toggles.
+@@ -350,6 +353,22 @@ func ConfigureBeaconChain(ctx *cli.Context) error {
+ 		cfg.GossipsubPlus = true
+ 		cfg.GossipsubPlusWindow = window
+ 	}
++	for _, f := range []struct {
++		flag *cli.BoolFlag
++		on   *bool
++	}{{gossipsubPushPull, &cfg.GossipsubPushPull}, {gossipsubTakeAnnouncements, &cfg.GossipsubTakeAnnouncements}} {
++		if ctx.Bool(f.flag.Name) {
++			if !cfg.GossipsubPlus {
++				return fmt.Errorf("--%s needs --%s", f.flag.Name, gossipsubPlus.Name)
++			}
++			logEnabled(f.flag)
++			*f.on = true
++		}
++	}
++	if ctx.Bool(gossipsubStaticPeersInMesh.Name) {
++		logEnabled(gossipsubStaticPeersInMesh)
++		cfg.GossipsubStaticPeersInMesh = true
++	}
+ 
+ 	cfg.RejectAttesterSlashings = true
+ 	if ctx.IsSet(rejectAttesterSlashings.Name) && !ctx.Bool(rejectAttesterSlashings.Name) {
+diff --git a/config/features/flags.go b/config/features/flags.go
+index 99ef53d9b4..7447a502fe 100644
+--- a/config/features/flags.go
++++ b/config/features/flags.go
+@@ -67,6 +67,21 @@ var (
+ 		Value:  800 * time.Millisecond,
+ 		Hidden: true,
+ 	}
++	gossipsubPushPull = &cli.BoolFlag{
++		Name:   "gossipsub-pushpull",
++		Usage:  "(Experimental): Forwards messages by push-pull to the peers that have said that they take announcements, and by push to the others. Needs --gossipsub-plus.",
++		Hidden: true,
++	}
++	gossipsubTakeAnnouncements = &cli.BoolFlag{
++		Name:   "gossipsub-take-announcements",
++		Usage:  "(Experimental): Tells the peers that the node takes announcements in place of pushes. Needs --gossipsub-plus.",
++		Hidden: true,
++	}
++	gossipsubStaticPeersInMesh = &cli.BoolFlag{
++		Name:   "gossipsub-static-peers-in-mesh",
++		Usage:  "(Experimental): Treats the peers given with --peer as ordinary gossip peers, which can be in the mesh, and not as direct peers.",
++		Hidden: true,
++	}
+ 	aggregateFirstInterval = &cli.DurationFlag{
+ 		Name:   "aggregate-first-interval",
+ 		Usage:  "(Advanced): Specifies the first interval in which attestations are aggregated in the slot (typically unnaggregated attestations are aggregated in this interval).",
+@@ -310,6 +325,9 @@ var BeaconChainFlags = combinedFlags([]cli.Flag{
+ 	disableGRPCConnectionLogging,
+ 	gossipsubPlus,
+ 	gossipsubPlusWindow,
++	gossipsubPushPull,
++	gossipsubTakeAnnouncements,
++	gossipsubStaticPeersInMesh,
+ 	HoleskyTestnet,
+ 	SepoliaTestnet,
+ 	HoodiTestnet,
+diff --git a/go.mod b/go.mod
+index 29c5b8682a..b2c5510b19 100644
+--- a/go.mod
++++ b/go.mod
+@@ -326,4 +326,4 @@ tool (
+ 	gotest.tools/gotestsum
+ )
+ 
+-replace github.com/libp2p/go-libp2p-pubsub => github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf
++replace github.com/libp2p/go-libp2p-pubsub => ../go-libp2p-pubsub
+diff --git a/go.sum b/go.sum
+index ef12b4c0ce..bc7970c85a 100644
+--- a/go.sum
++++ b/go.sum
+@@ -159,8 +159,6 @@ github.com/crate-crypto/go-kzg-4844 v1.1.0 h1:EN/u9k2TF6OWSHrCCDBBU6GLNMq88OspHH
+ github.com/crate-crypto/go-kzg-4844 v1.1.0/go.mod h1:JolLjpSff1tCCJKaJx4psrlEdlXuJEC996PL3tTAFks=
+ github.com/creack/pty v1.1.7/go.mod h1:lj5s0c3V2DBrqTV7llrYr5NG6My20zk30Fl46Y7DoTY=
+ github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
+-github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf h1:S4ASwhvaG16YAt5my9jyp6QWpn1TAQ/TgYBftkZkNCA=
+-github.com/cskiraly/go-libp2p-pubsub v0.0.0-20261227021717-b3f3267694cf/go.mod h1:LTTmHItXCcoDc9KYIw7RmjfpwPA7WQuFEy8+MLv3E8E=
+ github.com/cyberdelia/templates v0.0.0-20141128023046-ca7fffd4298c/go.mod h1:GyV+0YP4qX0UQ7r2MoYZ+AvYDp12OF5yg4q8rGnyNh4=
+ github.com/d4l3k/messagediff v1.2.1 h1:ZcAIMYsUg0EAp9X+tt8/enBE/Q8Yd5kzPynLyKptt9U=
+ github.com/d4l3k/messagediff v1.2.1/go.mod h1:Oozbb1TVXFac9FtSIxHBMnBCq2qeH/2KkEQxENCrlLo=
+@@ -551,8 +549,6 @@ github.com/libp2p/go-libp2p-asn-util v0.4.1 h1:xqL7++IKD9TBFMgnLPZR6/6iYhawHKHl9
+ github.com/libp2p/go-libp2p-asn-util v0.4.1/go.mod h1:d/NI6XZ9qxw67b4e+NgpQexCIiFYJjErASrYW4PFDN8=
+ github.com/libp2p/go-libp2p-mplex v0.11.0 h1:0vwpLXRSfkTzshEjETIEgJaVxXvg+orbxYoIb3Ty5qM=
+ github.com/libp2p/go-libp2p-mplex v0.11.0/go.mod h1:QrsdNY3lzjpdo9V1goJfPb0O65Nms0sUR8CDAO18f6k=
+-github.com/libp2p/go-libp2p-pubsub v0.20.0 h1:6IHXcUs/YYozCgN/r+Khk8dNUfrp+0IDJVOYg/EMgJ0=
+-github.com/libp2p/go-libp2p-pubsub v0.20.0/go.mod h1:LTTmHItXCcoDc9KYIw7RmjfpwPA7WQuFEy8+MLv3E8E=
+ github.com/libp2p/go-libp2p-testing v0.12.0 h1:EPvBb4kKMWO29qP4mZGyhVzUyR25dvfUIK5WDu6iPUA=
+ github.com/libp2p/go-libp2p-testing v0.12.0/go.mod h1:KcGDRXyN7sQCllucn1cOOS+Dmm7ujhfEyXQL5lvkcPg=
+ github.com/libp2p/go-mplex v0.7.0 h1:BDhFZdlk5tbr0oyFq/xv/NPGfjbnrsDam1EvutpBDbY=
+-- 
+2.43.0
+
+
+From 68515799e08ba1789403b7d239989822ffecb901 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Tue, 29 Dec 2026 23:37:04 +0100
+Subject: [PATCH 06/10] Add hidden flags that serve chosen peers late
+
+--gossipsub-late-peer names peers that get blocks and payloads from this node
+only after a wait, drawn for each message from the quantiles of
+--gossipsub-late-ms. In an experiment, fast nodes that get every block at once
+can then serve a slow node with the spread of a real network.
+---
+ beacon-chain/p2p/BUILD.bazel        |  2 ++
+ beacon-chain/p2p/late_sends.go      | 50 +++++++++++++++++++++++++++++
+ beacon-chain/p2p/late_sends_test.go | 50 +++++++++++++++++++++++++++++
+ beacon-chain/p2p/pubsub.go          |  8 ++++-
+ config/features/config.go           |  6 ++++
+ config/features/flags.go            | 12 +++++++
+ 6 files changed, 127 insertions(+), 1 deletion(-)
+ create mode 100644 beacon-chain/p2p/late_sends.go
+ create mode 100644 beacon-chain/p2p/late_sends_test.go
+
+diff --git a/beacon-chain/p2p/BUILD.bazel b/beacon-chain/p2p/BUILD.bazel
+index e1137efbe7..590fd8d0ba 100644
+--- a/beacon-chain/p2p/BUILD.bazel
++++ b/beacon-chain/p2p/BUILD.bazel
+@@ -19,6 +19,7 @@ go_library(
+         "handshake.go",
+         "info.go",
+         "interfaces.go",
++        "late_sends.go",
+         "log.go",
+         "log_helpers.go",
+         "message_id.go",
+@@ -140,6 +141,7 @@ go_test(
+         "gossip_topic_mappings_test.go",
+         "handshake_test.go",
+         "light_client_gloas_test.go",
++        "late_sends_test.go",
+         "message_id_test.go",
+         "options_test.go",
+         "parameter_test.go",
+diff --git a/beacon-chain/p2p/late_sends.go b/beacon-chain/p2p/late_sends.go
+new file mode 100644
+index 0000000000..3f694568fc
+--- /dev/null
++++ b/beacon-chain/p2p/late_sends.go
+@@ -0,0 +1,50 @@
++package p2p
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"fmt"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/libp2p/go-libp2p/core/peer"
++)
++
++// lateSends returns the wait before the node sends a block or an execution payload envelope to one of the given peers, for
++// experiments. The wait is drawn from evenly spaced quantiles in milliseconds, such as "0,100,400". It depends on this node and
++// the message only, so all the given peers get a message from this node with the same wait.
++func lateSends(self peer.ID, peers []string, quantiles string) (func(peer.ID, string, string) time.Duration, error) {
++	if len(peers) == 0 {
++		return nil, nil
++	}
++	var late []peer.ID
++	for _, p := range peers {
++		id, err := peer.Decode(p)
++		if err != nil {
++			return nil, fmt.Errorf("late peer %q: %w", p, err)
++		}
++		late = append(late, id)
++	}
++	var q []float64
++	for x := range strings.SplitSeq(quantiles, ",") {
++		v, err := strconv.ParseFloat(x, 64)
++		if err != nil || v < 0 || len(q) > 0 && v < q[len(q)-1] {
++			return nil, fmt.Errorf("the quantiles of the wait must rise from 0 or more, not %q", quantiles)
++		}
++		q = append(q, v)
++	}
++	if len(q) < 2 {
++		return nil, fmt.Errorf("the wait needs at least two quantiles, not %q", quantiles)
++	}
++	return func(p peer.ID, topic string, id string) time.Duration {
++		if !slices.Contains(late, p) || !strings.Contains(topic, "/"+GossipBlockMessage+"/") && !strings.Contains(topic, "/"+GossipExecutionPayloadEnvelopeMessage+"/") {
++			return 0
++		}
++		h := sha256.Sum256([]byte(string(self) + id))
++		at := float64(binary.LittleEndian.Uint64(h[:8])>>11) / (1 << 53) * float64(len(q)-1)
++		k := int(at)
++		return time.Duration((q[k] + (at-float64(k))*(q[k+1]-q[k])) * float64(time.Millisecond))
++	}, nil
++}
+diff --git a/beacon-chain/p2p/late_sends_test.go b/beacon-chain/p2p/late_sends_test.go
+new file mode 100644
+index 0000000000..281d362efb
+--- /dev/null
++++ b/beacon-chain/p2p/late_sends_test.go
+@@ -0,0 +1,50 @@
++package p2p
++
++import (
++	"slices"
++	"strconv"
++	"testing"
++	"time"
++
++	"github.com/OffchainLabs/prysm/v7/testing/assert"
++	"github.com/OffchainLabs/prysm/v7/testing/require"
++	"github.com/libp2p/go-libp2p/core/peer"
++)
++
++func TestLateSends(t *testing.T) {
++	const late, other, self = "16Uiu2HAm3t9cx1ajXWkqwcc8ZVgndvd82iWU4MFeCkpnYyEZr4eD", "16Uiu2HAm4x2uyuguHcFT3F5eywSgUNFq4eWmuunC1M8HK1BZPjKp", "16Uiu2HAmFq96QqR4ey3iK8JaHUJzkVdYhWXBhCj6cGtmDmiF499z"
++	block := "/eth2/01020304/beacon_block/ssz_snappy"
++	id := func(s string) peer.ID {
++		p, err := peer.Decode(s)
++		require.NoError(t, err)
++		return p
++	}
++
++	wait, err := lateSends(id(self), []string{late}, "100,200,1200")
++	require.NoError(t, err)
++	assert.Equal(t, time.Duration(0), wait(id(other), block, "m"))
++	assert.Equal(t, time.Duration(0), wait(id(late), "/eth2/01020304/beacon_attestation_3/ssz_snappy", "m"))
++	assert.Equal(t, wait(id(late), block, "m"), wait(id(late), block, "m"))
++	assert.Equal(t, true, wait(id(late), "/eth2/01020304/execution_payload/ssz_snappy", "m") > 0)
++
++	var all []time.Duration
++	for i := range 4000 {
++		all = append(all, wait(id(late), block, strconv.Itoa(i)))
++	}
++	slices.Sort(all)
++	for at, want := range map[int]time.Duration{0: 100, 1000: 150, 2000: 200, 3000: 700, 3999: 1200} {
++		if d := all[at] - want*time.Millisecond; d < -60*time.Millisecond || d > 60*time.Millisecond {
++			t.Errorf("quantile %d of 4000: %s, want about %d ms", at, all[at], want)
++		}
++	}
++
++	none, err := lateSends(id(self), nil, "")
++	require.NoError(t, err)
++	assert.Equal(t, true, none == nil)
++	for _, q := range []string{"", "5", "5,4", "-1,3", "a,b"} {
++		_, err := lateSends(id(self), []string{late}, q)
++		assert.NotNil(t, err)
++	}
++	_, err = lateSends(id(self), []string{"nobody"}, "0,1")
++	assert.NotNil(t, err)
++}
+diff --git a/beacon-chain/p2p/pubsub.go b/beacon-chain/p2p/pubsub.go
+index 8b948cdb71..1ae926901a 100644
+--- a/beacon-chain/p2p/pubsub.go
++++ b/beacon-chain/p2p/pubsub.go
+@@ -164,6 +164,12 @@ func (s *Service) peerInspector(peerMap map[peer.ID]*pubsub.PeerScoreSnapshot) {
+ func (s *Service) pubsubOptions() []pubsub.Option {
+ 	filt := pubsub.NewAllowlistSubscriptionFilter(s.allTopicStrings()...)
+ 	filt = pubsub.WrapLimitSubscriptionFilter(filt, pubsubSubscriptionRequestLimit)
++	gossipParams := pubsubGossipParam()
++	late, err := lateSends(s.host.ID(), features.Get().GossipsubLatePeers, features.Get().GossipsubLateMillis)
++	if err != nil {
++		log.WithError(err).Fatal("Could not read the late peers")
++	}
++	gossipParams.SendDelay = late
+ 	psOpts := []pubsub.Option{
+ 		pubsub.WithMessageSignaturePolicy(pubsub.StrictNoSign),
+ 		pubsub.WithNoAuthor(),
+@@ -176,7 +182,7 @@ func (s *Service) pubsubOptions() []pubsub.Option {
+ 		pubsub.WithValidateQueueSize(int(s.cfg.QueueSize)),
+ 		pubsub.WithPeerScore(peerScoringParams(s.cfg.IPColocationWhitelist)),
+ 		pubsub.WithPeerScoreInspect(s.peerInspector, time.Minute),
+-		pubsub.WithGossipSubParams(pubsubGossipParam()),
++		pubsub.WithGossipSubParams(gossipParams),
+ 		pubsub.WithRawTracer(&gossipTracer{host: s.host, allowedTopics: filt}),
+ 	}
+ 
+diff --git a/config/features/config.go b/config/features/config.go
+index 758ad9bcab..131266988b 100644
+--- a/config/features/config.go
++++ b/config/features/config.go
+@@ -105,6 +105,10 @@ type Flags struct {
+ 	// GossipsubPlusWindow is the time that a peer gets to answer a request before the node requests the message from another peer. Used with GossipsubPlus.
+ 	GossipsubPlusWindow time.Duration
+ 
++	// GossipsubLatePeers get blocks and payloads from this node only after a wait, drawn from the quantiles in GossipsubLateMillis.
++	GossipsubLatePeers  []string
++	GossipsubLateMillis string
++
+ 	// AggregateIntervals specifies the time durations at which we aggregate attestations preparing for forkchoice.
+ 	AggregateIntervals [3]time.Duration
+ 
+@@ -369,6 +373,8 @@ func ConfigureBeaconChain(ctx *cli.Context) error {
+ 		logEnabled(gossipsubStaticPeersInMesh)
+ 		cfg.GossipsubStaticPeersInMesh = true
+ 	}
++	cfg.GossipsubLatePeers = ctx.StringSlice(gossipsubLatePeers.Name)
++	cfg.GossipsubLateMillis = ctx.String(gossipsubLateMillis.Name)
+ 
+ 	cfg.RejectAttesterSlashings = true
+ 	if ctx.IsSet(rejectAttesterSlashings.Name) && !ctx.Bool(rejectAttesterSlashings.Name) {
+diff --git a/config/features/flags.go b/config/features/flags.go
+index 7447a502fe..52e50ccc35 100644
+--- a/config/features/flags.go
++++ b/config/features/flags.go
+@@ -82,6 +82,16 @@ var (
+ 		Usage:  "(Experimental): Treats the peers given with --peer as ordinary gossip peers, which can be in the mesh, and not as direct peers.",
+ 		Hidden: true,
+ 	}
++	gossipsubLatePeers = &cli.StringSliceFlag{
++		Name:   "gossipsub-late-peer",
++		Usage:  "(Experimental): The ID of a peer that gets blocks and payloads from this node only after a wait, which is drawn for each message from --gossipsub-late-ms.",
++		Hidden: true,
++	}
++	gossipsubLateMillis = &cli.StringFlag{
++		Name:   "gossipsub-late-ms",
++		Usage:  "(Experimental): Evenly spaced quantiles, in milliseconds, of the wait for --gossipsub-late-peer.",
++		Hidden: true,
++	}
+ 	aggregateFirstInterval = &cli.DurationFlag{
+ 		Name:   "aggregate-first-interval",
+ 		Usage:  "(Advanced): Specifies the first interval in which attestations are aggregated in the slot (typically unnaggregated attestations are aggregated in this interval).",
+@@ -328,6 +338,8 @@ var BeaconChainFlags = combinedFlags([]cli.Flag{
+ 	gossipsubPushPull,
+ 	gossipsubTakeAnnouncements,
+ 	gossipsubStaticPeersInMesh,
++	gossipsubLatePeers,
++	gossipsubLateMillis,
+ 	HoleskyTestnet,
+ 	SepoliaTestnet,
+ 	HoodiTestnet,
+-- 
+2.43.0
+
+
+From c1d388887be31dd18cbee5cd3a9b530de058ef8c Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 00:03:19 +0100
+Subject: [PATCH 07/10] Validate a waiting block when gossip delivers it
+
+A node that gets a vote or a payload for a block that it doesn't have fetches the block by root and puts it in the pending queue. The copy that came through gossip was then ignored, and the block was forwarded at the queue's next tick, up to a third of a slot later. Validate the gossip copy at once if the parent and its payload are there.
+---
+ beacon-chain/sync/validate_beacon_blocks.go   |  9 ++-
+ .../sync/validate_beacon_blocks_test.go       | 80 +++++++++++++++++++
+ 2 files changed, 86 insertions(+), 3 deletions(-)
+
+diff --git a/beacon-chain/sync/validate_beacon_blocks.go b/beacon-chain/sync/validate_beacon_blocks.go
+index 7e30dd645d..26b737b50e 100644
+--- a/beacon-chain/sync/validate_beacon_blocks.go
++++ b/beacon-chain/sync/validate_beacon_blocks.go
+@@ -184,13 +184,16 @@ func (s *Service) validateBeaconBlockPubSub(ctx context.Context, pid peer.ID, ms
+ 		return res, err
+ 	}
+ 
++	// A block that was fetched by root, because a vote or a payload for it came first, waits in the pending queue for the
++	// queue's next tick. If it also comes through gossip and its parent is there, validate it now, so that it isn't forwarded
++	// seconds late.
+ 	s.pendingQueueLock.RLock()
+-	if s.hasPendingBlock(blockRoot) {
+-		s.pendingQueueLock.RUnlock()
++	pending := s.hasPendingBlock(blockRoot)
++	s.pendingQueueLock.RUnlock()
++	if pending && !(s.cfg.chain.HasBlock(ctx, parentRoot) && s.cfg.chain.ParentPayloadReady(blk.Block())) {
+ 		attempt.Duplicate()
+ 		return pubsub.ValidationIgnore, nil
+ 	}
+-	s.pendingQueueLock.RUnlock()
+ 
+ 	// Add metrics for block arrival time subtracts slot start time.
+ 	if err := captureArrivalTimeMetric(genesisTime, blk.Block().Slot()); err != nil {
+diff --git a/beacon-chain/sync/validate_beacon_blocks_test.go b/beacon-chain/sync/validate_beacon_blocks_test.go
+index 5c6708d993..b361a6a9ef 100644
+--- a/beacon-chain/sync/validate_beacon_blocks_test.go
++++ b/beacon-chain/sync/validate_beacon_blocks_test.go
+@@ -560,6 +560,86 @@ func TestValidateBeaconBlockPubSub_ValidProposerSignature(t *testing.T) {
+ 	assert.Equal(t, true, blockGossipFound, "BlockGossipReceived event should be sent")
+ }
+ 
++// A block that waits in the pending queue is validated when gossip delivers it, unless its parent's payload is missing.
++func TestValidateBeaconBlockPubSub_ValidatesPendingBlock(t *testing.T) {
++	db := dbtest.SetupDB(t)
++	p := p2ptest.NewTestP2P(t)
++	ctx := t.Context()
++	beaconState, privKeys := util.DeterministicGenesisState(t, 100)
++	parentBlock := util.NewBeaconBlock()
++	util.SaveBlock(t, ctx, db, parentBlock)
++	bRoot, err := parentBlock.Block.HashTreeRoot()
++	require.NoError(t, err)
++	require.NoError(t, db.SaveState(ctx, beaconState, bRoot))
++	require.NoError(t, db.SaveStateSummary(ctx, &ethpb.StateSummary{Root: bRoot[:]}))
++	copied := beaconState.Copy()
++	require.NoError(t, copied.SetSlot(1))
++	proposerIdx, err := helpers.BeaconProposerIndex(ctx, copied)
++	require.NoError(t, err)
++	msg := util.NewBeaconBlock()
++	msg.Block.ParentRoot = bRoot[:]
++	msg.Block.Slot = 1
++	msg.Block.ProposerIndex = proposerIdx
++	msg.Signature, err = signing.ComputeDomainAndSign(beaconState, 0, msg.Block, params.BeaconConfig().DomainBeaconProposer, privKeys[proposerIdx])
++	require.NoError(t, err)
++
++	stateGen := stategen.New(db, doublylinkedtree.New())
++	chainService := &mock.ChainService{Genesis: time.Unix(time.Now().Unix()-int64(params.BeaconConfig().SecondsPerSlot), 0),
++		State: beaconState,
++		FinalizedCheckPoint: &ethpb.Checkpoint{
++			Epoch: 0,
++			Root:  make([]byte, 32),
++		},
++		DB: db,
++	}
++	r := &Service{
++		cfg: &config{
++			beaconDB:          db,
++			p2p:               p,
++			initialSync:       &mockSync.Sync{IsSyncing: false},
++			chain:             chainService,
++			clock:             startup.NewClock(chainService.Genesis, chainService.ValidatorsRoot),
++			blockNotifier:     chainService.BlockNotifier(),
++			operationNotifier: chainService.OperationNotifier(),
++			stateGen:          stateGen,
++		},
++		seenBlockCache:      lruwrpr.New(10),
++		badBlockCache:       lruwrpr.New(10),
++		slotToPendingBlocks: gcache.New(time.Second, 2*time.Second),
++		seenPendingBlocks:   make(map[[32]byte]parentLink),
++	}
++	buf := new(bytes.Buffer)
++	_, err = p.Encoding().EncodeGossip(buf, msg)
++	require.NoError(t, err)
++	topic := p2p.GossipTypeMapping[reflect.TypeFor[*ethpb.SignedBeaconBlock]()]
++	digest := r.currentForkDigest()
++	topic = r.addDigestToTopic(topic, digest)
++	m := &pubsub.Message{
++		Message: &pubsubpb.Message{
++			Data:  buf.Bytes(),
++			Topic: &topic,
++		},
++	}
++	signed, err := blocks.NewSignedBeaconBlock(msg)
++	require.NoError(t, err)
++	root, err := msg.Block.HashTreeRoot()
++	require.NoError(t, err)
++	r.pendingQueueLock.Lock()
++	require.NoError(t, r.insertBlockToPendingQueue(1, signed, root))
++	r.pendingQueueLock.Unlock()
++
++	ready := false
++	chainService.ParentPayloadReadyVal = &ready
++	res, err := r.validateBeaconBlockPubSub(ctx, "", m)
++	require.NoError(t, err)
++	assert.Equal(t, pubsub.ValidationIgnore, res)
++
++	ready = true
++	res, err = r.validateBeaconBlockPubSub(ctx, "", m)
++	require.NoError(t, err)
++	assert.Equal(t, pubsub.ValidationAccept, res)
++}
++
+ func TestValidateBeaconBlockPubSub_RejectAttesterSlashings(t *testing.T) {
+ 	att := func() *ethpb.IndexedAttestationElectra {
+ 		return util.HydrateIndexedAttestationElectra(&ethpb.IndexedAttestationElectra{AttestingIndices: []uint64{5}})
+-- 
+2.43.0
+
+
+From d244d447e47b301047dfd006ebda9b286dcf852f Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:41:27 +0100
+Subject: [PATCH 08/10] Remember for three slots which peers have a block or
+ payload that waits
+
+A block whose parent is missing, or a payload that comes before its block,
+waits in the node, which publishes it once it can process it. The router
+then sent it to all neighbours, although most had had it for seconds, and
+a node that catches up filled its uplink with such blocks. With push-pull
+it also pushed them, as if they were the node's own.
+
+With --gossipsub-plus, set HolderTTL, so that the router remembers the
+peers that have shown that they have the message, and treats it as one
+that it forwards.
+---
+ beacon-chain/p2p/parameter_test.go | 4 +++-
+ beacon-chain/p2p/pubsub.go         | 3 +++
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/beacon-chain/p2p/parameter_test.go b/beacon-chain/p2p/parameter_test.go
+index 80a52f5006..fe947765d4 100644
+--- a/beacon-chain/p2p/parameter_test.go
++++ b/beacon-chain/p2p/parameter_test.go
+@@ -64,12 +64,14 @@ func TestGossipsubPlusParameters(t *testing.T) {
+ 	assert.Equal(t, 16, on.GossipSteps)
+ 	assert.Equal(t, 10, on.OwnGossipWait)
+ 
++	assert.Equal(t, time.Duration(0), off.HolderTTL)
++	assert.Equal(t, 3*params.BeaconConfig().SlotDuration(), on.HolderTTL)
+ 	assert.Equal(t, 512, on.MaxIHaveMessages)
+ 	assert.Equal(t, false, on.TakeAnnouncements)
+ 	assert.Equal(t, true, on.PushPull == nil)
+ 
+ 	// The flag changes nothing but the parameters of the rules.
+-	on.MaxIHaveMessages = off.MaxIHaveMessages
++	on.MaxIHaveMessages, on.HolderTTL = off.MaxIHaveMessages, off.HolderTTL
+ 	on.IWantWindow, on.OfferTTL, on.MaxOffersPerPeer, on.GossipSteps, on.OwnGossipWait = off.IWantWindow, off.OfferTTL, off.MaxOffersPerPeer, off.GossipSteps, off.OwnGossipWait
+ 	assert.DeepEqual(t, off, on)
+ 
+diff --git a/beacon-chain/p2p/pubsub.go b/beacon-chain/p2p/pubsub.go
+index 1ae926901a..9f3c82c173 100644
+--- a/beacon-chain/p2p/pubsub.go
++++ b/beacon-chain/p2p/pubsub.go
+@@ -226,6 +226,9 @@ func pubsubGossipParam() pubsub.GossipSubParams {
+ 		// All nodes with the rules accept as many announcements, so that nodes that differ only in push-pull can be compared.
+ 		gParams.MaxIHaveMessages = pubsub.PushPullIHaves
+ 		gParams.TakeAnnouncements = cfg.GossipsubTakeAnnouncements
++		// A block whose parent is missing, or a payload that comes before its block, can wait for a few slots before the
++		// node publishes it. Until then the router remembers which peers have it, and doesn't send it to them.
++		gParams.HolderTTL = 3 * params.BeaconConfig().SlotDuration()
+ 		if cfg.GossipsubPushPull {
+ 			gParams.PushPull = func(string, int) bool { return true }
+ 			gParams.PushPullPeers = pubsub.GossipSubPushPullParams(nil).PushPullPeers
+-- 
+2.43.0
+
+
+From b3e21a44d75bcf516ee7b179ad4f2fd5a4364bf0 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:41:30 +0100
+Subject: [PATCH 09/10] Add a hidden flag that counts late answers once at each
+ heartbeat
+
+--gossipsub-late-answers-count-once sets MaxBrokenPromises of the gossipsub
+library to one. With push-pull every message is requested on its own, and a
+delay of a few seconds, for example on the node's own full uplink, lowered
+the score of all its neighbours below the thresholds at once.
+---
+ beacon-chain/p2p/parameter_test.go | 4 ++++
+ beacon-chain/p2p/pubsub.go         | 3 +++
+ config/features/config.go          | 5 +++++
+ config/features/flags.go           | 6 ++++++
+ 4 files changed, 18 insertions(+)
+
+diff --git a/beacon-chain/p2p/parameter_test.go b/beacon-chain/p2p/parameter_test.go
+index fe947765d4..bd8dd3caf5 100644
+--- a/beacon-chain/p2p/parameter_test.go
++++ b/beacon-chain/p2p/parameter_test.go
+@@ -86,4 +86,8 @@ func TestGossipsubPlusParameters(t *testing.T) {
+ 	assert.Equal(t, true, pushPull.PushPull("a topic", 1))
+ 	assert.Equal(t, 2, pushPull.PushPullPeers)
+ 	assert.Equal(t, true, pushPull.PushPullByExtension)
++
++	assert.Equal(t, 0, pushPull.MaxBrokenPromises)
++	features.Init(&features.Flags{GossipsubLateAnswersCountOnce: true})
++	assert.Equal(t, 1, pubsubGossipParam().MaxBrokenPromises)
+ }
+diff --git a/beacon-chain/p2p/pubsub.go b/beacon-chain/p2p/pubsub.go
+index 9f3c82c173..f791131c18 100644
+--- a/beacon-chain/p2p/pubsub.go
++++ b/beacon-chain/p2p/pubsub.go
+@@ -235,6 +235,9 @@ func pubsubGossipParam() pubsub.GossipSubParams {
+ 			gParams.PushPullByExtension = true
+ 		}
+ 	}
++	if features.Get().GossipsubLateAnswersCountOnce {
++		gParams.MaxBrokenPromises = 1
++	}
+ 	gParams.Dlo = gossipSubDlo
+ 	gParams.D = gossipSubD
+ 	gParams.Dhi = gossipSubDhi
+diff --git a/config/features/config.go b/config/features/config.go
+index 131266988b..cfdbbd34c9 100644
+--- a/config/features/config.go
++++ b/config/features/config.go
+@@ -60,6 +60,7 @@ type Flags struct {
+ 	GossipsubPushPull                   bool // GossipsubPushPull forwards by push-pull to the peers that take announcements. Used with GossipsubPlus.
+ 	GossipsubTakeAnnouncements          bool // GossipsubTakeAnnouncements tells the peers that the node takes announcements in place of pushes. Used with GossipsubPlus.
+ 	GossipsubStaticPeersInMesh          bool // GossipsubStaticPeersInMesh lets static peers join the mesh, in place of being direct peers.
++	GossipsubLateAnswersCountOnce       bool // GossipsubLateAnswersCountOnce counts the late answers of a peer at most once at each heartbeat.
+ 	RejectAttesterSlashings             bool // RejectAttesterSlashings treats blocks containing attester slashings as invalid, never packs them and ignores them over gossip, from the configured AttesterSlashingsDisabledEpoch.
+ 
+ 	// Logging related toggles.
+@@ -373,6 +374,10 @@ func ConfigureBeaconChain(ctx *cli.Context) error {
+ 		logEnabled(gossipsubStaticPeersInMesh)
+ 		cfg.GossipsubStaticPeersInMesh = true
+ 	}
++	if ctx.Bool(gossipsubLateAnswersCountOnce.Name) {
++		logEnabled(gossipsubLateAnswersCountOnce)
++		cfg.GossipsubLateAnswersCountOnce = true
++	}
+ 	cfg.GossipsubLatePeers = ctx.StringSlice(gossipsubLatePeers.Name)
+ 	cfg.GossipsubLateMillis = ctx.String(gossipsubLateMillis.Name)
+ 
+diff --git a/config/features/flags.go b/config/features/flags.go
+index 52e50ccc35..c38b5f47ff 100644
+--- a/config/features/flags.go
++++ b/config/features/flags.go
+@@ -82,6 +82,11 @@ var (
+ 		Usage:  "(Experimental): Treats the peers given with --peer as ordinary gossip peers, which can be in the mesh, and not as direct peers.",
+ 		Hidden: true,
+ 	}
++	gossipsubLateAnswersCountOnce = &cli.BoolFlag{
++		Name:   "gossipsub-late-answers-count-once",
++		Usage:  "(Experimental): Lowers the score of a peer at most once at each heartbeat for requests that it answers late, and not for each request.",
++		Hidden: true,
++	}
+ 	gossipsubLatePeers = &cli.StringSliceFlag{
+ 		Name:   "gossipsub-late-peer",
+ 		Usage:  "(Experimental): The ID of a peer that gets blocks and payloads from this node only after a wait, which is drawn for each message from --gossipsub-late-ms.",
+@@ -338,6 +343,7 @@ var BeaconChainFlags = combinedFlags([]cli.Flag{
+ 	gossipsubPushPull,
+ 	gossipsubTakeAnnouncements,
+ 	gossipsubStaticPeersInMesh,
++	gossipsubLateAnswersCountOnce,
+ 	gossipsubLatePeers,
+ 	gossipsubLateMillis,
+ 	HoleskyTestnet,
+-- 
+2.43.0
+
+
+From 9a7d09acc605952404a35dda4989c8eebf9e6d15 Mon Sep 17 00:00:00 2001
+From: Csaba Kiraly <csaba.kiraly@gmail.com>
+Date: Wed, 30 Dec 2026 08:42:08 +0100
+Subject: [PATCH 10/10] Log when a request is written and when its answer
+ arrives
+
+At a node that takes announcements, log the time at which each request has
+been written to the stream, and the first copy of the small messages too.
+The time in the present log is that of the send queue, which can be
+seconds earlier when the uplink is full, so it didn't show which answers
+came later than gossipsub allows.
+---
+ beacon-chain/p2p/pubsub_tracer.go      | 54 ++++++++++++++++++++++----
+ beacon-chain/p2p/pubsub_tracer_test.go | 31 +++++++++++++++
+ 2 files changed, 78 insertions(+), 7 deletions(-)
+
+diff --git a/beacon-chain/p2p/pubsub_tracer.go b/beacon-chain/p2p/pubsub_tracer.go
+index be0f8afee9..1b50c0800a 100644
+--- a/beacon-chain/p2p/pubsub_tracer.go
++++ b/beacon-chain/p2p/pubsub_tracer.go
+@@ -6,6 +6,7 @@ import (
+ 	"sync"
+ 	"time"
+ 
++	"github.com/OffchainLabs/prysm/v7/config/features"
+ 	pubsub "github.com/libp2p/go-libp2p-pubsub"
+ 	"github.com/libp2p/go-libp2p/core/host"
+ 	"github.com/libp2p/go-libp2p/core/peer"
+@@ -114,6 +115,7 @@ func (g *gossipTracer) Prune(p peer.ID, topic string) {
+ // ValidateMessage .
+ func (g *gossipTracer) ValidateMessage(msg *pubsub.Message) {
+ 	logArrival(msg, false)
++	logSmallArrival(msg)
+ 	pubsubMessageValidate.WithLabelValues(*msg.Topic).Inc()
+ }
+ 
+@@ -212,23 +214,59 @@ func logArrival(msg *pubsub.Message, duplicate bool) {
+ 	}).Debug("Gossip message arrived")
+ }
+ 
++// logSmallArrival logs the first copy of the other messages at a node that takes announcements, where each of them
++// answers a request. With the times of the requests this shows which answers came late, and which never came.
++func logSmallArrival(msg *pubsub.Message) {
++	if msg.Local || !features.Get().GossipsubTakeAnnouncements || hasLoggedArrivals(msg.GetTopic()) {
++		return
++	}
++	log.WithFields(logrus.Fields{
++		"id":        hex.EncodeToString([]byte(msg.ID)),
++		"peer":      msg.ReceivedFrom.String(),
++		"unixMilli": time.Now().UnixMilli(),
++	}).Debug("Small gossip message arrived")
++}
++
+ // logRequest logs the message IDs that the RPC requests through IWANT. The topic isn't part of a request: joining the
+ // IDs with those of the arrivals gives the requests of each block.
+ func logRequest(rpc *pubsub.RPC, p peer.ID) {
+-	if requestedIDs(rpc) == 0 || !log.Logger.IsLevelEnabled(logrus.DebugLevel) {
++	if ids := loggedRequest(rpc); len(ids) > 0 {
++		log.WithFields(logrus.Fields{
++			"ids":       ids,
++			"peer":      p.String(),
++			"unixMilli": time.Now().UnixMilli(),
++		}).Debug("Gossip messages requested")
++	}
++}
++
++// logWrittenRequest logs at a node that takes announcements that a request has been written to the stream, which can be
++// seconds after it entered the queue. From now on the peer has the time that gossipsub gives it to answer.
++func logWrittenRequest(rpc *pubsub.RPC, p peer.ID, writeDuration time.Duration) {
++	if !features.Get().GossipsubTakeAnnouncements {
+ 		return
+ 	}
++	if ids := loggedRequest(rpc); len(ids) > 0 {
++		log.WithFields(logrus.Fields{
++			"ids":         ids,
++			"peer":        p.String(),
++			"unixMilli":   time.Now().UnixMilli(),
++			"writeMillis": writeDuration.Milliseconds(),
++		}).Debug("Request for gossip messages written")
++	}
++}
++
++// loggedRequest returns the message IDs that the RPC requests through IWANT, or nil if they aren't logged.
++func loggedRequest(rpc *pubsub.RPC) []string {
++	if requestedIDs(rpc) == 0 || !log.Logger.IsLevelEnabled(logrus.DebugLevel) {
++		return nil
++	}
+ 	var ids []string
+ 	for _, iwant := range rpc.Control.Iwant {
+ 		for _, id := range iwant.GetMessageIDs() {
+ 			ids = append(ids, hex.EncodeToString([]byte(id)))
+ 		}
+ 	}
+-	log.WithFields(logrus.Fields{
+-		"ids":       ids,
+-		"peer":      p.String(),
+-		"unixMilli": time.Now().UnixMilli(),
+-	}).Debug("Gossip messages requested")
++	return ids
+ }
+ 
+ // logAnnouncements logs the message IDs of blocks and execution payload envelopes that a peer announces through IHAVE,
+@@ -291,7 +329,9 @@ func requestedIDs(rpc *pubsub.RPC) int {
+ }
+ 
+ // SendRPCCompleted .
+-func (g *gossipTracer) SendRPCCompleted(rpc *pubsub.RPC, p peer.ID, writeDuration time.Duration) {}
++func (g *gossipTracer) SendRPCCompleted(rpc *pubsub.RPC, p peer.ID, writeDuration time.Duration) {
++	logWrittenRequest(rpc, p, writeDuration)
++}
+ 
+ // DropRPC .
+ func (g *gossipTracer) DropRPC(rpc *pubsub.RPC, p peer.ID) {
+diff --git a/beacon-chain/p2p/pubsub_tracer_test.go b/beacon-chain/p2p/pubsub_tracer_test.go
+index 2da2b07772..2a4207ddb8 100644
+--- a/beacon-chain/p2p/pubsub_tracer_test.go
++++ b/beacon-chain/p2p/pubsub_tracer_test.go
+@@ -2,7 +2,9 @@ package p2p
+ 
+ import (
+ 	"testing"
++	"time"
+ 
++	"github.com/OffchainLabs/prysm/v7/config/features"
+ 	"github.com/OffchainLabs/prysm/v7/testing/assert"
+ 	pubsub "github.com/libp2p/go-libp2p-pubsub"
+ 	pb "github.com/libp2p/go-libp2p-pubsub/pb"
+@@ -77,3 +79,32 @@ func TestTracerLogsAnnouncements(t *testing.T) {
+ 	assert.DeepEqual(t, []string{"62", "63"}, hook.LastEntry().Data["ids"].([]string))
+ 	assert.Equal(t, block, hook.LastEntry().Data["topic"].(string))
+ }
++
++func TestTracerLogsAnswers(t *testing.T) {
++	level := logrus.GetLevel()
++	logrus.SetLevel(logrus.DebugLevel)
++	defer logrus.SetLevel(level)
++	hook := logTest.NewGlobal()
++
++	vote, block := "/eth2/01020304/beacon_attestation_0/ssz_snappy", "/eth2/01020304/beacon_block/ssz_snappy"
++	request := &pubsub.RPC{RPC: pb.RPC{Control: &pb.ControlMessage{Iwant: []*pb.ControlIWant{{MessageIDs: []string{"a"}}}}}}
++	run := func() {
++		hook.Reset()
++		logWrittenRequest(&pubsub.RPC{}, "peer", 0)
++		logWrittenRequest(request, "peer", 1500*time.Millisecond)
++		logSmallArrival(&pubsub.Message{Message: &pb.Message{Topic: &vote}, ID: "a"})
++		logSmallArrival(&pubsub.Message{Message: &pb.Message{Topic: &block}, ID: "b"})             // logArrival has it
++		logSmallArrival(&pubsub.Message{Message: &pb.Message{Topic: &vote}, ID: "c", Local: true}) // not an answer
++	}
++	run()
++	assert.Equal(t, 0, len(hook.AllEntries()))
++
++	resetCfg := features.InitWithReset(&features.Flags{GossipsubTakeAnnouncements: true})
++	defer resetCfg()
++	run()
++	entries := hook.AllEntries()
++	assert.Equal(t, 2, len(entries))
++	assert.Equal(t, int64(1500), entries[0].Data["writeMillis"].(int64))
++	assert.DeepEqual(t, []string{"61"}, entries[0].Data["ids"].([]string))
++	assert.Equal(t, "61", entries[1].Data["id"].(string))
++}
+-- 
+2.43.0
+

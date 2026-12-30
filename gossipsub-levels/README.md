@@ -30,9 +30,11 @@ To look up a setting or a number, open [RESULTS.md](RESULTS.md). It holds the se
 | `links.tar.xz` | 45 runs of the same slot with one queue on each link, with nodes that wait before they pass on a block or a payload, with both, and nine with neither, for plain gossipsub, Gossipsub-Plus and push-pull for every message, three seeds. The other runs to compare them with are in `orbit.tar.xz` |
 | `hold.patch` | the change to Wavetank v0.9.0 for these waits, the setting `SMSG_HOLD_MS` |
 | `live/` | three hours of Gossipsub-Plus on a live devnet beside plain gossipsub, block by block, the patch to Prysm that the nodes ran, and the simulation of the same nodes, with its own [README](live/README.md) |
+| `live-pushpull/` | three hours on the same devnet in which a home node's neighbours push blocks to it or announce them, block by block, the patches that the nodes ran, and the results, in its own [README](live-pushpull/README.md) |
 | `runs.csv` | for every run its log, the test binary's checksum, the wall time and the peak memory |
 | `RESULTS.md` | the setup and all results |
 | `figures/` | the note's five figures, `figures.json` with the numbers that they show, the script that draws them, and `render.sh`, which runs it |
+| `figures/live.png` | the copies of a block that home nodes with 25/10 Mbps received on the devnet, from `live/` (left) and `live-pushpull/` (right, over QUIC three periods), at one scale, drawn by `figures/live_figure.py` |
 | `tables.py` | computes the tables of `RESULTS.md` on Wavetank from the logs. The row from Anton Nashatyrev's report is copied. The check on a second simulator isn't part of it |
 | `tables.txt` | what it prints: the document's tables, and more with figures that the document gives in its text only |
 

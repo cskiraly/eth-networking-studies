@@ -1,0 +1,28 @@
+| | Copies through gossip | Of these, pushed | Requests | MB | There by 3 s, through gossip | There by 3 s, also counting direct fetches | There by 6 s, the same |
+|---|---|---|---|---|---|---|---|
+| Two hours over TCP: blocks, neighbours push | 2.36 | 2.36 | 0.00 | 1.42 | 371 of 448 | 384 | 448 |
+| Two hours over TCP: blocks, neighbours announce | 1.01 | 0.01 | 1.00 | 0.61 | 390 of 448 | 398 | 448 |
+| Two hours over TCP: payloads, neighbours push | 2.20 | 2.20 | 0.00 | 0.17 | 362 of 448 | 364 | 448 |
+| Two hours over TCP: payloads, neighbours announce | 0.98 | 0.02 | 0.95 | 0.07 | 352 of 448 | 367 | 448 |
+| One hour over QUIC, three periods: blocks, neighbours push | 2.61 | 2.61 | 0.00 | 1.53 | 120 of 162 | 121 | 162 |
+| One hour over QUIC, three periods: blocks, neighbours announce | 1.17 | 0.02 | 1.14 | 0.69 | 123 of 162 | 132 | 161 |
+| One hour over QUIC, three periods: payloads, neighbours push | 2.02 | 2.02 | 0.00 | 0.15 | 119 of 162 | 120 | 160 |
+| One hour over QUIC, three periods: payloads, neighbours announce | 0.97 | 0.04 | 0.94 | 0.07 | 108 of 162 | 115 | 160 |
+
+two hours over TCP, blocks: copies saved by period 58%, 59%, 60%, 54%, 59%, 57%, 56%, 53%; mean 57%
+  neighbours push    : first copy after the slot's start, mean 2.22 s, median 2.08 s; never through gossip 7 of 448
+  neighbours announce: first copy after the slot's start, mean 2.09 s, median 1.95 s; never through gossip 8 of 448
+
+two hours over TCP, payloads: copies saved by period 61%, 57%, 52%, 52%, 58%, 56%, 49%, 58%; mean 55%
+  neighbours push    : first copy after the slot's start, mean 2.32 s, median 2.16 s; never through gossip 1 of 448
+  neighbours announce: first copy after the slot's start, mean 2.30 s, median 2.20 s; never through gossip 18 of 448
+
+one hour over QUIC, three periods, blocks: copies saved by period 53%, 54%, 59%; mean 55%
+  neighbours push    : first copy after the slot's start, mean 2.48 s, median 2.37 s; never through gossip 1 of 162
+  neighbours announce: first copy after the slot's start, mean 2.40 s, median 2.31 s; never through gossip 9 of 162
+
+one hour over QUIC, three periods, payloads: copies saved by period 52%, 52%, 51%; mean 52%
+  neighbours push    : first copy after the slot's start, mean 2.48 s, median 2.33 s; never through gossip 0 of 162
+  neighbours announce: first copy after the slot's start, mean 2.57 s, median 2.45 s; never through gossip 7 of 162
+
+the rule for the two hours over TCP: holds
