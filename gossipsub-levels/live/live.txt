@@ -21,6 +21,18 @@ blocks, no limit, hour 2: 111 in 2 periods; without a copy: plain 0, Plus 1
   first copy, plain: median 0.94 s, 90 % by 1.97 s, after 3 s: 0 of 110, pushed: 108 of 110
   first copy, Plus : median 1.00 s, 90 % by 1.95 s, after 3 s: 1 of 110, pushed: 105 of 110
 
+blocks, no limit, hour 3: 108 in 2 periods; without a copy: plain 0, Plus 0
+  requests                                     plain   0.43  Plus   0.54  difference by period +0.09 +0.13  
+  copies                                       plain   3.07  Plus   3.27  difference by period +0.15 +0.24  
+  answers                                      plain   0.43  Plus   0.52  difference by period +0.06 +0.13  
+  pushed copies                                plain   2.65  Plus   2.75  difference by period +0.09 +0.11  
+  MB                                           plain   1.79  Plus   1.91  difference by period +0.09 +0.14  
+  first copy, s                                plain   1.20  Plus   1.27  difference by period +0.02 +0.12  
+  announcements                                plain  28.02  Plus  29.23  difference by period -0.30 +2.67
+  peers that announced it before the first copy plain   0.44  Plus   0.64  difference by period +0.15 +0.25
+  first copy, plain: median 1.09 s, 90 % by 2.14 s, after 3 s: 0 of 108, pushed: 102 of 108
+  first copy, Plus : median 1.17 s, 90 % by 2.14 s, after 3 s: 0 of 108, pushed: 101 of 108
+
 blocks, no limit, hour 1 and 2: 211 in 4 periods; without a copy: plain 0, Plus 1
   requests                                     plain   0.33  Plus   0.30  difference by period -0.12 +0.12 -0.13 +0.02  no difference shown
   copies                                       plain   3.25  Plus   2.85  difference by period -1.45 +0.00 +0.70 -0.88  no difference shown
@@ -52,6 +64,18 @@ blocks, 50/25 Mbps, hour 2: 164 in 4 periods; without a copy: plain 0, Plus 0
   peers that announced it before the first copy plain   1.08  Plus   1.98  difference by period +0.27 +0.82 +2.76 -0.02
   first copy, plain: median 1.32 s, 90 % by 2.34 s, after 3 s: 5 of 164, pushed: 148 of 164
   first copy, Plus : median 1.45 s, 90 % by 2.35 s, after 3 s: 5 of 164, pushed: 132 of 164
+
+blocks, 50/25 Mbps, hour 3: 166 in 4 periods; without a copy: plain 0, Plus 0
+  requests                                     plain   2.08  Plus   0.95  difference by period +0.24 -1.20 -3.36 -0.30  no difference shown
+  copies                                       plain   6.25  Plus   5.33  difference by period +2.97 -1.42 -4.79 -0.32  no difference shown
+  answers                                      plain   2.08  Plus   0.93  difference by period +0.21 -1.22 -3.38 -0.30  no difference shown
+  pushed copies                                plain   4.16  Plus   4.40  difference by period +2.76 -0.20 -1.41 -0.02  no difference shown
+  MB                                           plain   3.71  Plus   3.20  difference by period +1.73 -0.77 -2.80 -0.18  no difference shown
+  first copy, s                                plain   1.46  Plus   1.53  difference by period +0.53 -0.03 -0.51 +0.30  no difference shown
+  announcements                                plain  25.63  Plus  28.69  difference by period +2.47 +3.53 -0.21 +6.00
+  peers that announced it before the first copy plain   2.11  Plus   3.04  difference by period +3.89 -0.22 -2.62 +2.70
+  first copy, plain: median 1.39 s, 90 % by 2.44 s, after 3 s: 3 of 166, pushed: 129 of 166
+  first copy, Plus : median 1.51 s, 90 % by 2.57 s, after 3 s: 4 of 166, pushed: 119 of 166
 
 blocks, 50/25 Mbps, hour 1 and 2: 322 in 8 periods; without a copy: plain 0, Plus 0
   requests                                     plain   1.44  Plus   0.76  difference by period -0.49 -1.64 -1.43 -1.05 +0.19 -1.36 +0.68 -0.15  no difference shown
@@ -85,6 +109,18 @@ blocks, 25/10 Mbps, hour 2: 165 in 4 periods; without a copy: plain 0, Plus 0
   first copy, plain: median 1.78 s, 90 % by 3.58 s, after 3 s: 28 of 165, pushed: 151 of 165
   first copy, Plus : median 1.62 s, 90 % by 2.88 s, after 3 s: 13 of 165, pushed: 161 of 165
 
+blocks, 25/10 Mbps, hour 3: 165 in 4 periods; without a copy: plain 0, Plus 0
+  requests                                     plain  11.60  Plus   1.79  difference by period -4.46 -10.59 -8.63 -14.77  lower with Plus
+  copies                                       plain  17.35  Plus   7.35  difference by period -4.69 -10.34 -10.24 -14.16  lower with Plus
+  answers                                      plain  11.28  Plus   1.78  difference by period -4.51 -10.20 -8.37 -14.20  lower with Plus
+  pushed copies                                plain   6.07  Plus   5.57  difference by period -0.18 -0.14 -1.87 +0.05  no difference shown
+  MB                                           plain  10.38  Plus   4.38  difference by period -2.74 -6.20 -6.19 -8.55  lower with Plus
+  first copy, s                                plain   3.65  Plus   2.28  difference by period -0.11 -1.72 -1.01 -2.48  lower with Plus
+  announcements                                plain  27.63  Plus  28.51  difference by period +2.74 +0.20 +4.03 -2.82
+  peers that announced it before the first copy plain  11.86  Plus   7.96  difference by period +1.31 -5.86 -2.24 -8.00
+  first copy, plain: median 3.34 s, 90 % by 6.04 s, after 3 s: 90 of 165, pushed: 120 of 165
+  first copy, Plus : median 2.08 s, 90 % by 3.58 s, after 3 s: 35 of 165, pushed: 137 of 165
+
 blocks, 25/10 Mbps, hour 1 and 2: 328 in 8 periods; without a copy: plain 0, Plus 0
   requests                                     plain   4.16  Plus   1.23  difference by period -4.46 -1.07 -0.79 -5.36 -5.78 -1.07 -3.16 -2.50  lower with Plus
   copies                                       plain   9.08  Plus   5.85  difference by period -5.38 -0.64 -2.38 -5.64 -5.27 -0.49 -4.43 -2.65  lower with Plus
@@ -116,6 +152,18 @@ payloads, no limit, hour 2: 111 in 2 periods; without a copy: plain 0, Plus 0
   peers that announced it before the first copy plain   0.09  Plus   0.18  difference by period +0.18 +0.00
   first copy, plain: median 1.30 s, 90 % by 2.45 s, after 3 s: 3 of 111, pushed: 110 of 111
   first copy, Plus : median 1.33 s, 90 % by 2.71 s, after 3 s: 3 of 111, pushed: 104 of 111
+
+payloads, no limit, hour 3: 108 in 2 periods; without a copy: plain 0, Plus 0
+  requests                                     plain   0.13  Plus   0.28  difference by period +0.08 +0.22  
+  copies                                       plain   3.45  Plus   3.07  difference by period -0.17 -0.58  
+  answers                                      plain   0.13  Plus   0.28  difference by period +0.08 +0.22  
+  pushed copies                                plain   3.32  Plus   2.80  difference by period -0.25 -0.80  
+  MB                                           plain   0.25  Plus   0.22  difference by period -0.02 -0.03  
+  first copy, s                                plain   1.46  Plus   1.51  difference by period +0.07 +0.04  
+  announcements                                plain  22.46  Plus  28.66  difference by period +6.38 +6.02
+  peers that announced it before the first copy plain   0.13  Plus   0.33  difference by period +0.13 +0.27
+  first copy, plain: median 1.26 s, 90 % by 2.39 s, after 3 s: 4 of 108, pushed: 104 of 108
+  first copy, Plus : median 1.31 s, 90 % by 2.40 s, after 3 s: 4 of 108, pushed: 99 of 108
 
 payloads, no limit, hour 1 and 2: 215 in 4 periods; without a copy: plain 0, Plus 0
   requests                                     plain   0.14  Plus   0.34  difference by period +0.08 +0.61 +0.18 -0.04  no difference shown
@@ -149,6 +197,18 @@ payloads, 50/25 Mbps, hour 2: 166 in 4 periods; without a copy: plain 0, Plus 0
   first copy, plain: median 1.44 s, 90 % by 2.88 s, after 3 s: 15 of 166, pushed: 153 of 166
   first copy, Plus : median 1.58 s, 90 % by 2.97 s, after 3 s: 14 of 166, pushed: 135 of 166
 
+payloads, 50/25 Mbps, hour 3: 168 in 4 periods; without a copy: plain 0, Plus 0
+  requests                                     plain   0.91  Plus   0.57  difference by period +0.26 -0.59 -1.31 +0.25  no difference shown
+  copies                                       plain   5.62  Plus   4.41  difference by period -1.90 -0.48 -0.87 -1.66  lower with Plus
+  answers                                      plain   0.90  Plus   0.55  difference by period +0.15 -0.57 -1.31 +0.25  no difference shown
+  pushed copies                                plain   4.71  Plus   3.86  difference by period -2.05 +0.09 +0.44 -1.91  no difference shown
+  MB                                           plain   0.42  Plus   0.33  difference by period -0.15 -0.04 -0.07 -0.13  lower with Plus
+  first copy, s                                plain   1.75  Plus   1.67  difference by period +0.23 -0.19 -0.40 +0.05  no difference shown
+  announcements                                plain  24.96  Plus  28.68  difference by period +8.31 +0.57 -1.82 +7.86
+  peers that announced it before the first copy plain   0.93  Plus   0.84  difference by period +0.87 -0.63 -1.33 +0.73
+  first copy, plain: median 1.57 s, 90 % by 3.11 s, after 3 s: 18 of 168, pushed: 114 of 168
+  first copy, Plus : median 1.41 s, 90 % by 2.89 s, after 3 s: 14 of 168, pushed: 115 of 168
+
 payloads, 50/25 Mbps, hour 1 and 2: 327 in 8 periods; without a copy: plain 0, Plus 0
   requests                                     plain   0.47  Plus   0.42  difference by period -0.10 -0.34 -0.57 +0.27 -0.05 -0.11 +0.66 -0.09  no difference shown
   copies                                       plain   4.85  Plus   4.37  difference by period -1.08 -1.14 -0.41 +0.80 -0.49 -0.36 -1.53 +0.20  no difference shown
@@ -181,6 +241,18 @@ payloads, 25/10 Mbps, hour 2: 167 in 4 periods; without a copy: plain 0, Plus 0
   first copy, plain: median 1.78 s, 90 % by 3.52 s, after 3 s: 25 of 167, pushed: 139 of 167
   first copy, Plus : median 1.72 s, 90 % by 3.22 s, after 3 s: 19 of 167, pushed: 141 of 167
 
+payloads, 25/10 Mbps, hour 3: 167 in 4 periods; without a copy: plain 0, Plus 0
+  requests                                     plain   2.77  Plus   0.66  difference by period -1.54 -1.16 -1.74 -3.84  lower with Plus
+  copies                                       plain   8.13  Plus   5.07  difference by period -2.67 -1.52 -4.00 -4.09  lower with Plus
+  answers                                      plain   2.74  Plus   0.66  difference by period -1.49 -1.11 -1.69 -3.84  lower with Plus
+  pushed copies                                plain   5.40  Plus   4.41  difference by period -1.18 -0.41 -2.31 -0.24  lower with Plus
+  MB                                           plain   0.62  Plus   0.38  difference by period -0.21 -0.14 -0.35 -0.30  lower with Plus
+  first copy, s                                plain   2.25  Plus   1.93  difference by period -0.12 +0.08 -0.48 -0.74  no difference shown
+  announcements                                plain  25.32  Plus  26.11  difference by period +3.77 +1.45 +7.36 -8.13
+  peers that announced it before the first copy plain   2.79  Plus   1.58  difference by period -0.23 +0.64 -1.26 -3.82
+  first copy, plain: median 2.09 s, 90 % by 3.63 s, after 3 s: 28 of 167, pushed: 76 of 167
+  first copy, Plus : median 1.70 s, 90 % by 3.40 s, after 3 s: 23 of 167, pushed: 124 of 167
+
 payloads, 25/10 Mbps, hour 1 and 2: 333 in 8 periods; without a copy: plain 0, Plus 1
   requests                                     plain   1.62  Plus   0.63  difference by period -1.00 -0.54 -2.15 -0.84 +0.16 -1.64 -1.27 -0.68  lower with Plus
   copies                                       plain   6.43  Plus   5.90  difference by period +0.00 -1.39 -3.23 +1.60 +1.26 -2.20 -1.73 +1.30  no difference shown
@@ -196,11 +268,17 @@ all messages, votes included: means over the periods
   none   hour 1  plus   down_mbps 6.50  up_mbps 9.29  received_mb_a_minute 28.68  requested_ids_a_minute 97.23  cpu_cores 0.12
   none   hour 2  plain  down_mbps 6.80  up_mbps 12.04  received_mb_a_minute 30.16  requested_ids_a_minute 50.19  cpu_cores 0.13
   none   hour 2  plus   down_mbps 6.24  up_mbps 9.64  received_mb_a_minute 26.00  requested_ids_a_minute 79.27  cpu_cores 0.12
+  none   hour 3  plain  down_mbps 6.13  up_mbps 12.93  received_mb_a_minute 25.71  requested_ids_a_minute 63.24  cpu_cores 0.12
+  none   hour 3  plus   down_mbps 6.26  up_mbps 9.82  received_mb_a_minute 26.79  requested_ids_a_minute 72.03  cpu_cores 0.12
   50/25  hour 1  plain  down_mbps 9.56  up_mbps 9.19  received_mb_a_minute 47.76  requested_ids_a_minute 345.67  cpu_cores 0.14
   50/25  hour 1  plus   down_mbps 7.46  up_mbps 8.17  received_mb_a_minute 34.65  requested_ids_a_minute 175.94  cpu_cores 0.12
   50/25  hour 2  plain  down_mbps 8.46  up_mbps 9.43  received_mb_a_minute 41.10  requested_ids_a_minute 232.95  cpu_cores 0.13
   50/25  hour 2  plus   down_mbps 7.53  up_mbps 7.66  received_mb_a_minute 34.24  requested_ids_a_minute 243.78  cpu_cores 0.12
+  50/25  hour 3  plain  down_mbps 8.81  up_mbps 9.10  received_mb_a_minute 43.54  requested_ids_a_minute 765.45  cpu_cores 0.13
+  50/25  hour 3  plus   down_mbps 8.10  up_mbps 8.29  received_mb_a_minute 37.44  requested_ids_a_minute 439.81  cpu_cores 0.12
   25/10  hour 1  plain  down_mbps 11.25  up_mbps 6.28  received_mb_a_minute 60.35  requested_ids_a_minute 2942.85  cpu_cores 0.14
   25/10  hour 1  plus   down_mbps 8.62  up_mbps 5.95  received_mb_a_minute 41.74  requested_ids_a_minute 517.71  cpu_cores 0.12
   25/10  hour 2  plain  down_mbps 11.15  up_mbps 6.32  received_mb_a_minute 60.04  requested_ids_a_minute 2257.28  cpu_cores 0.14
   25/10  hour 2  plus   down_mbps 9.17  up_mbps 6.11  received_mb_a_minute 46.63  requested_ids_a_minute 772.02  cpu_cores 0.12
+  25/10  hour 3  plain  down_mbps 15.34  up_mbps 7.34  received_mb_a_minute 87.62  requested_ids_a_minute 4513.44  cpu_cores 0.16
+  25/10  hour 3  plus   down_mbps 9.52  up_mbps 5.90  received_mb_a_minute 47.39  requested_ids_a_minute 1105.58  cpu_cores 0.13

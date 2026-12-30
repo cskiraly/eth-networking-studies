@@ -10,6 +10,7 @@ import collections, glob, os, re, statistics as st, sys
 import live
 
 ORDER = ["fair queues, no delay", "one queue, no delay", "fair queues, fitted delays", "one queue, fitted delays"]
+HOURS = {"1": "hour 1", "2": "hour 2", "3": "hour 3, fair queues"}
 FREE = "1000/1000"  # the simulation's link where the devnet's nodes had no limit
 
 
@@ -81,14 +82,14 @@ def markdown(real, sim, settings):
            "|" + "---|" * 8]
     keys = ("requests", "announcing peers before the first copy", "first copy, s")
     for link in ("25/10", "50/25"):
-        for name, get in [(f"Devnet, hour {h}", lambda r, h=h: real[h].get((link, r))) for h in live.hours] + [
+        for name, get in [(f"Devnet, {HOURS[h]}", lambda r, h=h: real[h].get((link, r))) for h in live.hours] + [
                 (f"Simulation: {s}", lambda r, s=s: sim.get((s, link, r))) for s in settings]:
             if get("plain") and get("plus"):
                 cells = ["not logged" if k.startswith("announc") and name == "Devnet, hour 1" else f"{st.mean(x[k] for x in get(r)):.{2 if k.startswith('first') else 1}f}"
                          for r in ("plain", "plus") for k in keys]
                 out.append(f"| {link} | {name} | " + " | ".join(cells) + " |")
     free = ["| No limit on the link | Plain: requests | Plain: copies | Plus: requests | Plus: copies |", "|" + "---|" * 5]
-    for name, get in [(f"Devnet, hour {h}", lambda r, h=h: real[h].get(("none", r))) for h in live.hours] + [(f"Simulation: {s}", lambda r, s=s: sim.get((s, "none", r))) for s in settings]:
+    for name, get in [(f"Devnet, {HOURS[h].split(',')[0]}", lambda r, h=h: real[h].get(("none", r))) for h in live.hours] + [(f"Simulation: {s}", lambda r, s=s: sim.get((s, "none", r))) for s in settings]:
         if get("plain") and get("plus"):
             free.append(f"| {name} | " + " | ".join(f"{st.mean(x[k] for x in get(r)):.1f}" for r in ("plain", "plus") for k in ("requests", "copies")) + " |")
     return {"live-sim": out, "live-sim-free": free}
@@ -103,14 +104,14 @@ if __name__ == "__main__":
         sys.exit()
     for link in ("25/10", "50/25", "none"):
         for rules in ("plain", "plus"):
-            columns = [(f"devnet, hour {h}", real[h].get((link, rules))) for h in live.hours] + [(f"simulation, {s}", sim.get((s, link, rules))) for s in settings]
+            columns = [(f"devnet, {HOURS[h]}", real[h].get((link, rules))) for h in live.hours] + [(f"simulation, {s}", sim.get((s, link, rules))) for s in settings]
             print(f"\n{'no limit' if link == 'none' else link + ' Mbps'}, {'plain gossipsub' if rules == 'plain' else 'Gossipsub-Plus'}")
             for name, v in columns:
                 if v:
                     print(f"  {name:50} {len(v):4} blocks  " + "  ".join(
                         f"{k} {st.mean(x[k] for x in v):.2f}" for k in v[0] if k and not (k.startswith("announc") and name.endswith("hour 1"))))
     print("\nno limit: when a peer first announced a block, s after the earliest copy at any of our nodes; both nodes together")
-    for name, get in [(f"devnet, hour {h}", lambda r, h=h: real[h].get(("none", r))) for h in live.hours] + [(f"simulation, {s}", lambda r, s=s: sim.get((s, "none", r))) for s in settings]:
+    for name, get in [(f"devnet, {HOURS[h].split(',')[0]}", lambda r, h=h: real[h].get(("none", r))) for h in live.hours] + [(f"simulation, {s}", lambda r, s=s: sim.get((s, "none", r))) for s in settings]:
         v = sorted(t for r in ("plain", "plus") for x in get(r) or [] for t in x[""])
         if v:
             q = st.quantiles(v, n=10, method="inclusive")

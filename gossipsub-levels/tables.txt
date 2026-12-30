@@ -1201,3 +1201,71 @@ text sizesagain, home nodes with the payload in time, slots 2/3/4 of each networ
 
 The version that ran: 70/85/96, 62/81/64, 37/86/87
 Wavetank v0.9.0: 88/82/89, 45/87/85, 35/89/71
+
+links
+
+| Links and nodes | Received, MB: plain | Plus | push-pull | Block by 3 s, %: plain | Plus | push-pull | Payload by 6 s, %: plain | Plus | push-pull |
+|---|---|---|---|---|---|---|---|---|---|
+| As in all other runs | 74.6 | 25.0 | 4.7 | 8.6 | 99.8 | 100 | 0 | 100 | 100 |
+| One queue | 72.9 | 24.5 | 4.8 | 58.4 | 100 | 100 | 3.5 | 100 | 100 |
+| One queue, short waits | 72.7 | 23.4 | 4.8 | 52.2 | 98.0 | 98.1 | 4.3 | 100 | 100 |
+| Fair queues, long waits | 70.0 | 17.9 | 5.1 | 36.2 | 62.6 | 56.3 | 23.7 | 91.5 | 91.2 |
+| One queue, long waits | 57.9 | 18.4 | 5.1 | 56.8 | 57.0 | 53.6 | 50.0 | 91.6 | 90.9 |
+
+links-time
+
+| Links and nodes | Block: Plus less plain | Block: push-pull less Plus | Payload: Plus less plain | Payload: push-pull less Plus |
+|---|---|---|---|---|
+| As in all other runs | −3.47 (−3.53, −3.40, −3.49) | −0.30 (−0.24, −0.30, −0.37) | −6.84 (−6.89, −6.87, −6.76) | −1.13 (−0.88, −1.14, −1.36) |
+| One queue | −1.86 (−1.93, −1.87, −1.78) | +0.13 (+0.11, +0.31, −0.02) | −5.26 (−5.18, −5.28, −5.30) | −0.80 (−0.81, −0.68, −0.90) |
+| One queue, short waits | −1.65 (−1.50, −1.67, −1.76) | +0.17 (+0.06, +0.23, +0.21) | −5.27 (−5.05, −5.42, −5.33) | −0.70 (−0.73, −0.61, −0.76) |
+| Fair queues, long waits | −1.35 (−1.25, −1.64, −1.16) | +0.01 (−0.02, +0.10, −0.04) | −3.89 (−3.77, −4.46, −3.43) | −0.18 (−0.30, +0.11, −0.34) |
+| One queue, long waits | −0.19 (−0.30, −0.28, +0.02) | −0.07 (+0.10, −0.01, −0.30) | −2.01 (−1.99, −2.11, −1.91) | −0.03 (+0.34, −0.17, −0.26) |
+
+text links, traffic saved, the mean of three networks, %
+
+| Links and nodes | Plus against plain | push-pull against plain | push-pull against Plus |
+|---|---|---|---|
+| As in all other runs | 66.6 | 93.6 | 81.0 |
+| One queue | 66.4 | 93.4 | 80.3 |
+| One queue, short waits | 67.8 | 93.4 | 79.5 |
+| Fair queues, long waits | 74.4 | 92.7 | 71.3 |
+| One queue, long waits | 68.2 | 91.1 | 72.1 |
+
+text links, the slot's votes that home nodes have by 5 s, %
+
+| Links and nodes | plain | Plus | push-pull |
+|---|---|---|---|
+| As in all other runs | 47.6 | 100.0 | 100.0 |
+| One queue | 90.7 | 100.0 | 100.0 |
+| One queue, short waits | 82.5 | 99.9 | 99.8 |
+| Fair queues, long waits | 52.3 | 72.8 | 56.8 |
+| One queue, long waits | 72.0 | 67.2 | 57.4 |
+
+text links, home nodes with the block by 3 s in slots 2/3/4, %
+
+| Links and nodes | plain | Plus | push-pull |
+|---|---|---|---|
+| As in all other runs | 15.6/4.8/5.6 | 99.6/100/99.6 | 100/100/100 |
+| One queue | 72.2/55.2/47.8 | 100/100/100 | 100/100/100 |
+| One queue, short waits | 63.0/54.4/39.3 | 95.6/99.6/98.9 | 97.4/99.3/97.8 |
+| Fair queues, long waits | 49.3/35.2/24.1 | 56.7/63.0/68.1 | 51.1/58.1/59.6 |
+| One queue, long waits | 61.9/56.7/51.9 | 41.5/63.0/66.7 | 52.2/56.7/51.9 |
+
+text links, blocks and payloads that never came, of 810 each
+
+| Links and nodes | plain | Plus | push-pull |
+|---|---|---|---|
+| As in all other runs | 0 and 0 | 0 and 0 | 0 and 0 |
+| One queue | 0 and 0 | 0 and 0 | 0 and 0 |
+| One queue, short waits | 0 and 0 | 0 and 0 | 0 and 0 |
+| Fair queues, long waits | 9 and 187 | 0 and 0 | 0 and 0 |
+| One queue, long waits | 2 and 26 | 0 and 0 | 0 and 1 |
+
+text links, the runs with neither repeated, less the first ones
+
+| Protocol | Received, MB | Block p99, s | Payload p99, s |
+|---|---|---|---|
+| plain | −0.03 [−0.14, +0.08] | −0.02 [−0.29, +0.25] | −0.01 [−0.14, +0.12] |
+| Plus | +0.13 [−0.95, +1.21] | +0.18 [−0.47, +0.84] | −0.00 [−0.75, +0.75] |
+| push-pull | −0.04 [−0.45, +0.36] | +0.09 [−0.37, +0.56] | +0.08 [−0.90, +1.05] |

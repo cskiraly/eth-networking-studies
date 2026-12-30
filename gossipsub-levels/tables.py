@@ -5,7 +5,7 @@ usage: python3 tables.py LOGS                 prints every table
        python3 tables.py LOGS DOCUMENT.md     compares them with the tables in the document, and says which differ
        python3 tables.py LOGS TEXT.md --write writes them into a text, between the lines "<!-- table NAME -->" and "<!-- end NAME -->"
 
-LOGS holds twenty-one folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
+LOGS holds twenty-two folders of Wavetank logs: orbit (PQ-Orbit's slot), pushes (one, two and four pushes), pushesall (the same with push-pull for every message), pusheshome (two and four
 pushes with a home proposer), loads (the two other loads), adoption (networks
 where only some nodes follow Gossipsub-Plus), home (a home node proposes), every (the two other loads with push-pull for every message),
 idontwant (the same at today's sizes, with IDONTWANT for small messages too), window (two request windows with silent peers at today's sizes), ownwait
@@ -15,7 +15,8 @@ three orders of requests, and the measured window), measured (the measured windo
 for every message at today's sizes), flag (PQ-Orbit's slot where only some nodes have push-pull and say that they take announcements; the others run plain gossipsub or Gossipsub-Plus),
 whosays (the same beside Gossipsub-Plus, with three choices of who says it), cases (one of these choices with a home proposer and with silent peers), sizes (payloads of
 2.03 and 4.05 MB with two request windows, and plain gossipsub at 1 MiB; the other runs at 1 MiB to compare them with are in whosays), sizesmore (4.05 MB at two latencies, with
-and without silent peers) and sizesagain (three of these runs on another version of the simulator). Tables whose name starts with "text" hold figures
+and without silent peers), sizesagain (three of these runs on another version of the simulator) and links (PQ-Orbit's slot with one queue on each link, with nodes that wait before
+they pass on a block or a payload, and with both; the runs to compare them with are in orbit). Tables whose name starts with "text" hold figures
 that the document gives in its text only: they are printed, and not compared. What a log ran is read from the settings in its first line, not from its name.
 
 A difference between two variants is the mean of the differences seed by seed, with its 95 % interval (Student's t). Times are in seconds, bytes in MB
@@ -1120,12 +1121,70 @@ def sizesagain_tables(logs, before):
             "text sizesagain, home nodes with the payload in time, slots 2/3/4 of each network": "\n".join(f"{h}: " + ", ".join("/".join(str(x) for x, _ in W.slots(k, OWN, "payload")[i:i + 3]) for i in (0, 3, 6)) for k, h in (("first", "The version that ran"), ("again", "Wavetank v0.9.0")))}
 
 
+LINKS = [((False, None), "As in all other runs"), ((True, None), "One queue"), ((True, "short"), "One queue, short waits"), ((False, "long"), "Fair queues, long waits"), ((True, "long"), "One queue, long waits")]
+WAITS = {None: None, "block+payload:0,11,22,36,51,69,92,120,161,230,500": "short", "block+payload:387,387,387,387,387,387,387,449,812,1383,7468": "long"}  # the quantiles from 0 to 100 %, in ms
+THREE = ("Plain", "Plus 800", "PP-all 800")
+
+
+def links_tables(logs, before):
+    """The typical situation with one queue on each link, with nodes that wait before they pass on a block or a payload, and with both. The runs with neither are in orbit; links repeats nine of them."""
+    seeds, runs, again = SEEDS[:3], {}, {}
+    for x in [x for x in before if x.situation == "typical" and x.variant in THREE and x.seed in seeds] + logs:
+        one_queue, wait = x.env.get("SEGMENT_FLOW_BUCKETS"), x.env.get("SMSG_HOLD_MS")
+        if x.situation != "typical" or x.variant not in THREE or one_queue not in (None, "1") or wait not in WAITS:
+            stop(f"{x.path}: another setting")
+        k = (one_queue == "1", WAITS[wait]), x.variant, x.seed
+        into = again if x in logs and k[0] == (False, None) else runs
+        if k in into:
+            stop(f"{k} twice")
+        into[k] = x
+    want = {(l, v, s) for l, _ in LINKS for v in THREE for s in seeds}
+    if set(runs) != want or set(again) != {k for k in want if k[0] == (False, None)}:
+        stop("not the 45 runs with the 9 to compare them with")
+    for s in seeds:
+        if len({draws(x) for k, x in [*runs.items(), *again.items()] if k[2] == s}) != 1:
+            stop(f"seed {s}: other draws")
+    f, g = {k: orbit(x) for k, x in runs.items()}, {k: orbit(x) for k, x in again.items()}
+    at = {(k, kind): [[None if v is None else v - (rel if kind == "payload" else 0) for v in xs] for rel, xs, _ in (arrivals(x, n, HOME, kind) for n in (2, 3, 4))] for k, x in runs.items() for kind in MESSAGE}
+    rel = {k: [arrivals(x, n, HOME, "payload")[0] for n in (2, 3, 4)] for k, x in runs.items()}
+
+    def share(l, v, kind, by, slots=(0, 1, 2)):
+        got = [t is not None and t + (rel[l, v, s][i] if kind == "payload" else 0) <= by for s in seeds for i in slots for t in at[(l, v, s), kind][i]]
+        x = 100 * sum(got) / len(got)
+        return f"{x:.0f}" if x in (0, 100) else f"{x:.1f}"
+
+    def later(l, a, b, kind):
+        ds = []
+        for s in seeds:
+            both = [p - q for m, n in zip(at[(l, a, s), kind], at[(l, b, s), kind]) for p, q in zip(m, n) if p is not None and q is not None]
+            ds.append(sum(both) / len(both))
+        return minus(f"{sum(ds) / 3:+.2f} ({', '.join(f'{d:+.2f}' for d in ds)})")
+
+    mean = lambda l, v, n: sum(f[l, v, s][n] for s in seeds) / 3
+    names = ("plain", "Plus", "push-pull")
+    heads = lambda what: [f"{what}: plain", "Plus", "push-pull"]
+    out = {"links": table(["Links and nodes", *heads("Received, MB"), *heads("Block by 3 s, %"), *heads("Payload by 6 s, %")],
+                          [[h] + [f"{mean(l, v, 'MB'):.1f}" for v in THREE] + [share(l, v, k, by) for k, by in (("block", 3), ("payload", 6)) for v in THREE] for l, h in LINKS], "|---|"),
+           "links-time": table(["Links and nodes", "Block: Plus less plain", "Block: push-pull less Plus", "Payload: Plus less plain", "Payload: push-pull less Plus"],
+                               [[h] + [later(l, a, b, k) for k in MESSAGE for a, b in ((THREE[1], THREE[0]), (THREE[2], THREE[1]))] for l, h in LINKS], "|---|")}
+    saved = lambda l, a, b: f"{100 * sum(1 - f[l, a, s]['MB'] / f[l, b, s]['MB'] for s in seeds) / 3:.1f}"
+    out["text links, traffic saved, the mean of three networks, %"] = table(["Links and nodes", "Plus against plain", "push-pull against plain", "push-pull against Plus"],
+                                                                            [[h, saved(l, THREE[1], THREE[0]), saved(l, THREE[2], THREE[0]), saved(l, THREE[2], THREE[1])] for l, h in LINKS])
+    out["text links, the slot's votes that home nodes have by 5 s, %"] = table(["Links and nodes", *names], [[h] + [f"{mean(l, v, 'home votes %'):.1f}" for v in THREE] for l, h in LINKS])
+    out["text links, home nodes with the block by 3 s in slots 2/3/4, %"] = table(["Links and nodes", *names], [[h] + ["/".join(share(l, v, "block", 3, (i,)) for i in range(3)) for v in THREE] for l, h in LINKS])
+    out["text links, blocks and payloads that never came, of 810 each"] = table(["Links and nodes", *names], [[h] + [f"{sum(f[l, v, s]['block never'] for s in seeds)} and {sum(f[l, v, s]['payload never'] for s in seeds)}" for v in THREE] for l, h in LINKS])
+    rows = [(v, n, [g[(False, None), v, s][n] - f[(False, None), v, s][n] for s in seeds]) for v in THREE for n, _ in MAIN]
+    out["text links, the runs with neither repeated, less the first ones"] = table(["Protocol", *(h for _, h in MAIN)], [[names[i]] + [signed(ds, 2) for v, _, ds in rows if v == THREE[i]] for i in range(3)])
+    return out
+
+
 # ----------------------------------------------------------------
 
 PARTS = {"orbit": (204, None), "pushes": (36, pushes_tables), "pushesall": (36, lambda logs: {**pushes_tables(logs, "pushesall"), **pushes_faster(logs)}), "pusheshome": (24, pusheshome_tables), "loads": (42, loads_tables), "adoption": (24, adoption_tables),
          "home": (36, home_tables), "every": (24, every_tables), "idontwant": (12, idontwant_tables), "window": (12, window_tables), "ownwait": (18, ownwait_tables), "twelveslots": (102, twelveslots_tables), "measured": (30, measured_tables), "wants": (204, wants_tables),
-         "pullwindow": (24, pullwindow_tables), "flag": (156, flag_tables), "whosays": (144, whosays_tables), "cases": (120, cases_tables), "sizes": (45, sizes_tables), "sizesmore": (24, sizesmore_tables), "sizesagain": (3, sizesagain_tables)}
-BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window"), "sizes": ("whosays",), "sizesmore": ("sizes",), "sizesagain": ("sizesmore",)}  # groups whose tables need the runs of others
+         "pullwindow": (24, pullwindow_tables), "flag": (156, flag_tables), "whosays": (144, whosays_tables), "cases": (120, cases_tables), "sizes": (45, sizes_tables), "sizesmore": (24, sizesmore_tables), "sizesagain": (3, sizesagain_tables),
+         "links": (45, links_tables)}
+BEFORE = {"ownwait": ("orbit",), "measured": ("loads", "every", "window"), "sizes": ("whosays",), "sizesmore": ("sizes",), "sizesagain": ("sizesmore",), "links": ("orbit",)}  # groups whose tables need the runs of others
 
 
 def main(args):

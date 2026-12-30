@@ -53,6 +53,34 @@ ends with a ready-made citation and its BibTeX. `CITATION.cff` describes the rep
 | `gossipsub-levels-5` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of payloads of 2 and 4 MB, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
 | `gossipsub-levels-6` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of 4 MB payloads with silent peers and longer latencies, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
 | `gossipsub-levels-7` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with two hours of Gossipsub-Plus on a live devnet, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-29 |
+| `gossipsub-levels-8` | [Gossipsub-Plus and Gossipsub-PushPull in simulation](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), its figures, all of its results, and the logs and tables behind them, with simulations of one queue on each link and of nodes that wait, and three hours on a live devnet, [`gossipsub-levels/`](gossipsub-levels/), 2026-12-30 |
+
+## `gossipsub-levels-8`
+
+The figures, all results, the logs and the tables of [*Gossipsub-Plus and Gossipsub-PushPull in simulation*](https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull), with 45 runs that test two
+simplifications of the earlier ones: one queue on each link in place of fair ones, and nodes that wait before they pass on a block or a payload.
+`gossipsub-levels/links.tar.xz` has their logs, and `hold.patch` the change to Wavetank v0.9.0 for the waits. `gossipsub-levels/live/` now has three
+hours on orb-devnet-1, the third one with fair queues. [`gossipsub-levels/RESULTS.md`](gossipsub-levels/RESULTS.md) has the results in the sections
+"On a live devnet" and "One queue on a link, and nodes that wait". The note's figures didn't change, and neither did any earlier log.
+
+**Cite as.** Csaba Kiraly, "Gossipsub-Plus and Gossipsub-PushPull in simulation", notes.ethereum.org, 26 December 2026, updated 30 December 2026, <https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull>. Data and code:
+<https://github.com/cskiraly/eth-networking-studies>, tag `gossipsub-levels-8`.
+
+<details><summary>BibTeX</summary>
+
+```bibtex
+@misc{kiraly2026gossipsublevels,
+  author       = {Kiraly, Csaba},
+  title        = {{Gossipsub-Plus} and {Gossipsub-PushPull} in simulation},
+  howpublished = {notes.ethereum.org},
+  year         = {2026},
+  month        = dec,
+  url          = {https://notes.ethereum.org/@cskiraly/gossipsub-plus-pushpull},
+  note         = {Data and code: \url{https://github.com/cskiraly/eth-networking-studies}, tag gossipsub-levels-8}
+}
+```
+
+</details>
 
 ## `gossipsub-levels-7`
 

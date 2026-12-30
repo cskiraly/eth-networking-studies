@@ -6,7 +6,8 @@
 Two nodes on one machine, one with plain gossipsub and one with Gossipsub-Plus, compared block by block in the periods of periods.csv. A request is
 one IWANT for the block to one peer. An answer is a copy from a peer that the node had asked before, a pushed copy one from any other peer.
 Rule for a difference, fixed before the first hour: all four periods of a link have the same sign, and the difference is at least 10 % and 0.1
-(0.05 MB for the bytes, 50 ms for the first copy). For both hours together, seven of the eight periods.
+(0.05 MB for the bytes, 50 ms for the first copy). For the first two hours together, seven of the eight periods. The third hour had fair queues on
+the limited links in place of one queue, so it stands alone.
 """
 import collections, csv, lzma, os, statistics as st, sys
 
@@ -77,7 +78,7 @@ hours = sorted({p["hour"] for p in periods})
 def main():
     for kind in ("block", "payload"):
         for link in ("none", "50/25", "25/10"):
-            for hs in [[h] for h in hours] + ([hours] if len(hours) > 1 else []):
+            for hs in [[h] for h in hours] + ([["1", "2"]] if {"1", "2"} <= set(hours) else []):
                 ps = pairs(kind, link, hs)
                 every = [v for p in ps for v in p]
                 both = [[v for v in p if v[0]["copies"] and v[1]["copies"]] for p in ps]
@@ -88,7 +89,7 @@ def main():
                     flat = [v for p in rows for v in p]
                     x, y = (st.mean(v[i][name] for v in flat) for i in (0, 1))
                     if name not in MEASURES and not all(any(n["announcements"] for v in p for n in v) for p in rows):
-                        continue  # announcements were logged in the second hour only
+                        continue  # announcements were logged from the second hour on
                     ds = [st.mean(b[name] - a[name] for a, b in p) for p in rows]
                     print(f"  {name:44} plain {x:6.2f}  Plus {y:6.2f}  difference by period {' '.join(f'{d:+.2f}' for d in ds)}"
                           + (f"  {verdict(name, ds, x, y)}" if name in MEASURES else ""))
@@ -108,7 +109,7 @@ def main():
 def markdown():
     """the two tables on the devnet in RESULTS.md"""
     out = {"live": ["| Link, Mbps | Hour | Node | Blocks | Requests | Copies | Of these, answers | MB | First copy, mean, s | 90 % by, s | After 3 s |", "|" + "---|" * 11],
-           "live-periods": ["| Gossipsub-Plus less plain gossipsub, a block | Link, Mbps | Hour 1, by period | Hour 2, by period |", "|---|---|---|---|"]}
+           "live-periods": ["| Gossipsub-Plus less plain gossipsub, a block | Link, Mbps | " + " | ".join(f"Hour {h}, by period" for h in hours) + " |", "|---|---|" + "---|" * len(hours)]}
     for link in ("50/25", "25/10", "none"):
         for h in hours:
             for i, name in enumerate(("plain", "Gossipsub-Plus")):

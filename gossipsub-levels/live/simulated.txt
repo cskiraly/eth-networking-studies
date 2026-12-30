@@ -2,6 +2,7 @@
 25/10 Mbps, plain gossipsub
   devnet, hour 1                                      163 blocks  requests 4.16  copies 9.25  first copy, s 0.71  pushed copies 5.17  answers 4.08  pushed within 1 s of the first copy 0.22
   devnet, hour 2                                      165 blocks  requests 4.17  copies 8.92  announcing peers before the first copy 4.36  announcements 30.25  first copy, s 0.87  pushed copies 4.79  answers 4.13  pushed within 1 s of the first copy 0.45
+  devnet, hour 3, fair queues                         165 blocks  requests 11.60  copies 17.35  announcing peers before the first copy 11.86  announcements 27.63  first copy, s 2.43  pushed copies 6.07  answers 11.28  pushed within 1 s of the first copy 0.50
   simulation, fair queues, no delay                    72 blocks  requests 21.54  copies 30.11  announcing peers before the first copy 21.51  announcements 30.94  first copy, s 1.54  pushed copies 8.58  answers 21.53  pushed within 1 s of the first copy 2.08
   simulation, one queue, no delay                      72 blocks  requests 15.58  copies 23.42  announcing peers before the first copy 15.54  announcements 31.71  first copy, s 0.56  pushed copies 7.83  answers 15.58  pushed within 1 s of the first copy 2.43
   simulation, fair queues, fitted delays               72 blocks  requests 9.33  copies 14.60  announcing peers before the first copy 9.14  announcements 31.29  first copy, s 1.46  pushed copies 5.85  answers 8.75  pushed within 1 s of the first copy 0.76
@@ -14,6 +15,7 @@
 25/10 Mbps, Gossipsub-Plus
   devnet, hour 1                                      163 blocks  requests 1.28  copies 5.83  first copy, s 0.72  pushed copies 4.55  answers 1.28  pushed within 1 s of the first copy 0.52
   devnet, hour 2                                      165 blocks  requests 1.18  copies 5.87  announcing peers before the first copy 3.16  announcements 30.51  first copy, s 0.62  pushed copies 4.72  answers 1.15  pushed within 1 s of the first copy 0.68
+  devnet, hour 3, fair queues                         165 blocks  requests 1.79  copies 7.35  announcing peers before the first copy 7.95  announcements 28.51  first copy, s 1.06  pushed copies 5.57  answers 1.78  pushed within 1 s of the first copy 0.68
   simulation, fair queues, no delay                    72 blocks  requests 2.03  copies 9.60  announcing peers before the first copy 17.61  announcements 32.03  first copy, s 0.04  pushed copies 7.57  answers 2.03  pushed within 1 s of the first copy 5.96
   simulation, one queue, no delay                      72 blocks  requests 1.44  copies 8.72  announcing peers before the first copy 12.28  announcements 30.81  first copy, s 0.11  pushed copies 7.28  answers 1.44  pushed within 1 s of the first copy 4.90
   simulation, fair queues, fitted delays               72 blocks  requests 1.39  copies 5.31  announcing peers before the first copy 5.85  announcements 32.60  first copy, s 0.21  pushed copies 3.92  answers 1.39  pushed within 1 s of the first copy 1.60
@@ -26,6 +28,7 @@
 50/25 Mbps, plain gossipsub
   devnet, hour 1                                      158 blocks  requests 1.84  copies 7.09  first copy, s 0.30  pushed copies 5.25  answers 1.84  pushed within 1 s of the first copy 1.70
   devnet, hour 2                                      164 blocks  requests 1.05  copies 5.04  announcing peers before the first copy 1.08  announcements 29.32  first copy, s 0.16  pushed copies 3.99  answers 1.05  pushed within 1 s of the first copy 1.73
+  devnet, hour 3, fair queues                         166 blocks  requests 2.08  copies 6.25  announcing peers before the first copy 2.11  announcements 25.63  first copy, s 0.24  pushed copies 4.16  answers 2.08  pushed within 1 s of the first copy 1.41
   simulation, fair queues, no delay                    72 blocks  requests 8.79  copies 16.40  announcing peers before the first copy 8.79  announcements 31.90  first copy, s 0.28  pushed copies 7.61  answers 8.79  pushed within 1 s of the first copy 5.86
   simulation, one queue, no delay                      72 blocks  requests 3.93  copies 11.33  announcing peers before the first copy 3.93  announcements 32.10  first copy, s 0.11  pushed copies 7.40  answers 3.93  pushed within 1 s of the first copy 6.26
   simulation, fair queues, fitted delays               72 blocks  requests 3.54  copies 7.42  announcing peers before the first copy 3.50  announcements 32.40  first copy, s 0.33  pushed copies 3.88  answers 3.54  pushed within 1 s of the first copy 1.81
@@ -34,6 +37,7 @@
 50/25 Mbps, Gossipsub-Plus
   devnet, hour 1                                      158 blocks  requests 0.68  copies 4.29  first copy, s 0.14  pushed copies 3.62  answers 0.67  pushed within 1 s of the first copy 1.22
   devnet, hour 2                                      164 blocks  requests 0.84  copies 4.66  announcing peers before the first copy 1.96  announcements 31.95  first copy, s 0.28  pushed copies 3.82  answers 0.84  pushed within 1 s of the first copy 1.45
+  devnet, hour 3, fair queues                         166 blocks  requests 0.95  copies 5.33  announcing peers before the first copy 3.04  announcements 28.69  first copy, s 0.32  pushed copies 4.40  answers 0.93  pushed within 1 s of the first copy 1.97
   simulation, fair queues, no delay                    72 blocks  requests 0.76  copies 7.79  announcing peers before the first copy 5.61  announcements 32.65  first copy, s 0.03  pushed copies 7.03  answers 0.76  pushed within 1 s of the first copy 5.90
   simulation, one queue, no delay                      72 blocks  requests 0.58  copies 8.42  announcing peers before the first copy 3.71  announcements 30.92  first copy, s 0.06  pushed copies 7.83  answers 0.58  pushed within 1 s of the first copy 6.50
   simulation, fair queues, fitted delays               72 blocks  requests 0.78  copies 3.53  announcing peers before the first copy 2.19  announcements 32.11  first copy, s 0.13  pushed copies 2.75  answers 0.78  pushed within 1 s of the first copy 1.39
@@ -42,16 +46,19 @@
 no limit, plain gossipsub
   devnet, hour 1                                      100 blocks  requests 0.35  copies 3.71  first copy, s 0.09  pushed copies 3.36  answers 0.35  pushed within 1 s of the first copy 1.01
   devnet, hour 2                                      111 blocks  requests 0.31  copies 2.83  announcing peers before the first copy 0.31  announcements 31.95  first copy, s 0.07  pushed copies 2.52  answers 0.31  pushed within 1 s of the first copy 1.17
+  devnet, hour 3, fair queues                         108 blocks  requests 0.43  copies 3.07  announcing peers before the first copy 0.43  announcements 28.02  first copy, s 0.10  pushed copies 2.65  answers 0.43  pushed within 1 s of the first copy 0.80
   simulation, fair queues, no delay                    36 blocks  requests 0.36  copies 2.83  announcing peers before the first copy 0.36  announcements 31.44  first copy, s 0.01  pushed copies 2.47  answers 0.36  pushed within 1 s of the first copy 1.42
   simulation, fair queues, fitted delays               36 blocks  requests 0.86  copies 2.33  announcing peers before the first copy 0.86  announcements 31.61  first copy, s 0.07  pushed copies 1.47  answers 0.86  pushed within 1 s of the first copy 0.42
 
 no limit, Gossipsub-Plus
   devnet, hour 1                                      100 blocks  requests 0.35  copies 2.97  first copy, s 0.10  pushed copies 2.62  answers 0.35  pushed within 1 s of the first copy 0.56
   devnet, hour 2                                      110 blocks  requests 0.25  copies 2.74  announcing peers before the first copy 0.26  announcements 28.45  first copy, s 0.13  pushed copies 2.48  answers 0.25  pushed within 1 s of the first copy 0.85
+  devnet, hour 3, fair queues                         108 blocks  requests 0.54  copies 3.27  announcing peers before the first copy 0.63  announcements 29.23  first copy, s 0.17  pushed copies 2.75  answers 0.52  pushed within 1 s of the first copy 1.15
   simulation, fair queues, no delay                    36 blocks  requests 0.19  copies 2.83  announcing peers before the first copy 0.44  announcements 31.31  first copy, s 0.01  pushed copies 2.64  answers 0.19  pushed within 1 s of the first copy 1.61
   simulation, fair queues, fitted delays               36 blocks  requests 0.56  copies 2.31  announcing peers before the first copy 1.06  announcements 33.69  first copy, s 0.15  pushed copies 1.75  answers 0.56  pushed within 1 s of the first copy 0.42
 
 no limit: when a peer first announced a block, s after the earliest copy at any of our nodes; both nodes together
   devnet, hour 2                                     4770 announcements, 10 % by 0.52, half by 1.46, 90 % by 3.29
+  devnet, hour 3                                     4497 announcements, 10 % by 0.52, half by 1.48, 90 % by 3.01
   simulation, fair queues, no delay                  1745 announcements, 10 % by 0.24, half by 0.90, 90 % by 1.93
   simulation, fair queues, fitted delays             1805 announcements, 10 % by 0.56, half by 1.57, 90 % by 3.15

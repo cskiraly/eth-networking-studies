@@ -32,7 +32,7 @@ This document holds the setup, every table and the limits of the simulations beh
 | Payloads of 2 and 4 MB, and the window `W` for them | [Larger payloads](#larger-payloads), [with silent peers and longer latencies](#with-silent-peers-and-longer-latencies) |
 | Many large votes, today's message sizes, and `IDONTWANT` for small messages | [Other loads](#other-loads), [Push-pull for every message in these loads](#push-pull-for-every-message-in-these-loads) |
 | Silent peers | [What it costs](#what-it-costs), [Which messages to pull](#which-messages-to-pull) |
-| Peer scores: no run has them | [Limits](#limits) |
+| Peer scores: no simulation has them | [Limits](#limits) |
 
 ## Summary
 
@@ -53,9 +53,10 @@ Two specifications, both proposed to ethereum/network-specs, change how gossipsu
 - **Push-pull can come in step by step.** One flag in the first message of gossipsub v1.3 is enough: *announce to me in place of pushing.* In our runs, the nodes below 500 Mbps say it, whether they forward with push-pull or follow Gossipsub-Plus alone. With half of the network on push-pull, a home node of either kind then receives 13 MB in place of 25 MB, and with nine in ten 5.5 to 5.7 MB. Up to nine in ten, the mean delay of the operators and VPS nodes changes by 0.01 s at most. The nodes in between receive less, too, but wait longer: with nine in ten on push-pull, 99 % of the 200/100 Mbps nodes have the block 0.81 s later, and with silent peers 1.25 s. With a home proposer, home nodes have about as many votes in time as with Gossipsub-Plus, 98 %. [When push-pull comes in step by step](#when-push-pull-comes-in-step-by-step) has these runs, two choices that do worse, and the figures that aren't settled.
 - **With larger payloads,** plain gossipsub brings the payload to none of the home nodes in time. Gossipsub-Plus brings 2 MB to most of them, but not 4 MB. Push-pull for every message brings 4 MB to 97 to 100 of the 100 home nodes, with little time to spare. When messages take 146 ms from one node to the next in place of 55 ms, 74 of them have it in time on average, and as few as 37 in a single slot. [Larger payloads](#larger-payloads) has these runs, which are on three seeds.
 - **At today's message sizes,** with a home node as the proposer, Gossipsub-Plus saves a fifth of the bytes that the median home node receives. Nodes of all kinds that receive pushes have the messages about as soon as before. Push-pull for every message halves the rest, but the block's p99 over these nodes is then 0.25 s and the payload's 0.51 s later than with Gossipsub-Plus.
-- **On a live devnet,** we ran Prysm nodes with Gossipsub-Plus beside plain ones for two hours. With 25/10 Mbps, a node with Gossipsub-Plus requested a block 1.2 times in place of 4.2, and received 3.6 MB of block copies in place of 5.7. With 50/25 Mbps, only the first hour shows a saving. The first copy of a block didn't come reliably sooner. Our simulation of the same nodes had expected a larger effect, so the figures above may overstate what plain gossipsub requests on slow links. The section [On a live devnet](#on-a-live-devnet) has the runs and what we know about the reasons.
+- **On a live devnet,** we ran Prysm nodes with Gossipsub-Plus beside plain ones for three hours. In the first two, each limited link had one queue. With 25/10 Mbps, a node with Gossipsub-Plus requested a block 1.2 times in place of 4.2, and received 3.6 MB of block copies in place of 5.7. The first copy of a block didn't come reliably sooner. In the third hour the links had fair queues. With 25/10 Mbps, it requested a block 1.8 times in place of 11.6 and received 4.4 MB in place of 10.4, and its first copy came 1.4 s sooner. With 50/25 Mbps, only the first hour shows a saving for blocks. Our simulation of the same nodes had expected a larger effect in the first two hours. The section [On a live devnet](#on-a-live-devnet) has the runs and what we know about the reasons.
+- **The savings in traffic hold with other queues and with nodes that forward later, but some gains in time disappear.** The devnet led us to two simplifications in our simulations: fair queues on every link, and nodes that forward a message at once. We changed them on three networks with a fast proposer. Compared with plain gossipsub, the median home node still receives 66 to 74 % less with Gossipsub-Plus and 91 to 93 % less with push-pull. But with one queue and no wait, plain gossipsub brings the block to 58 % of the home nodes in time, in place of 9 %. With long waits, many home nodes get it too late with all three protocols. And push-pull brings the block to home nodes sooner on average than Gossipsub-Plus only with fair queues and no wait. The section [One queue on a link, and nodes that wait](#one-queue-on-a-link-and-nodes-that-wait) has these runs.
 
-To cite these results, cite the note. Its "Cite as" line names the tag of the data and the code that it uses. "Larger payloads" and "On a live devnet" are newer than the note, so for those sections name the tag `gossipsub-levels-7`.
+To cite these results, cite the note. Its "Cite as" line names the tag of the data and the code that it uses.
 
 ## The slot and the network
 
@@ -138,7 +139,7 @@ read slots 2 to 4. With missed slots a run has five slots, and we read the fifth
 | Typical | Payload p99, s | 10.51 | 3.65 | −6.86 [−7.11, −6.61] |
 <!-- end plus -->
 
-The next table shows how much arrives by the time limits given above, in the typical situation. It fits the times: with plain gossipsub, most home nodes have neither the block nor the payload when the limit comes. With the other three protocols nearly all of them do.
+The next table shows how much arrives by the time limits given above, in the typical situation. It fits the times: with plain gossipsub, most home nodes have neither the block nor the payload when the limit comes. (With one queue on each link, [more than half have the block](#one-queue-on-a-link-and-nodes-that-wait).) With the other three protocols nearly all of them do.
 
 <!-- table delivery -->
 | Arrived in time, % | home: votes | home: block | home: payload | home: columns | home: payload votes | cut off: votes | cut off: block | cut off: payload | cut off: columns | cut off: payload votes |
@@ -289,11 +290,11 @@ The nodes with 100/50 Mbps save as well in the PQ-Orbit slot, but not at today's
 
 All other sections of this document are about simulations. On 29 December 2026 we also ran Gossipsub-Plus in Prysm on a live network. orb-devnet-1 is a public post-quantum devnet with about 50 nodes and slots of 12 s. Its votes carry signatures of 2,264 B, so its blocks have about 600 kB. That is close to the block of the PQ-Orbit slot, and more than twice the block that we use for today's sizes. The folder [`live/`](live/) has the patch to Prysm and what our nodes received and requested, block by block.
 
-**Setup.** Each of two machines ran two Prysm nodes side by side, one with the flag for Gossipsub-Plus and one without it. Each node had a software router of its own, which limited its link to 50/25 Mbps, like the home nodes of our simulations, to 25/10 Mbps or not at all. We compare the two nodes of a machine for each block of the chain. The run took two separate hours. In each, both machines had each of the two limits for two periods, and the flag moved to the other node in between, because the two nodes have different peers. In the second hour the nodes had new identities, so also new peers, and the machines had the limits in the other order. Still, this is a small sample: four nodes, two hours and one devnet.
+**Setup.** Each of two machines ran two Prysm nodes side by side, one with the flag for Gossipsub-Plus and one without it. Each node had a software router of its own, which limited its link to 50/25 Mbps, like the home nodes of our simulations, to 25/10 Mbps or not at all. We compare the two nodes of a machine for each block of the chain. The run took three separate hours. In each, both machines had each of the two limits for two periods, and the flag moved to the other node in between, because the two nodes have different peers. In each hour the nodes had new identities, so also new peers, and in the second hour the machines had the limits in the other order. In the first two hours, a limited link had one queue of at most 100 ms for all connections. In the third it had FQ-CoDel, the fair queue of Linux, which gives each connection an equal share, as in most of our simulations. Still, this is a small sample: four nodes, three hours and one devnet.
 
 **What it can show is the first rule,** one request at a time for a message. The rules hold for every gossipsub message, but our nodes have no validators and publish nothing, so the rules about gossip have little to do. All other nodes of the devnet run their usual clients, so this is one router that follows the rules alone.
 
-**When we call a difference.** We fixed the rule before the first hour: the difference has the same sign in all four periods of a link, and it is at least 10 %, or 50 ms for the first copy. For both hours together, we fixed before the second one that seven of the eight periods have to agree.
+**When we call a difference.** We fixed the rule before the first hour: the difference has the same sign in all four periods of a link, and it is large enough: at least 10 % and 0.1 for requests and copies, 10 % and 0.05 MB for the bytes, and 50 ms for the first copy. For the first two hours together, we fixed before the second one that seven of the eight periods have to agree. The third hour stands alone, because its queues differ.
 
 <!-- live -->
 | Link, Mbps | Hour | Node | Blocks | Requests | Copies | Of these, answers | MB | First copy, mean, s | 90 % by, s | After 3 s |
@@ -302,51 +303,63 @@ All other sections of this document are about simulations. On 29 December 2026 w
 | 50/25 | 1 | Gossipsub-Plus | 158 | 0.68 | 4.29 | 0.67 | 2.59 | 1.38 | 2.31 | 6 |
 | 50/25 | 2 | plain | 164 | 1.05 | 5.04 | 1.05 | 3.11 | 1.38 | 2.34 | 5 |
 | 50/25 | 2 | Gossipsub-Plus | 164 | 0.84 | 4.66 | 0.84 | 2.81 | 1.50 | 2.35 | 5 |
+| 50/25 | 3 | plain | 166 | 2.08 | 6.25 | 2.08 | 3.71 | 1.46 | 2.44 | 3 |
+| 50/25 | 3 | Gossipsub-Plus | 166 | 0.95 | 5.33 | 0.93 | 3.20 | 1.53 | 2.57 | 4 |
 | 25/10 | 1 | plain | 163 | 4.16 | 9.25 | 4.08 | 5.69 | 1.97 | 3.30 | 23 |
 | 25/10 | 1 | Gossipsub-Plus | 163 | 1.28 | 5.83 | 1.28 | 3.57 | 1.98 | 3.72 | 24 |
 | 25/10 | 2 | plain | 165 | 4.17 | 8.92 | 4.13 | 5.61 | 2.09 | 3.58 | 28 |
 | 25/10 | 2 | Gossipsub-Plus | 165 | 1.18 | 5.87 | 1.15 | 3.62 | 1.83 | 2.88 | 13 |
+| 25/10 | 3 | plain | 165 | 11.60 | 17.35 | 11.28 | 10.38 | 3.65 | 6.04 | 90 |
+| 25/10 | 3 | Gossipsub-Plus | 165 | 1.79 | 7.35 | 1.78 | 4.38 | 2.28 | 3.58 | 35 |
 | none | 1 | plain | 100 | 0.35 | 3.71 | 0.35 | 2.27 | 1.35 | 2.43 | 4 |
 | none | 1 | Gossipsub-Plus | 100 | 0.35 | 2.97 | 0.35 | 1.82 | 1.37 | 2.46 | 4 |
 | none | 2 | plain | 110 | 0.31 | 2.84 | 0.31 | 1.66 | 1.07 | 1.97 | 0 |
 | none | 2 | Gossipsub-Plus | 110 | 0.25 | 2.74 | 0.25 | 1.60 | 1.13 | 1.95 | 1 |
+| none | 3 | plain | 108 | 0.43 | 3.07 | 0.43 | 1.79 | 1.20 | 2.14 | 0 |
+| none | 3 | Gossipsub-Plus | 108 | 0.54 | 3.27 | 0.52 | 1.91 | 1.27 | 2.14 | 0 |
 <!-- end live -->
 
 A *request* is an `IWANT` for the block to one peer. An *answer* is a copy from a peer that the node had asked; all other copies are pushes. The times count from the start of the slot, and the last column is the number of blocks whose first copy came after 3 s, when validators vote at the latest.
 
-**With 25/10 Mbps, the second hour shows the same as the first.** The node with Gossipsub-Plus requested a block 1.2 to 1.3 times in place of 4.2, received about 6 copies in place of 9, and 3.6 MB a block in place of 5.6 to 5.7. Its requests were lower in all eight periods.
+These figures cover gossip only. When a vote, a payload attestation or a payload names a block that Prysm doesn't have, Prysm also requests that block by its root from the peer that sent the message. With 25/10 Mbps, the plain node used a block fetched this way for at most 44 of the 493 blocks, and the node with Gossipsub-Plus for at most 47. With 50/25 Mbps it was at most 78 and 108 of 488, and without a limit at most 13 and 46 of 318.
 
-**With 50/25 Mbps, only the first hour shows a difference:** 0.7 requests in place of 1.8, and 4.3 copies in place of 7.1. In the second hour the plain node itself requested a block only 1.05 times, so there was little to save, and the sign changed from period to period. Over both hours the requests were lower in six of the eight periods. That is one too few for our rule.
+**With 25/10 Mbps and one queue, the second hour shows the same as the first.** The node with Gossipsub-Plus requested a block 1.2 to 1.3 times in place of 4.2, received about 6 copies in place of 9, and 3.6 MB a block in place of 5.6 to 5.7. Its requests were lower in all eight periods.
 
-**The first copy doesn't come reliably sooner.** With 25/10 Mbps, the second hour alone passes our rule: 1.83 s in place of 2.09 s, most of it from one period. In the first hour, the first copy came later with Gossipsub-Plus in three of the four periods. With 50/25 Mbps, neither hour shows a difference. Most first copies are pushes, which the rules don't change: with 25/10 Mbps, 282 of the plain node's 328 and 308 of the other node's.
+**With 50/25 Mbps, only the first of the three hours shows a difference:** 0.7 requests in place of 1.8, and 4.3 copies in place of 7.1. In the second hour the plain node itself requested a block only 1.05 times, so there was little to save, and the sign changed from period to period. Over both hours the requests were lower in six of the eight periods. That is one too few for our rule. In the third hour the first period had the other sign.
 
-**Without a limit, the nodes hardly request blocks,** about 0.3 times each with and without Gossipsub-Plus, so there is nothing to save. The devnet's payloads are small, about 75 kB, and for them no difference in copies shows. [`live.txt`](live/live.txt) has their figures.
+**With one queue, the first copy doesn't come reliably sooner.** With 25/10 Mbps, the second hour alone passes our rule: 1.83 s in place of 2.09 s, most of it from one period. In the first hour, the first copy came later with Gossipsub-Plus in three of the four periods. With 50/25 Mbps, neither hour shows a difference. Most first copies are pushes, which the rules don't change: with 25/10 Mbps, 282 of the plain node's 328 and 308 of the other node's.
+
+**With fair queues and 25/10 Mbps, Gossipsub-Plus saves much more, and the block comes sooner.** In the third hour, the plain node sent 11.6 requests for a block and received 17.3 copies. The node with Gossipsub-Plus sent 1.8 requests and received 7.3 copies. The first copy came after 3.65 s on average at the plain node and after 2.28 s at the other one. It came after 3 s for 90 of the 165 blocks at the plain node and for 35 at the other one. All four periods show each of these differences in the same direction.
+
+**We don't know how much of the larger saving is due to the queues.** The hour and the peers changed together with the queues. In our simulation of these nodes, where nothing else changes, the plain node requests more with fair queues at both links ([below](#why-our-simulation-of-these-nodes-showed-more)). With 25/10 Mbps the third hour is closer to the simulation with fair queues, and with 50/25 Mbps to the one with one queue. A run in which only the queue changes from period to period would tell more.
+
+**Without a limit, the nodes hardly request blocks,** 0.3 to 0.5 times each with and without Gossipsub-Plus, and with two periods an hour we call no difference there. The devnet's payloads are small, about 75 kB. For them no difference in copies shows in the first two hours. In the third, the node with Gossipsub-Plus received fewer copies with both limits. [`live.txt`](live/live.txt) has their figures.
 
 This table has the differences behind these statements, period by period. Of each four values, the first two are from one machine and the last two from the other. So with 50/25 Mbps, each machine had one period of each sign for the requests of the second hour:
 
 <!-- live-periods -->
-| Gossipsub-Plus less plain gossipsub, a block | Link, Mbps | Hour 1, by period | Hour 2, by period |
-|---|---|---|---|
-| Requests | 50/25 | −0.49, −1.64, −1.43, −1.05 | +0.19, −1.36, +0.68, −0.15 |
-| Requests | 25/10 | −4.46, −1.07, −0.79, −5.36 | −5.78, −1.07, −3.16, −2.50 |
-| Answers | 50/25 | −0.49, −1.64, −1.43, −1.07 | +0.19, −1.36, +0.68, −0.15 |
-| Answers | 25/10 | −4.41, −0.91, −0.79, −5.26 | −5.76, −1.07, −3.08, −2.52 |
-| Pushed copies | 50/25 | −1.90, −2.38, +0.70, −2.75 | +0.19, +0.86, +0.35, −1.87 |
-| Pushed copies | 25/10 | −0.97, +0.27, −1.59, −0.38 | +0.49, +0.58, −1.35, −0.13 |
-| First copy, s | 50/25 | −0.08, −0.30, +0.09, −0.31 | −0.00, +0.04, +0.46, +0.02 |
-| First copy, s | 25/10 | −0.74, +0.15, +0.08, +0.45 | −0.78, −0.02, −0.28, −0.05 |
+| Gossipsub-Plus less plain gossipsub, a block | Link, Mbps | Hour 1, by period | Hour 2, by period | Hour 3, by period |
+|---|---|---|---|---|
+| Requests | 50/25 | −0.49, −1.64, −1.43, −1.05 | +0.19, −1.36, +0.68, −0.15 | +0.24, −1.20, −3.36, −0.30 |
+| Requests | 25/10 | −4.46, −1.07, −0.79, −5.36 | −5.78, −1.07, −3.16, −2.50 | −4.46, −10.59, −8.63, −14.77 |
+| Answers | 50/25 | −0.49, −1.64, −1.43, −1.07 | +0.19, −1.36, +0.68, −0.15 | +0.21, −1.22, −3.38, −0.30 |
+| Answers | 25/10 | −4.41, −0.91, −0.79, −5.26 | −5.76, −1.07, −3.08, −2.52 | −4.51, −10.20, −8.37, −14.20 |
+| Pushed copies | 50/25 | −1.90, −2.38, +0.70, −2.75 | +0.19, +0.86, +0.35, −1.87 | +2.76, −0.20, −1.41, −0.02 |
+| Pushed copies | 25/10 | −0.97, +0.27, −1.59, −0.38 | +0.49, +0.58, −1.35, −0.13 | −0.18, −0.14, −1.87, +0.05 |
+| First copy, s | 50/25 | −0.08, −0.30, +0.09, −0.31 | −0.00, +0.04, +0.46, +0.02 | +0.53, −0.03, −0.51, +0.30 |
+| First copy, s | 25/10 | −0.74, +0.15, +0.08, +0.45 | −0.78, −0.02, −0.28, −0.05 | −0.11, −1.72, −1.01, −2.48 |
 <!-- end live-periods -->
 
-The pushed copies differ in both directions. The rules don't touch pushes, and the two nodes of a machine have different peers. We split the copies into answers and pushes only after the first hour, so for these rows only the second hour is a test.
+The pushed copies differ in both directions. The rules don't touch pushes, and the two nodes of a machine have different peers. We split the copies into answers and pushes only after the first hour, so for these rows only the later hours are a test.
 
 #### Why our simulation of these nodes showed more
 
-Before the first hour we had simulated the same setup: two slow nodes, one of them with Gossipsub-Plus, among 51 fast ones. With a link of 25/10 Mbps, the 18 blocks of that simulation had the plain node request a block 22.6 times and have its first copy 2.4 s after the other node. The 72 blocks that we simulated later with the same settings, the first row of the simulation in the table below, give 21.5 requests and 1.5 s. On the devnet the plain node made 4.2 requests, and its first copy came 0.1 s after the other node's on average over both hours.
+This part is about the first two hours, and the third comes at its end. Before the first hour we had simulated the same setup: two slow nodes, one of them with Gossipsub-Plus, among 51 fast ones. With a link of 25/10 Mbps, the 18 blocks of that simulation had the plain node request a block 22.6 times and have its first copy 2.4 s after the other node. The 72 blocks that we simulated later with the same settings, the first row of the simulation in the table below, give 21.5 requests and 1.5 s. In the first two hours on the devnet the plain node made 4.2 requests, and its first copy came 0.1 s after the other node's on average.
 
 A plain node requests a block from every peer that announces it, until its first copy is complete. So what counts is how many peers announce it before that. Two things in the simulation were simpler than on the devnet, and both raise this number:
 
 - **All peers pass a block on at almost the same moment,** so more announcements come before the first copy is complete. A simulated node did so 30 ms after it had the block. On the devnet, the peers are further apart. At the nodes without a limit, a tenth of the first announcements came within 0.5 s of the block's earliest copy at any of our nodes, half within 1.5 s and nine in ten within 3.3 s. In the simulation it was 0.2, 0.9 and 1.9 s.
-- **The link has fair queues,** so the first copy takes longer to complete. Each connection gets the same share of a simulated link. One copy of a block needs about 0.2 s on a link of 25 Mbps, but when eight peers push it at once, all eight copies finish together after about 1.5 s. Until then the node requests the block from everybody who announces it, and the answers share the same link. The routers on the devnet had one queue of 100 ms, where one copy can get ahead of the others.
+- **The link has fair queues,** so the first copy takes longer to complete. Each connection gets the same share of a simulated link. One copy of a block needs about 0.2 s on a link of 25 Mbps, but when eight peers push it at once, all eight copies finish together after about 1.5 s. Until then the node requests the block from everybody who announces it, and the answers share the same link. In the first two hours, our own routers in front of the two nodes had one queue of 100 ms, where one copy can get ahead of the others.
 
 We suspected the first from the start. The second we added after a first set of runs, in which a delay alone didn't close the gap. We then ran the simulation with each of the two changed, and with both, for 72 blocks each on the limited links. The delays are fitted: we chose them so that the announcements at the nodes *without* a limit came at about the times measured there in the second hour. Nothing was fitted to the limited links.
 
@@ -355,12 +368,14 @@ We suspected the first from the start. The second we added after a first set of 
 |---|---|---|---|---|---|---|---|
 | 25/10 | Devnet, hour 1 | 4.2 | not logged | 0.71 | 1.3 | not logged | 0.72 |
 | 25/10 | Devnet, hour 2 | 4.2 | 4.4 | 0.87 | 1.2 | 3.2 | 0.62 |
+| 25/10 | Devnet, hour 3, fair queues | 11.6 | 11.9 | 2.43 | 1.8 | 8.0 | 1.06 |
 | 25/10 | Simulation: fair queues, no delay | 21.5 | 21.5 | 1.54 | 2.0 | 17.6 | 0.04 |
 | 25/10 | Simulation: one queue, no delay | 15.6 | 15.5 | 0.56 | 1.4 | 12.3 | 0.11 |
 | 25/10 | Simulation: fair queues, fitted delays | 9.3 | 9.1 | 1.46 | 1.4 | 5.8 | 0.21 |
 | 25/10 | Simulation: one queue, fitted delays | 6.8 | 6.6 | 0.94 | 1.0 | 3.3 | 0.08 |
 | 50/25 | Devnet, hour 1 | 1.8 | not logged | 0.30 | 0.7 | not logged | 0.14 |
 | 50/25 | Devnet, hour 2 | 1.1 | 1.1 | 0.16 | 0.8 | 2.0 | 0.28 |
+| 50/25 | Devnet, hour 3, fair queues | 2.1 | 2.1 | 0.24 | 0.9 | 3.0 | 0.32 |
 | 50/25 | Simulation: fair queues, no delay | 8.8 | 8.8 | 0.28 | 0.8 | 5.6 | 0.03 |
 | 50/25 | Simulation: one queue, no delay | 3.9 | 3.9 | 0.11 | 0.6 | 3.7 | 0.06 |
 | 50/25 | Simulation: fair queues, fitted delays | 3.5 | 3.5 | 0.33 | 0.8 | 2.2 | 0.13 |
@@ -371,18 +386,21 @@ Here the first copy counts from the block's earliest copy at any of our nodes.
 
 **The two together explain most of the gap, but not all of it.** With 25/10 Mbps, the plain node's requests fall from 21.5 to 6.8 a block, against 4.2 on the devnet. With 50/25 Mbps they fall from 8.8 to 2.2, against 1.05 in the second hour. We had set a factor of 1.5 at both links as the limit for calling the gap explained, and factors of 1.6 and 2.0 are left. In the simulation as on the devnet, the plain node requests a block about once for each peer that announces it before the first copy. So what is left is the number of these peers: 6.6 against 4.4, and 2.1 against 1.1. We don't know why the simulation still has more.
 
+**With fair queues on the devnet too, the plain node's requests come much closer to the simulation at 25/10 Mbps, but not at both links.** In the third hour it made 11.6 requests, where the simulation with fair queues and fitted delays has 9.3. That is a factor of 1.2, and now the devnet has more. With 50/25 Mbps it made 2.1 against 3.5, a factor of 1.7. We had fixed the same limit of 1.5 at both links before the hour, so the simulation doesn't pass. With 25/10 Mbps the first copy also came later than in this simulation: 2.43 s after the block's earliest copy in place of 1.46 s, and with Gossipsub-Plus 1.06 s in place of 0.21 s. The plain node again requested a block about once for each peer that announced it before the first copy: 11.9 of them with 25/10 Mbps, where the second hour had 4.4.
+
 <!-- live-sim-free -->
 | No limit on the link | Plain: requests | Plain: copies | Plus: requests | Plus: copies |
 |---|---|---|---|---|
 | Devnet, hour 1 | 0.3 | 3.7 | 0.3 | 3.0 |
 | Devnet, hour 2 | 0.3 | 2.8 | 0.3 | 2.7 |
+| Devnet, hour 3 | 0.4 | 3.1 | 0.5 | 3.3 |
 | Simulation: fair queues, no delay | 0.4 | 2.8 | 0.2 | 2.8 |
 | Simulation: fair queues, fitted delays | 0.9 | 2.3 | 0.6 | 2.3 |
 <!-- end live-sim-free -->
 
-**The fitted delays cost some agreement elsewhere.** This table has 36 blocks for each simulation. Without a limit, the plain node of the simulation matches the devnet's requests better with no delay than with the fitted ones, 0.4 against 0.9 a block, where the devnet has 0.3. It also receives fewer copies with them. So the delays give the announcements about the right times, but they don't reproduce everything that these nodes saw.
+**The fitted delays cost some agreement elsewhere.** This table has 36 blocks for each simulation. Without a limit, the plain node of the simulation matches the devnet's requests better with no delay than with the fitted ones, 0.4 against 0.9 a block, where the devnet had 0.3 in the first two hours and 0.4 in the third. It also receives fewer copies with them. So the delays give the announcements about the right times, but they don't reproduce everything that these nodes saw.
 
-**What it means for the other tables.** The simulations with 1,000 nodes have both simplifications: their links have fair queues, and a node passes on a block or a payload the moment it has it. So they may overstate how often plain gossipsub requests a large message on a slow link, and with that a part of the traffic and time that Gossipsub-Plus saves. How much it is in that network, we don't know yet: its nodes have twice as many peers, and its slot has other traffic on the links.
+**What it means for the other tables.** The simulations with 1,000 nodes have both simplifications: their links have fair queues, and a node passes on a block or a payload the moment it has it. The third hour shows that a real node behind fair queues can get into this kind of trouble, but on a slower link than the home nodes there: with 25/10 Mbps, 90 of the plain node's 165 blocks came after 3 s, and with their 50/25 Mbps 3 of 166. We don't know which kind of queue is more common on home links. So we ran that network without them too. The savings in traffic hold there, and the gains in time get smaller: [One queue on a link, and nodes that wait](#one-queue-on-a-link-and-nodes-that-wait).
 
 ## Gossipsub-PushPull against Gossipsub-Plus
 
@@ -978,6 +996,54 @@ These runs have twelve slots, because the router has to learn. We read slots 5 t
 
 *What this doesn't show:* the same nodes fail in every slot, which helps a router that learns. No peer tries to look fast in order to attract requests. We ran it with push-pull for every message only.
 
+## One queue on a link, and nodes that wait
+
+All other simulations with 1,000 nodes in this document simplify two things. Every link has fair queues, so each connection gets an equal share of it. And a node passes a block or a payload on the moment it has it. [On a live devnet](#why-our-simulation-of-these-nodes-showed-more), both made a small simulation show more requests by plain gossipsub than a real node behind one queue made. So we ran the PQ-Orbit slot again without them.
+
+**The settings:**
+
+- *One queue.* Every link has one queue for all connections, in place of 128 fair ones. It is CoDel, which drops packets when they have waited too long. In the first two hours on the devnet, the queue of our routers was simpler: it dropped only what didn't fit into it. The FQ-CoDel of the third hour had 1,024 queues.
+- *Long waits.* A node waits before it passes on a block or a payload, 0.9 s on average and 7.5 s at most. These are the delays that we fitted to the times at which blocks were announced to our nodes on the devnet. Those times already include the time that messages take between nodes, and a network of 1,000 nodes adds some of it again at every step. So we take 0.9 s as a high estimate. The longest tenth lies between 1.4 and 7.5 s, so a few long waits weigh heavily in the mean times.
+- *Short waits.* 0.1 s on average and 0.5 s at most, a guess at the near end. We ran them with one queue only.
+
+The wait is random, for each node and message. The node that publishes doesn't wait, and nobody waits with votes or columns. A block or a payload counts as arrived when the receiving node's own wait is over, so the times below include that wait. The rest is the typical situation of the other sections, with a 10 Gbps proposer, 800 ms as the request window and push-pull for every message. We ran three of the six networks. The published setting ran again too, as a check: over the three networks, no figure moved by more than 0.13 MB or 0.18 s.
+
+The table counts the home nodes that receive pushes, in the last three of four slots.
+
+<!-- table links -->
+| Links and nodes | Received, MB: plain | Plus | push-pull | Block by 3 s, %: plain | Plus | push-pull | Payload by 6 s, %: plain | Plus | push-pull |
+|---|---|---|---|---|---|---|---|---|---|
+| As in all other runs | 74.6 | 25.0 | 4.7 | 8.6 | 99.8 | 100 | 0 | 100 | 100 |
+| One queue | 72.9 | 24.5 | 4.8 | 58.4 | 100 | 100 | 3.5 | 100 | 100 |
+| One queue, short waits | 72.7 | 23.4 | 4.8 | 52.2 | 98.0 | 98.1 | 4.3 | 100 | 100 |
+| Fair queues, long waits | 70.0 | 17.9 | 5.1 | 36.2 | 62.6 | 56.3 | 23.7 | 91.5 | 91.2 |
+| One queue, long waits | 57.9 | 18.4 | 5.1 | 56.8 | 57.0 | 53.6 | 50.0 | 91.6 | 90.9 |
+<!-- end links -->
+
+**The savings in traffic hold.** Gossipsub-Plus saves 66 to 74 % of what plain gossipsub receives, where our other runs of these networks give 67 %. Push-pull saves 91 to 93 % in place of 94 %, and 71 to 80 % of what Gossipsub-Plus receives in place of 81 %. Before the runs, we had fixed that a saving holds if it stays within 10 points. The last one is the closest call: with fair queues and long waits it is 9.7 points lower.
+
+**With one queue, plain gossipsub brings the block to more than half of the home nodes in time,** 58 % in place of 9 %. With short waits it is 52 %. Both fall from slot to slot: 72, 55 and 48 % in the second, third and fourth slot, and 63, 54 and 39 % with short waits. So four slots don't show where they settle. The payload still comes in time to only 3.5 and 4.3 % of the home nodes. The votes reach them, though: with one queue, home nodes have 91 % of the slot's votes by 5 s with plain gossipsub, in place of 48 %. With Gossipsub-Plus and with push-pull, at least 98 % have the block in time, and all have the payload.
+
+**With long waits, many home nodes get the block too late with any of the three.** Between 37 and 46 % miss it with Gossipsub-Plus and push-pull. The payload has more time, and 91 to 92 % have it with either, against 24 and 50 % with plain gossipsub. The votes suffer too, and most with push-pull: with fair queues, home nodes have 73 % of the slot's votes by 5 s with Gossipsub-Plus and 57 % with push-pull, and with one queue 67 and 57 %. Plain gossipsub gives 52 and 72 %. We had set no rule for the votes before the runs.
+
+The next table compares the mean arrival times, in seconds. A minus means that the first of the two is sooner. The three values in parentheses are the three networks. We speak of a gain or a loss only if all three agree in its direction and the mean is at least 0.1 s, a rule that we fixed before the runs. Each comparison is over the nodes that have the message with both protocols by the end of the slot.
+
+<!-- table links-time -->
+| Links and nodes | Block: Plus less plain | Block: push-pull less Plus | Payload: Plus less plain | Payload: push-pull less Plus |
+|---|---|---|---|---|
+| As in all other runs | −3.47 (−3.53, −3.40, −3.49) | −0.30 (−0.24, −0.30, −0.37) | −6.84 (−6.89, −6.87, −6.76) | −1.13 (−0.88, −1.14, −1.36) |
+| One queue | −1.86 (−1.93, −1.87, −1.78) | +0.13 (+0.11, +0.31, −0.02) | −5.26 (−5.18, −5.28, −5.30) | −0.80 (−0.81, −0.68, −0.90) |
+| One queue, short waits | −1.65 (−1.50, −1.67, −1.76) | +0.17 (+0.06, +0.23, +0.21) | −5.27 (−5.05, −5.42, −5.33) | −0.70 (−0.73, −0.61, −0.76) |
+| Fair queues, long waits | −1.35 (−1.25, −1.64, −1.16) | +0.01 (−0.02, +0.10, −0.04) | −3.89 (−3.77, −4.46, −3.43) | −0.18 (−0.30, +0.11, −0.34) |
+| One queue, long waits | −0.19 (−0.30, −0.28, +0.02) | −0.07 (+0.10, −0.01, −0.30) | −2.01 (−1.99, −2.11, −1.91) | −0.03 (+0.34, −0.17, −0.26) |
+<!-- end links-time -->
+
+**Gossipsub-Plus gains less time than in our other runs.** The block comes 1.4 to 1.9 s sooner than with plain gossipsub in three of the four new settings, in place of 3.5 s. With one queue and long waits no gain shows. The payload comes 2.0 to 5.3 s sooner in place of 6.8 s. Leaving out what never arrives favours plain gossipsub: with fair queues and long waits, 9 of its 810 blocks and 187 of its 810 payloads are missing, and with one queue and long waits 2 and 26. With Gossipsub-Plus none is missing, and with push-pull one payload.
+
+**Push-pull brings the block sooner than Gossipsub-Plus only with fair queues and no waits.** Otherwise no gain shows, and with one queue and short waits it comes 0.17 s later. The payload comes 0.7 to 0.8 s sooner with one queue, without and with short waits. With long waits no gain shows.
+
+**What we didn't run:** a home proposer, the other loads, larger payloads, silent peers, and networks where only some nodes follow a rule. The figures of those sections have fair queues and no waits. We also don't know how long real nodes in a large network wait before they forward.
+
 ## Larger payloads
 
 All runs above have a payload of 1,048,576 B, 1.05 MB in the tables here. We ran the typical situation with payloads of 2,030,000 B and 4,050,000 B, too, on three seeds. Nothing else in the load differs, and the columns keep their size. The proposer is always an operator with 10 Gbps, so the payload leaves 1 s after the start of the slot. It is in time if a node has it by 6 s, so within 5 s of its release.
@@ -1324,10 +1390,10 @@ We set the margins before we read any result: 10 % or 0.5 MB for bytes, 0.4 s or
 ## Limits
 
 - **No attacker.** The only misbehaviour we simulate is that nodes leave all or half of the IDs requested from them unanswered.
-- **No peer scores.** The routers don't score their peers. Gossipsub's score can punish a mesh peer that delivers too few messages (`P₃`). A copy counts there if it is the first or arrives shortly after it, whether it was pushed or requested. An announcement doesn't count. With push-pull most mesh peers only announce, so a network that uses `P₃` has to check it first.
+- **No peer scores in the simulations.** The simulated routers don't score their peers. The Prysm nodes on the devnet did. Gossipsub's score can punish a mesh peer that delivers too few messages (`P₃`). A copy counts there if it is the first or arrives shortly after it, whether it was pushed or requested. An announcement doesn't count. With push-pull most mesh peers only announce, so a network that uses `P₃` has to check it first.
 - **One implementation.** All runs use a modified go-libp2p-pubsub. Other routers differ in details that the specification leaves open.
 - **Who runs the validators is an assumption.** With more votes from home nodes, their uplinks would carry more.
-- **Simulated links have fair queues, and a node passes on a block or a payload the moment it has it.** On a slow link, the requests of plain gossipsub may be overstated for both reasons, and with them a part of what Gossipsub-Plus saves. [On a live devnet](#on-a-live-devnet) shows this for a small network. How much it is with 1,000 nodes isn't known yet.
+- **Simulated links have fair queues, and a node passes on a block or a payload the moment it has it.** Without these simplifications the savings in traffic hold, and the gains in time get smaller ([One queue on a link, and nodes that wait](#one-queue-on-a-link-and-nodes-that-wait)). We checked that only for the PQ-Orbit slot with a 10 Gbps proposer, on three networks.
 - **No blobs beyond the 128 columns, no bids and no proposer preferences** are sent.
 - **The large block after missed slots is a test of size.** The specification also limits how many such signatures a block may take, so a real block could be smaller.
 - **The simulated router differs from the specifications:**
@@ -1352,7 +1418,7 @@ The section "PQ-Orbit's slot" of `docs/scenarios.md` there lists what to set for
 
 A seed fixes the network and the planned senders. It doesn't fix the order in which the simulator handles events at the same moment, so two runs of one seed differ a little in times and bytes. What arrives when can also change which block a vote is for, and which aggregates are sent. With Gossipsub-PushPull for block and payload, we ran six pairs of seed and situation three times each. Within one seed, the standard deviation is 0.14 MB for the bytes that a home node receives in a slot, 0.27 s for the time by which 99 % of the home nodes have the block, and 0.38 s for the same time of the payload.
 
-**The logs** of the Wavetank runs behind the tables, apart from the check on a second simulator, and the script that computes the tables from them, are in the folder `gossipsub-levels/` of [eth-networking-studies](https://github.com/cskiraly/eth-networking-studies), tag `gossipsub-levels-7`.
+**The logs** of the Wavetank runs behind the tables, apart from the check on a second simulator, and the script that computes the tables from them, are in the folder `gossipsub-levels/` of [eth-networking-studies](https://github.com/cskiraly/eth-networking-studies), tag `gossipsub-levels-8`.
 
 **The version that ran.** Most runs used a development version of Wavetank from just before v0.6.0, with the go-libp2p-pubsub fork at commit e0f8bf0. The runs of "When only some nodes follow Gossipsub-Plus" used v0.6.0's code and the fork's commit that it names, 8fec240. v0.6.0 has three more changes than the development version, and no figure here depends on them:
 
@@ -1373,6 +1439,8 @@ The runs of "When push-pull comes in step by step" used two development versions
 The runs of "Larger payloads" used the version with af5a2d9, too. To repeat them, set the payload's `bytes=` in `SMSG_BG`, the window in `SEGMENT_IWANT_DISCIPLINE_MS`, and twice the window in `SEGMENT_IHAVE_PARK_PROMISE_MS`.
 
 The 24 runs of "With silent peers and longer latencies" used a version that isn't public. It adds two settings to v0.9.0 and to the fork, for an experiment that isn't in this document. Both settings are off in these runs. We read all that the version adds: with the settings off, the router takes none of the new steps, so the rules and the messages are those of v0.9.0. We also repeated three of the runs on v0.9.0 itself, on another server: push-pull with longer latencies, where all peers answer (`sizesagain.tar.xz`). On average 74.6 home nodes have the payload in time in place of 74.2, and 35 to 89 in a single slot in place of 37 to 96. The payload's p99 is 7.45 s in place of 7.67 s. With this spread, three seeds wouldn't show a difference of up to about 30 home nodes, so what we read in the code says more than the repeat.
+
+The 45 runs of "One queue on a link, and nodes that wait" used v0.9.0 with one addition, the setting `SMSG_HOLD_MS` for the waits. No release has it yet, so the folder with the logs has the change as `hold.patch`. For one queue on each link, set `SEGMENT_FLOW_BUCKETS=1`, which v0.9.0 has. Nine of these runs have neither, as a check against the earlier runs.
 
 **A minimal version of the rules.** The fork's branch [`gossipsub-plus`](https://github.com/cskiraly/go-libp2p-pubsub/commits/gossipsub-plus) has Gossipsub-Plus in eight patches on go-libp2p-pubsub's master, and [`gossipsub-pushpull`](https://github.com/cskiraly/go-libp2p-pubsub/commits/gossipsub-pushpull) adds Gossipsub-PushPull in five more. We wrote them after the simulations, to show what the two proposals take. No simulation here ran them. They leave out the measured request window, the preference for the peer expected to answer soonest, and the choice of who gets pushes.
 
