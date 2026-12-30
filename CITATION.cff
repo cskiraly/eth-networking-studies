@@ -5,5 +5,6 @@ abstract: "The code behind each of the author's published Ethereum networking st
 authors:
   - family-names: Kiraly
     given-names: Csaba
+    orcid: "https://orcid.org/0000-0002-6839-5024"
 repository-code: "https://github.com/cskiraly/eth-networking-studies"
 url: "https://github.com/cskiraly/eth-networking-studies"
